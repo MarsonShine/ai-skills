@@ -27,3 +27,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+## Diagram Design
+
+The type index and layout guidance in `design-document-diagrams` derive from Cathryn Lavery’s [Diagram Design](https://github.com/cathrynlavery/diagram-design/blob/c2ca51da4add9bb0ab0e4f3acecb96567cfb93b2/skills/diagram-design/SKILL.md). The [MIT copyright and license notice](skills/design-document-diagrams/references/diagram-design-LICENSE.txt) ships with the skill.

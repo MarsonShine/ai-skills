@@ -20,6 +20,8 @@ Preserve every load-bearing fact, then remove repetition, authoring residue, and
 
 Read `references/editorial-standard.md` for placement and coverage guidance. If the problem is specifically authoring-session or reasoning-transcript residue, also use `../trim-reasoning-leakage/SKILL.md`.
 
+When a figure carries part of the contract, check it against the same evidence as the prose. Use [Design Document Diagrams](../design-document-diagrams/SKILL.md) when a scoped edit calls for redrawing it. In a review, report the specific missing relationship or misleading edge.
+
 ## Boundaries
 
 - Review or audit requests report findings without editing unless the user also asks for changes.

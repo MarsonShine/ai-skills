@@ -12,6 +12,7 @@ Next: After the author configures credentials and confirms the account and sampl
 - Maintain one current-state entry here; read only the task and module material needed next.
 - The Codex skill, offline previews and simulated draft recovery are implemented. Current evidence and outstanding account checks are in the linked task.
 - The earlier harness recovery pilot is complete: [evidence](workspaces/harness-evidence-pilot/README.md).
+- Technical documentation workflows now share [diagram selection and rendering](skills/design-document-diagrams/SKILL.md).
 - Install versions and host-specific drift have one owner: [install state](docs/install-state.md).
 
 ## Verification

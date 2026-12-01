@@ -24,6 +24,7 @@ Current skills:
 - `bootstrap-harness`
 - `business-solution-architect`
 - `csharp-dotnet-code-checklist`
+- `design-document-diagrams`
 - `fact-check-debunker`
 - `find-code-simplifications`
 - `id-photo-maker`
@@ -50,6 +51,8 @@ Current skills:
 - `workbuddy-wechat-mp-publisher`
 - `write-natural-prose`
 <!-- skills:end -->
+
+[Design Document Diagrams](skills/design-document-diagrams/SKILL.md) selects and renders figures for technical documentation, including Mermaid sequences, SVG layouts and measured charts. Its offline layout guidance adapts [Diagram Design by Cathryn Lavery](https://github.com/cathrynlavery/diagram-design).
 
 `wechat-mp-publisher` turns ordered photos and copy into a local WeChat Official Account preview. After the author confirms the account and revision it creates or updates one draft. See the [skill workflow](skills/wechat-mp-publisher/SKILL.md).
 

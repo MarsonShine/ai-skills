@@ -39,6 +39,8 @@ Treat the examples as illustrations, not phrases to repeat.
 - For personal or opinion writing, use only experiences the user supplied. First person, contrast, and light self-deprecation are optional tools, not a house style; never invent personal details.
 - For technical articles and documentation, establish the intended reader and prerequisite knowledge. Explain unfamiliar concepts before relying on them, connect them to the actual implementation, and use a small input/output example or diagram when it clarifies the mechanism. Then develop the problem, reasoning, tradeoffs, and limits; this is a thought sequence, not a required set of headings. Add only the background that reader needs, rather than a general subject tutorial.
 
+When a technical passage needs an explanatory figure, use [Design Document Diagrams](../design-document-diagrams/SKILL.md) to choose and render it beside the passage. Keep a lookup table when readers just need an exact value.
+
 ## Explaining Performance Changes And Refactors
 
 When the reader asks why a code change helps, follow one concrete input through short excerpts from the old and new paths. Start both at the same caller-visible state and stop at the same result. Make common work visible, even if one version hides it inside a helper. Name the operation that disappeared or moved, what it acted on, and how its cost varied with input size or call count. For a refactor, explain which responsibility moved and which observable behavior it preserves; claim a speed or allocation benefit only when supported.

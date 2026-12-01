@@ -1,6 +1,34 @@
 {
   "cases": [
     {
+      "id": "document-diagrams-authoring",
+      "prompt": "我在写 Outbox 文档。请根据这段实现给“发布与重试”一节配一张图，让读者看清消息在哪一步转入死信、人工重放后又回到哪里。图的形式你来选。",
+      "expected_skills": ["design-document-diagrams"],
+      "forbidden_skills": ["qwen-image-generator", "sync-documentation-site"],
+      "reason": "The author needs a figure that explains state transitions in a technical document."
+    },
+    {
+      "id": "document-diagrams-measurements",
+      "prompt": "Turn these before-and-after benchmark measurements into a figure for our performance README. Preserve the units and make the difference across payload sizes easy to compare.",
+      "expected_skills": ["design-document-diagrams"],
+      "forbidden_skills": ["qwen-image-generator", "review-code-change"],
+      "reason": "A data comparison calls for a measured chart, even when the user leaves the format open."
+    },
+    {
+      "id": "document-diagrams-negative-prose-review",
+      "prompt": "请校对这份接口文档的文字，核对超时和重试的契约是否一致、删掉重复的两段说明。已有图按原样保留。",
+      "expected_skills": ["review-technical-prose"],
+      "forbidden_skills": ["design-document-diagrams"],
+      "reason": "A text-only contract review mentions an existing diagram but requests no diagram work."
+    },
+    {
+      "id": "document-diagrams-negative-story-illustration",
+      "prompt": "请用 Qwen 给这个童话画一张封面插画：雪夜的狐狸提着纸灯，水彩质感。",
+      "expected_skills": ["qwen-image-generator"],
+      "forbidden_skills": ["design-document-diagrams"],
+      "reason": "The requested image is an illustrative scene with an explicitly chosen generator."
+    },
+    {
       "id": "wechat-draft-with-photos",
       "prompt": "这三张照片配上这段日记，排成公众号图文，我看过后再放进草稿箱。",
       "expected_skills": ["wechat-mp-publisher"],

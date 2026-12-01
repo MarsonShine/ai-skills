@@ -38,6 +38,8 @@ Works well in chat-only mode, and even better with file reading/search tools whe
 4. 起草方案时参考 `references/output-template.md`，按任务规模选择相关部分；用户指定格式优先，不为填满模板增加功能或空章节。
 5. 验收与验证围绕本次业务行为和实际风险展开，优先复用已有证据；仅在存在持续回归防护价值时建议新增测试，并遵守用户与项目的明确要求。
 
+角色交接、业务状态或跨系统时序影响实现时，按[技术文档配图](../design-document-diagrams/SKILL.md)选图。把待确认的责任边界标在图旁，避免把假设画成已确定的业务规则。
+
 ## 禁止事项
 
 - 不要只把用户原文换个标题

@@ -1,17 +1,15 @@
 # Install State
 
-Checked: 2026-11-24
-Source: `4a13a62` on `main`
-Plugin version: `0.2.0+codex.20261124073010`
+Checked: 2026-12-01
+Source: `main`, identified by plugin version `0.2.0+codex.20261201031619`
 
-This file records where installed copies came from and how far they have drifted. It is not an install log for every tool.
+This file records the installed targets and the evidence for each check.
 
 ## Codex
 
-The local marketplace installer used a snapshot of the current repository's installable files. The configured marketplace source remains this repository.
-
-- Installed cache: `%USERPROFILE%\.codex\plugins\cache\ai-skills\ai-skills\0.2.0+codex.20261124073010`.
-- All 167 installed skill files matched the installation snapshot by SHA-256, and the plugin manifest matched byte for byte. The plugin is installed and enabled with 28 skills. Performance and refactoring walkthrough guidance is updated in the authoring, review, and implementation workflows.
+- `codex plugin list --marketplace ai-skills --json` reported `ai-skills@ai-skills` installed and enabled from the local marketplace at version `0.2.0+codex.20261201031619`.
+- All 171 skill files across 29 skills matched the local source by relative path and SHA-256. The installed Codex manifest also matched.
+- The [diagram skill](../skills/design-document-diagrams/SKILL.md) includes the 52-type selection index. The four new [routing cases](../workspaces/skill-routing-evals/cases.json) passed. The full catalog passed 55 of 56. The CI repair case also missed `implement-minimal-code` on the previous `5bcfac1` catalog.
 - The WeChat assistant passed local preview and draft recovery checks. Account and phone acceptance remain pending. See the [draft assistant acceptance record](../workspaces/wechat-mp-publisher/README.md) and [earlier session-closeout evidence](../workspaces/session-closeout/README.md).
 - Open a new Codex chat to load the updated skill catalog.
 - This source repository has not adopted the managed block; no adoption was performed.
