@@ -52,7 +52,14 @@ Current skills:
 - `write-natural-prose`
 <!-- skills:end -->
 
-[Design Document Diagrams](skills/design-document-diagrams/SKILL.md) selects and renders figures for technical documentation, including Mermaid sequences, SVG layouts and measured charts. Its offline layout guidance adapts [Diagram Design by Cathryn Lavery](https://github.com/cathrynlavery/diagram-design).
+[Design Document Diagrams](skills/design-document-diagrams/SKILL.md) selects figures for technical documentation. It writes native Mermaid, uses the project's plotting tools for measured charts, and delegates precision layouts to [Cathryn Lavery’s Diagram Design](https://github.com/cathrynlavery/diagram-design). To enable that branch in Codex, install the upstream plugin alongside AI Skills:
+
+```powershell
+codex plugin marketplace add cathrynlavery/diagram-design
+codex plugin add diagram-design@diagram-design
+```
+
+Open a new session to discover both skills. The [bundled type index](skills/design-document-diagrams/references/upstream-type-index.md) supports offline selection; the upstream plugin supplies the precision drawing and export workflow.
 
 `wechat-mp-publisher` turns ordered photos and copy into a local WeChat Official Account preview. After the author confirms the account and revision it creates or updates one draft. See the [skill workflow](skills/wechat-mp-publisher/SKILL.md).
 

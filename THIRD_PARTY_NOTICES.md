@@ -30,4 +30,4 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ## Diagram Design
 
-The type index and layout guidance in `design-document-diagrams` derive from Cathryn Lavery’s [Diagram Design](https://github.com/cathrynlavery/diagram-design/blob/c2ca51da4add9bb0ab0e4f3acecb96567cfb93b2/skills/diagram-design/SKILL.md). The [MIT copyright and license notice](skills/design-document-diagrams/references/diagram-design-LICENSE.txt) ships with the skill.
+The type index in `design-document-diagrams` derives from Cathryn Lavery’s [Diagram Design](https://github.com/cathrynlavery/diagram-design/blob/c2ca51da4add9bb0ab0e4f3acecb96567cfb93b2/skills/diagram-design/SKILL.md). The [MIT copyright and license notice](skills/design-document-diagrams/references/diagram-design-LICENSE.txt) ships with the skill.

@@ -1,15 +1,17 @@
 # Install State
 
 Checked: 2026-12-01
-Source: `main`, identified by plugin version `0.2.0+codex.20261201031619`
+Source: `main`, identified by plugin version `0.2.0+codex.20261201034934`
 
 This file records the installed targets and the evidence for each check.
 
 ## Codex
 
-- `codex plugin list --marketplace ai-skills --json` reported `ai-skills@ai-skills` installed and enabled from the local marketplace at version `0.2.0+codex.20261201031619`.
-- All 171 skill files across 29 skills matched the local source by relative path and SHA-256. The installed Codex manifest also matched.
-- The [diagram skill](../skills/design-document-diagrams/SKILL.md) includes the 52-type selection index. The four new [routing cases](../workspaces/skill-routing-evals/cases.json) passed. The full catalog passed 55 of 56. The CI repair case also missed `implement-minimal-code` on the previous `5bcfac1` catalog.
+- `codex plugin list --marketplace ai-skills --json` reported `ai-skills@ai-skills` installed and enabled from the local marketplace at version `0.2.0+codex.20261201034934`.
+- All 170 skill files across 29 skills matched the local source by relative path and SHA-256. The installed Codex manifest also matched.
+- The precision-layout provider `diagram-design@diagram-design` 2.6.185 was installed and enabled from its [official Git marketplace](https://github.com/cathrynlavery/diagram-design). Verified upstream revision: `c2ca51da4add9bb0ab0e4f3acecb96567cfb93b2`.
+- A fresh Codex CLI session given only the AI Skills router and the MS.Microservice ArrayBufferWriter short-read example selected the upstream skill. Successful command events read the installed router (item 3), read the installed upstream SKILL.md (item 9), consulted the containment guide (item 19), copied its HTML template (item 23) and ran its `scripts/export_svg.py short-read.html short-read.svg --system-fonts` (item 26). The exported figure identifies offsets 0–3 of an eight-byte destination as the four bytes submitted by `Advance(read)`. Re-exporting the same source reproduced the SVG byte-for-byte.
+- With both plugins enabled, an independent Outbox test kept all seven Mermaid transitions and produced only Markdown. The upstream layout skill was not loaded for this figure. Discovery descriptions were unchanged; the preceding catalog run passed 55 of 56, including all four diagram cases.
 - The WeChat assistant passed local preview and draft recovery checks. Account and phone acceptance remain pending. See the [draft assistant acceptance record](../workspaces/wechat-mp-publisher/README.md) and [earlier session-closeout evidence](../workspaces/session-closeout/README.md).
 - Open a new Codex chat to load the updated skill catalog.
 - This source repository has not adopted the managed block; no adoption was performed.
