@@ -1,6 +1,6 @@
 # Install State
 
-Checked: 2026-12-01
+Checked: 2026-12-02
 Source: `main`, identified by plugin version `0.2.0+codex.20261201034934`
 
 This file records the installed targets and the evidence for each check.
@@ -17,6 +17,8 @@ This file records the installed targets and the evidence for each check.
 - This source repository has not adopted the managed block; no adoption was performed.
 
 ## DeepSeek Harness Installed Target
+
+Verified 2026-12-02: all 29 repository skills resolve through directory junctions to the maintained source. Previous standalone directories were backed up outside the discovery path. The Codex installation was rechecked against the same source (170 files and manifest).
 
 DeepSeek Harness loads user skills from `%USERPROFILE%\.dsh\skills`. Other hosts may use the plugin entry, junctions, or their own skill directory.
 
