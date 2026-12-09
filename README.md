@@ -34,6 +34,7 @@ Current skills:
 - `markdown-pdf-export`
 - `merge-stacked-prs`
 - `photo-selector`
+- `product-design-prototype`
 - `qwen-image-generator`
 - `record-browser-gif`
 - `resume-builder`
@@ -51,6 +52,8 @@ Current skills:
 - `workbuddy-wechat-mp-publisher`
 - `write-natural-prose`
 <!-- skills:end -->
+
+Turn a requirement, sketch or annotated screenshot into a local clickable prototype for a product review. The skill traces business rules to their sources and supplies review paths for allowed actions and denied actions. [Product Design Prototype](skills/product-design-prototype/SKILL.md)
 
 [Design Document Diagrams](skills/design-document-diagrams/SKILL.md) selects figures for technical documentation. It writes native Mermaid, uses the project's plotting tools for measured charts, and delegates precision layouts to [Cathryn Lavery’s Diagram Design](https://github.com/cathrynlavery/diagram-design). To enable that branch in Codex, install the upstream plugin alongside AI Skills:
 
