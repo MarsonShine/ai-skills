@@ -1,6 +1,55 @@
 {
   "cases": [
     {
+      "id": "prototype-annotated-screenshot",
+      "prompt": "旧后台的截图上有业务新加的红框批注。请按批注把领用申请做成可点击的原型，让仓库人员评审哪些状态下还能修改。",
+      "expected_skills": ["product-design-prototype"],
+      "forbidden_skills": ["business-solution-architect", "design-document-diagrams", "implement-minimal-code"],
+      "reason": "The requested deliverable is an interactive product review of changed rules inferred from an annotated legacy screen."
+    },
+    {
+      "id": "prototype-text-only",
+      "prompt": "Our dispatchers need to claim unassigned tickets and release their own. We only have this sentence. Build a local demo the shift lead can click through to review those rules.",
+      "expected_skills": ["product-design-prototype"],
+      "forbidden_skills": ["business-solution-architect", "implement-minimal-code"],
+      "reason": "A text-only business brief is sufficient for a reviewable prototype."
+    },
+    {
+      "id": "prototype-sketch-only",
+      "prompt": "这张手绘图是目前全部材料。做一个可以点的页面给柜台同事试试预约流程，标出从图里看不清的地方。",
+      "expected_skills": ["product-design-prototype"],
+      "forbidden_skills": ["qwen-image-generator", "design-document-diagrams"],
+      "reason": "The sketch is the source for an interactive user journey."
+    },
+    {
+      "id": "prototype-change-existing",
+      "prompt": "业务在试用本地借还演示原型，只把归还时的状态从“可用”改为“待清点”。更新演示和评审记录，并确认其他原有路径还能走通。",
+      "expected_skills": ["product-design-prototype"],
+      "forbidden_skills": ["review-code-change", "business-solution-architect", "implement-minimal-code"],
+      "reason": "The change request targets an existing product-review prototype and its review evidence."
+    },
+    {
+      "id": "prototype-negative-production-frontend",
+      "prompt": "已验收的产品原型见附件。请在现有生产前端实现工单归属筛选，接入真实服务并补上集成测试。",
+      "expected_skills": ["implement-minimal-code"],
+      "forbidden_skills": ["product-design-prototype"],
+      "reason": "The prototype is input to a production feature implementation."
+    },
+    {
+      "id": "prototype-negative-visual-only",
+      "prompt": "请依据这张手绘稿画一张静态界面效果图给品牌团队选色，交付一张 PNG。",
+      "expected_skills": [],
+      "forbidden_skills": ["product-design-prototype", "design-document-diagrams"],
+      "reason": "The deliverable is a static visual design for palette selection."
+    },
+    {
+      "id": "prototype-negative-slides",
+      "prompt": "把现有原型的四张截图做成一份产品评审 PPT，讲清本期改了哪些页面。",
+      "expected_skills": [],
+      "forbidden_skills": ["product-design-prototype", "design-document-diagrams"],
+      "reason": "The request turns existing screenshots into a presentation."
+    },
+    {
       "id": "document-diagrams-authoring",
       "prompt": "我在写 Outbox 文档。请根据这段实现给“发布与重试”一节配一张图，让读者看清消息在哪一步转入死信、人工重放后又回到哪里。图的形式你来选。",
       "expected_skills": ["design-document-diagrams"],
