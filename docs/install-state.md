@@ -1,14 +1,14 @@
 # Install State
 
-Checked: 2026-12-02
-Source: `main`, identified by plugin version `0.2.0+codex.20261201034934`
+Checked: 2026-12-07
+Codex source: local `main` working tree, plugin version `0.2.0+codex.20261207063807`
 
 This file records the installed targets and the evidence for each check.
 
 ## Codex
 
-- `codex plugin list --marketplace ai-skills --json` reported `ai-skills@ai-skills` installed and enabled from the local marketplace at version `0.2.0+codex.20261201034934`.
-- All 170 skill files across 29 skills matched the local source by relative path and SHA-256. The installed Codex manifest also matched.
+- `codex plugin list --marketplace ai-skills --json` reported `ai-skills@ai-skills` installed and enabled from the local marketplace at version `0.2.0+codex.20261207063807`.
+- All 173 skill files across 30 skills matched the local source by relative path and SHA-256. The installed Codex manifest also matched byte for byte. The new [product prototype skill](../skills/product-design-prototype/SKILL.md) is available in a fresh chat; its [behavioral evaluations](../workspaces/product-design-prototype/README.md) use the repository source.
 - The precision-layout provider `diagram-design@diagram-design` 2.6.185 was installed and enabled from its [official Git marketplace](https://github.com/cathrynlavery/diagram-design). Verified upstream revision: `c2ca51da4add9bb0ab0e4f3acecb96567cfb93b2`.
 - A fresh Codex CLI session given only the AI Skills router and the MS.Microservice ArrayBufferWriter short-read example selected the upstream skill. Successful command events read the installed router (item 3), read the installed upstream SKILL.md (item 9), consulted the containment guide (item 19), copied its HTML template (item 23) and ran its `scripts/export_svg.py short-read.html short-read.svg --system-fonts` (item 26). The exported figure identifies offsets 0–3 of an eight-byte destination as the four bytes submitted by `Advance(read)`. Re-exporting the same source reproduced the SVG byte-for-byte.
 - With both plugins enabled, an independent Outbox test kept all seven Mermaid transitions and produced only Markdown. The upstream layout skill was not loaded for this figure. Discovery descriptions were unchanged; the preceding catalog run passed 55 of 56, including all four diagram cases.

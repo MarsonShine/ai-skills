@@ -1,8 +1,8 @@
 # Current State
 
-Updated: 2026-11-11
+Updated: 2026-12-07
 Branch: main
-Baseline: afb1f6c plus the WeChat draft assistant
+Baseline: 3eee88a plus the local product prototype skill
 Status: awaiting account acceptance
 Task: [WeChat draft assistant](workspaces/wechat-mp-publisher/README.md)
 Next: After the author configures credentials and confirms the account and sample, verify one real draft, update it and check the four layouts in WeChat.
@@ -17,6 +17,7 @@ Next: After the author configures credentials and confirms the account and sampl
 
 ## Verification
 
+- The [product prototype workspace](workspaces/product-design-prototype/README.md) records source materials, frozen expectations, clickable examples, local modification evidence and independent routing results. The installed Codex plugin has 30 skills.
 - Local draft workflow checks and the catalog routing evaluation are recorded in the [acceptance result](workspaces/wechat-mp-publisher/README.md).
 - Baseline `26d1c79`: [skills CI passed](https://github.com/MarsonShine/ai-skills/actions/runs/39720607992).
 - Local closeout regression, support-document regression, package checks, skill checks and image-tool smoke passed; exact scope is recorded in the completed task. CI status must be read from GitHub for the requested revision; earlier success is not transferred.

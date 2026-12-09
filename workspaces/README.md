@@ -6,6 +6,7 @@ Tracked evaluation evidence and reusable case sets. Skills live in `skills/`; no
 
 | Workspace | Recorded baseline | Contents | Status |
 | --- | --- | --- | --- |
+| [product-design-prototype](product-design-prototype/README.md) | `3eee88a` plus the prototype skill, 2026-12-07 | Frozen inputs and expectations, clickable examples and review evidence | See workspace for run results |
 | [wechat-mp-publisher](wechat-mp-publisher/README.md) | `afb1f6c` plus the draft assistant, 2026-11-11 | offline preview, draft recovery and account acceptance | Local checks complete; WeChat account and phone acceptance pending |
 | [session-closeout](session-closeout/README.md) | ai-skills `26d1c79`, MS `b6d581a`, 2026-10-22 | state, lifecycle, packaging and resumption work | Completed; scoped measurements and checks |
 | [harness-evidence-pilot](harness-evidence-pilot/README.md) | baseline `af63286`, fix `837c3dd`, 2026-10-22 | support-document regression evidence and MS integration pilot `b6d581a` | Completed; scoped execution evidence, not a model evaluation |
