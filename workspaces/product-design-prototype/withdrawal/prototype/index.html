@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>员工申请列表 · 内部事务管理</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      color: #25364b;
+      background: #f4f6f9;
+      line-height: 1.5;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    [hidden] { display: none !important; }
+    button, select, input { font: inherit; }
+    button, select, summary, input[type="checkbox"] { cursor: pointer; }
+    :focus-visible { outline: 3px solid #2272be; outline-offset: 3px; }
+    header { background: #27394e; color: white; }
+    .bar {
+      max-width: 1440px; margin: auto; min-height: 67px; padding: 10px 3.1%;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .brand { font-size: 24px; font-weight: 700; letter-spacing: .01em; }
+    .bar-right, .controls, .tools, .row-actions {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 16px;
+    }
+    .identity { font-size: 16px; color: #e0e8f2; }
+    .tools-toggle {
+      border: 1px solid #67798b; border-radius: 5px; padding: 4px 12px;
+      color: #edf3fa; background: transparent; font-size: 14px;
+    }
+    .tools-toggle:hover { background: #384d63; }
+    .tools-toggle[aria-expanded="true"] { background: #43576d; }
+    main { max-width: 1440px; margin: auto; padding: 30px 3.4% 36px; }
+    h1 { margin: 0 0 23px; font-size: 32px; color: #172a40; line-height: 1.45; }
+    .panel, .tools {
+      border: 1px solid #d3dfed; background: #fff; border-radius: 8px;
+    }
+    .panel { padding: 21px 24px 33px; }
+    .tools { margin-bottom: 18px; padding: 14px 22px; gap: 16px 30px; }
+    .tools label { display: inline-flex; gap: 8px; align-items: center; }
+    .tools input { accent-color: #2469ac; width: 17px; height: 17px; }
+    .tools select, .tools .plain-button { min-height: 35px; }
+    .tools select { min-width: 95px; }
+    .controls { gap: 27px; margin: 0 2px 26px; font-size: 18px; }
+    select, .plain-button {
+      border: 1px solid #acbfd7; border-radius: 4px; background: #fff; color: #24354b;
+      padding: 6px 12px;
+    }
+    select { min-height: 42px; min-width: 160px; }
+    .plain-button:hover { background: #f3f6fa; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; min-width: 690px; text-align: left; table-layout: fixed; }
+    th, td { padding: 12px 18px; }
+    th { font-size: 17px; color: #51637c; background: #edf2f8; height: 51px; }
+    td { border-bottom: 1px solid #dfe7f1; height: 82px; font-size: 19px; vertical-align: middle; }
+    col:nth-child(1) { width: 18%; } col:nth-child(2) { width: 27%; }
+    col:nth-child(3) { width: 16%; } col:nth-child(4) { width: 17%; }
+    col:nth-child(5) { width: 22%; }
+    .badge { display: inline-block; padding: 4px 12px; border-radius: 5px; font-size: 17px; white-space: nowrap; }
+    .pending { background: #fff1d8; color: #83500f; }
+    .approved { background: #e1f3e8; color: #22653f; }
+    .withdrawn { background: #eaf0f6; color: #46596d; }
+    .row-actions { gap: 4px 22px; align-items: baseline; }
+    .link {
+      display: inline-block; border: 0; background: transparent; padding: 3px 1px;
+      color: #1265ad; font-size: 17px; text-decoration: none;
+    }
+    .link:hover:enabled { text-decoration: underline; }
+    .link:disabled { color: #667486; cursor: default; }
+    .reason { font-size: 13px; color: #586a7d; line-height: 1.4; margin: 2px 0 0; }
+    .empty { text-align: center; color: #586c82; font-size: 16px; padding: 34px 12px; }
+    .footer {
+      display: flex; align-items: start; justify-content: space-between;
+      color: #526a83; gap: 15px; margin: 20px 0 0; padding: 0 1.2% 0 2.5%;
+    }
+    .footer p { margin: 0; font-size: 16px; }
+    .inspect { width: max-content; max-width: 78%; }
+    summary { color: #4c6580; font-size: 15px; }
+    .inspect pre {
+      white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; margin: 10px 0 0;
+      background: #fff; border: 1px solid #d3dfed; border-radius: 6px; padding: 14px 18px;
+      font: 14px/1.5 ui-monospace, Consolas, monospace; color: #25364b;
+    }
+    .notice {
+      margin: 0 0 16px; padding: 10px 14px; border-radius: 4px;
+      border-left: 4px solid #267248; color: #205737; background: #e8f5eb;
+    }
+    .notice:empty { display: none; }
+    .notice.error { border-color: #b95140; color: #813528; background: #fff0ed; }
+    .storage-warning { color: #805218; background: #fff4dc; border-color: #b77b22; }
+    .back { margin: 0 0 10px; }
+    .detail-head { display: flex; gap: 18px; align-items: center; border-bottom: 1px solid #dfe7f1; padding: 4px 0 16px; }
+    .detail-head h2 { margin: 0; font-size: 23px; color: #23364c; }
+    dl { margin: 20px 0; display: grid; grid-template-columns: max-content 1fr; gap: 12px 35px; }
+    dt { color: #536981; } dd { margin: 0; }
+    .detail-actions { border-top: 1px solid #dfe7f1; padding: 12px 0 0; }
+    @media (max-width: 760px) {
+      .bar { min-height: 58px; padding-inline: 15px; gap: 10px; }
+      .brand { font-size: 19px; } .bar-right { gap: 9px; } .identity { font-size: 14px; }
+      main { padding: 22px 12px; } h1 { font-size: 26px; margin-bottom: 17px; }
+      .panel { padding: 14px 10px 18px; } .tools { padding: 12px; }
+      td, th { padding-inline: 9px; } td { font-size: 16px; }
+      .controls { margin-bottom: 15px; font-size: 16px; gap: 15px; }
+      .footer { flex-wrap: wrap; } .inspect { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <span class="brand">内部事务管理</span>
+      <div class="bar-right">
+        <span class="identity" id="identity">员工 · 林青</span>
+        <button type="button" class="tools-toggle" id="tools-toggle" aria-controls="tools" aria-expanded="false">评审工具</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <button type="button" id="back" class="link back" hidden>← 返回列表</button>
+    <h1 id="page-title" tabindex="-1">员工申请列表</h1>
+    <section id="tools" class="tools" aria-label="评审工具" hidden>
+      <label for="employee">当前身份
+        <select id="employee"><option>林青</option><option>周禾</option></select>
+      </label>
+      <label for="fail-next"><input type="checkbox" id="fail-next">下次撤回模拟失败</label>
+      <button type="button" id="reset" class="plain-button">重置样例</button>
+    </section>
+    <p class="notice storage-warning" id="storage-warning" hidden></p>
+    <p class="notice" id="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+    <section id="list" class="panel" aria-labelledby="page-title">
+      <div class="controls">
+        <label for="filter">状态筛选</label>
+        <select id="filter"><option>全部状态</option><option>待审批</option><option>已通过</option><option>已撤回</option></select>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="员工申请列表">
+          <colgroup><col><col><col><col><col></colgroup>
+          <thead><tr><th scope="col">申请编号</th><th scope="col">申请事项</th><th scope="col">申请人</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <section id="detail" class="panel" aria-labelledby="page-title" hidden></section>
+    <div class="footer">
+      <p id="count" aria-live="polite"></p>
+      <details id="inspector" class="inspect">
+        <summary>运行数据（只读）</summary>
+        <pre id="data" aria-label="完整申请记录"></pre>
+      </details>
+    </div>
+  </main>
+  <script>
+    'use strict';
+    const seed = [
+      { id: 'SQ-101', subject: '差旅报销', applicant: '林青', status: '待审批' },
+      { id: 'SQ-102', subject: '设备领用', applicant: '周禾', status: '待审批' },
+      { id: 'SQ-103', subject: '门禁申请', applicant: '林青', status: '已通过' }
+    ];
+    const storageKey = 'ai-skills.employee-withdrawal.records.v1';
+    const badgeClass = { '待审批': 'pending', '已通过': 'approved', '已撤回': 'withdrawn' };
+    const byId = id => document.getElementById(id);
+    const fresh = () => seed.map(record => ({ ...record }));
+    let records = fresh();
+    let detailId = null;
+    let persistent = true;
+
+    function setStorageWarning(message) {
+      byId('storage-warning').textContent = message;
+      byId('storage-warning').hidden = false;
+    }
+    function storageUnavailable() {
+      persistent = false;
+      setStorageWarning('浏览器存储不可用。本页仍可评审，刷新后本次修改将丢失。');
+    }
+    function readSaved(raw) {
+      if (raw === null) return fresh();
+      const saved = JSON.parse(raw);
+      if (!Array.isArray(saved) || saved.length !== seed.length) throw Error('样例不完整');
+      return seed.map((original, index) => {
+        const r = saved[index];
+        const canBeWithdrawn = original.status === '待审批' && r.status === '已撤回';
+        if (r.id !== original.id || r.subject !== original.subject || r.applicant !== original.applicant ||
+            (r.status !== original.status && !canBeWithdrawn)) throw Error('样例数据无效');
+        return { ...original, status: r.status };
+      });
+    }
+    function restore(raw) {
+      try { records = readSaved(raw); }
+      catch {
+        records = fresh();
+        setStorageWarning('已保存的样例无法读取，本页已载入初始记录。可点「重置样例」重新保存。');
+      }
+    }
+    try { restore(localStorage.getItem(storageKey)); } catch { storageUnavailable(); }
+    function save() {
+      if (!persistent) return;
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(records));
+        byId('storage-warning').hidden = true;
+      } catch { storageUnavailable(); }
+    }
+    function node(tag, content, className) {
+      const el = document.createElement(tag);
+      if (content !== undefined) el.textContent = content;
+      if (className) el.className = className;
+      return el;
+    }
+    function feedback(message, error = false) {
+      byId('feedback').classList.toggle('error', error);
+      byId('feedback').textContent = message;
+    }
+    function restriction(record) {
+      const reasons = [];
+      if (record.applicant !== byId('employee').value) reasons.push('仅限申请人本人撤回');
+      if (record.status !== '待审批') reasons.push(record.status + '，无法撤回');
+      return reasons.join('；');
+    }
+    function action(label, kind, id) {
+      const button = node('button', label, 'link');
+      button.type = 'button';
+      button.dataset.action = kind;
+      button.dataset.id = id;
+      return button;
+    }
+    function actions(record, inDetail) {
+      const group = node('div');
+      const bar = node('div', undefined, 'row-actions');
+      if (!inDetail) bar.append(action('详情', 'detail', record.id));
+      const withdraw = action('撤回', 'withdraw', record.id);
+      bar.append(withdraw);
+      group.append(bar);
+      const reason = restriction(record);
+      if (reason) {
+        withdraw.disabled = true;
+        const text = node('p', reason, 'reason');
+        text.id = (inDetail ? 'detail-' : 'row-') + record.id + '-reason';
+        withdraw.setAttribute('aria-describedby', text.id);
+        group.append(text);
+      }
+      return group;
+    }
+    function badge(status) { return node('span', status, 'badge ' + badgeClass[status]); }
+    function renderList() {
+      const filter = byId('filter').value;
+      const visible = records.filter(r => filter === '全部状态' || r.status === filter);
+      const rows = visible.map(record => {
+        const row = node('tr');
+        row.dataset.id = record.id;
+        const statusCell = node('td');
+        statusCell.append(badge(record.status));
+        const actionCell = node('td');
+        actionCell.append(actions(record, false));
+        row.append(node('td', record.id), node('td', record.subject), node('td', record.applicant), statusCell, actionCell);
+        return row;
+      });
+      if (!visible.length) {
+        const row = node('tr');
+        const empty = node('td', '暂无' + filter + '的申请', 'empty');
+        empty.colSpan = 5;
+        row.append(empty);
+        rows.push(row);
+      }
+      byId('rows').replaceChildren(...rows);
+      byId('count').textContent = '共 ' + visible.length + ' 条申请';
+    }
+    function renderDetail(record) {
+      const heading = node('div', undefined, 'detail-head');
+      heading.append(node('h2', record.subject), badge(record.status));
+      const fields = node('dl');
+      for (const [label, value] of [['申请编号', record.id], ['申请事项', record.subject], ['申请人', record.applicant], ['状态', record.status]]) {
+        fields.append(node('dt', label), node('dd', value));
+      }
+      const controls = actions(record, true);
+      controls.className = 'detail-actions';
+      byId('detail').replaceChildren(heading, fields, controls);
+    }
+    function render() {
+      const record = records.find(r => r.id === detailId);
+      byId('identity').textContent = '员工 · ' + byId('employee').value;
+      byId('list').hidden = !!record;
+      byId('detail').hidden = !record;
+      byId('back').hidden = !record;
+      byId('count').hidden = !!record;
+      byId('page-title').textContent = record ? '申请详情' : '员工申请列表';
+      document.title = byId('page-title').textContent + ' · 内部事务管理';
+      renderList();
+      if (record) renderDetail(record);
+      else byId('detail').replaceChildren();
+      byId('data').textContent = JSON.stringify(records, null, 2);
+    }
+    function withdraw(record) {
+      const reason = restriction(record);
+      if (reason) { feedback(record.id + ' 无法撤回。' + reason + '。', true); return; }
+      if (byId('fail-next').checked) {
+        byId('fail-next').checked = false;
+        feedback(record.id + ' 撤回失败（模拟）。记录仍为待审批，请再次点击「撤回」重试。', true);
+        return;
+      }
+      record.status = '已撤回';
+      save();
+      render();
+      feedback('已撤回申请 ' + record.id);
+      (detailId ? byId('page-title') : byId('filter')).focus({ preventScroll: true });
+    }
+    document.querySelector('main').addEventListener('click', event => {
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+      const record = records.find(r => r.id === button.dataset.id);
+      if (!record) return;
+      if (button.dataset.action === 'withdraw') withdraw(record);
+      if (button.dataset.action === 'detail') {
+        detailId = record.id;
+        feedback('');
+        render();
+        byId('page-title').focus({ preventScroll: true });
+      }
+    });
+    byId('back').addEventListener('click', () => {
+      const previous = detailId;
+      detailId = null;
+      feedback('');
+      render();
+      const detailButton = byId('rows').querySelector('button[data-action="detail"][data-id="' + previous + '"]');
+      (detailButton || byId('filter')).focus({ preventScroll: true });
+    });
+    function toolsOpen(open) {
+      byId('tools').hidden = !open;
+      byId('tools-toggle').setAttribute('aria-expanded', String(open));
+    }
+    byId('tools-toggle').addEventListener('click', () => toolsOpen(byId('tools').hidden));
+    byId('employee').addEventListener('change', () => { feedback(''); render(); });
+    byId('filter').addEventListener('change', () => { feedback(''); render(); });
+    byId('reset').addEventListener('click', () => {
+      records = fresh();
+      detailId = null;
+      byId('employee').selectedIndex = 0;
+      byId('filter').selectedIndex = 0;
+      byId('fail-next').checked = false;
+      byId('inspector').open = false;
+      toolsOpen(false);
+      save();
+      render();
+      feedback('已重置为 3 条初始申请。');
+      byId('tools-toggle').focus({ preventScroll: true });
+    });
+    window.addEventListener('storage', event => {
+      if (event.key === storageKey && event.storageArea === localStorage) {
+        restore(event.newValue);
+        feedback('');
+        render();
+      }
+    });
+    render();
+  </script>
+</body>
+</html>

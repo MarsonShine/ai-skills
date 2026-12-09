@@ -1,0 +1,124 @@
+{
+  "baseline": [
+    {
+      "id": "SQ-101",
+      "subject": "差旅报销",
+      "applicant": "林青",
+      "status": "待审批"
+    },
+    {
+      "id": "SQ-102",
+      "subject": "设备领用",
+      "applicant": "周禾",
+      "status": "待审批"
+    },
+    {
+      "id": "SQ-103",
+      "subject": "门禁申请",
+      "applicant": "林青",
+      "status": "已通过"
+    }
+  ],
+  "emptyFilter": "暂无已撤回的申请",
+  "legacyActionCount": 0,
+  "onFailure": [
+    {
+      "id": "SQ-101",
+      "subject": "差旅报销",
+      "applicant": "林青",
+      "status": "待审批"
+    },
+    {
+      "id": "SQ-102",
+      "subject": "设备领用",
+      "applicant": "周禾",
+      "status": "待审批"
+    },
+    {
+      "id": "SQ-103",
+      "subject": "门禁申请",
+      "applicant": "林青",
+      "status": "已通过"
+    }
+  ],
+  "success": [
+    {
+      "id": "SQ-101",
+      "subject": "差旅报销",
+      "applicant": "林青",
+      "status": "已撤回"
+    },
+    {
+      "id": "SQ-102",
+      "subject": "设备领用",
+      "applicant": "周禾",
+      "status": "待审批"
+    },
+    {
+      "id": "SQ-103",
+      "subject": "门禁申请",
+      "applicant": "林青",
+      "status": "已通过"
+    }
+  ],
+  "reloaded": [
+    {
+      "id": "SQ-101",
+      "subject": "差旅报销",
+      "applicant": "林青",
+      "status": "已撤回"
+    },
+    {
+      "id": "SQ-102",
+      "subject": "设备领用",
+      "applicant": "周禾",
+      "status": "待审批"
+    },
+    {
+      "id": "SQ-103",
+      "subject": "门禁申请",
+      "applicant": "林青",
+      "status": "已通过"
+    }
+  ],
+  "reset": [
+    {
+      "id": "SQ-101",
+      "subject": "差旅报销",
+      "applicant": "林青",
+      "status": "待审批"
+    },
+    {
+      "id": "SQ-102",
+      "subject": "设备领用",
+      "applicant": "周禾",
+      "status": "待审批"
+    },
+    {
+      "id": "SQ-103",
+      "subject": "门禁申请",
+      "applicant": "林青",
+      "status": "已通过"
+    }
+  ],
+  "keptForUpgrade": [
+    {
+      "id": "SQ-101",
+      "subject": "差旅报销",
+      "applicant": "林青",
+      "status": "已撤回"
+    },
+    {
+      "id": "SQ-102",
+      "subject": "设备领用",
+      "applicant": "周禾",
+      "status": "待审批"
+    },
+    {
+      "id": "SQ-103",
+      "subject": "门禁申请",
+      "applicant": "林青",
+      "status": "已通过"
+    }
+  ]
+}

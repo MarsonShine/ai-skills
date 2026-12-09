@@ -1,0 +1,87 @@
+{
+  "atUpgrade": [
+    {
+      "id": "SQ-101",
+      "subject": "差旅报销",
+      "applicant": "林青",
+      "status": "已撤回"
+    },
+    {
+      "id": "SQ-102",
+      "subject": "设备领用",
+      "applicant": "周禾",
+      "status": "待审批"
+    },
+    {
+      "id": "SQ-103",
+      "subject": "门禁申请",
+      "applicant": "林青",
+      "status": "已通过"
+    }
+  ],
+  "failureMessage": "SQ-101 撤回失败（模拟）。记录仍为待审批，请再次点击「撤回」重试。",
+  "success101": "已撤回申请 SQ-101",
+  "success102": "已撤回申请 SQ-102",
+  "storedAfterBoth": [
+    {
+      "id": "SQ-101",
+      "subject": "差旅报销",
+      "applicant": "林青",
+      "status": "已撤回"
+    },
+    {
+      "id": "SQ-102",
+      "subject": "设备领用",
+      "applicant": "周禾",
+      "status": "已撤回"
+    },
+    {
+      "id": "SQ-103",
+      "subject": "门禁申请",
+      "applicant": "林青",
+      "status": "已通过"
+    }
+  ],
+  "afterRefresh": [
+    {
+      "id": "SQ-101",
+      "subject": "差旅报销",
+      "applicant": "林青",
+      "status": "已撤回"
+    },
+    {
+      "id": "SQ-102",
+      "subject": "设备领用",
+      "applicant": "周禾",
+      "status": "已撤回"
+    },
+    {
+      "id": "SQ-103",
+      "subject": "门禁申请",
+      "applicant": "林青",
+      "status": "已通过"
+    }
+  ],
+  "afterReset": [
+    {
+      "id": "SQ-101",
+      "subject": "差旅报销",
+      "applicant": "林青",
+      "status": "待审批"
+    },
+    {
+      "id": "SQ-102",
+      "subject": "设备领用",
+      "applicant": "周禾",
+      "status": "待审批"
+    },
+    {
+      "id": "SQ-103",
+      "subject": "门禁申请",
+      "applicant": "林青",
+      "status": "已通过"
+    }
+  ],
+  "oldDeleteControlCount": 0,
+  "sameOriginOtherPrototypeRetainedBooking": true
+}

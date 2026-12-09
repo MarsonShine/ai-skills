@@ -1,0 +1,8 @@
+# Preserve the bytes used by the frozen expectations and reverse-patch check.
+withdrawal/input/*.md text eol=lf
+withdrawal/expectations/*.md text eol=lf
+withdrawal/prototype/index.html text eol=lf
+withdrawal/evidence/v1-to-v2.patch text eol=lf
+holdout/expectations/v1.md text eol=lf
+# The recorded runtime test hashes this exact script, including its line endings.
+holdout/prototype/app.js -text
