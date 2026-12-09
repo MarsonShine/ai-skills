@@ -1,0 +1,16 @@
+{
+  "startUtc": "2026-12-07T06:51:26.402Z",
+  "endUtc": "2026-12-07T06:51:53.218Z",
+  "seconds": 26.816,
+  "confirmation": "预约成功：松间，12 月 9 日 09:30–10:00。可前往「我的预约」查看。",
+  "myBookings": [
+    "    - generic: 1 条",
+    "      - heading \"松间\" [level=3]",
+    "      - paragraph: 12 月 9 日 · 09:30–10:00"
+  ],
+  "neighborRoomSelectable": true,
+  "occupiedSeedDisabled": true,
+  "oldWaitlistControls": 0,
+  "preservedAfterReload": true,
+  "resetRestoredFourSlotsAndEmptyOwnList": true
+}

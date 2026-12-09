@@ -1,0 +1,146 @@
+{
+  "sourceSha256": "76a7b18b3bc26856d29ceae6dcb3f5b020e7d8565f7f1fbf850c09465d71a817",
+  "states": {
+    "clean": {
+      "seed": "songjian-0900",
+      "own": [],
+      "records": [
+        {
+          "room": "松间",
+          "period": "09:00–09:30",
+          "owner": "other"
+        }
+      ],
+      "selected": null,
+      "fixtureStore": {}
+    },
+    "deniedSeed": {
+      "seed": "songjian-0900",
+      "own": [],
+      "records": [
+        {
+          "room": "松间",
+          "period": "09:00–09:30",
+          "owner": "other"
+        }
+      ],
+      "selected": null,
+      "fixtureStore": {}
+    },
+    "selectedBeforeConfirm": {
+      "seed": "songjian-0900",
+      "own": [],
+      "records": [
+        {
+          "room": "松间",
+          "period": "09:00–09:30",
+          "owner": "other"
+        }
+      ],
+      "selected": "songjian-0930",
+      "fixtureStore": {}
+    },
+    "success": {
+      "seed": "songjian-0900",
+      "own": [
+        "songjian-0930"
+      ],
+      "records": [
+        {
+          "room": "松间",
+          "period": "09:00–09:30",
+          "owner": "other"
+        },
+        {
+          "room": "松间",
+          "period": "09:30–10:00",
+          "owner": "demo"
+        }
+      ],
+      "selected": null,
+      "fixtureStore": {
+        "room-review:12-09:v1:songjian-0930": "demo"
+      }
+    },
+    "repeatAndStaleAttempt": {
+      "seed": "songjian-0900",
+      "own": [
+        "songjian-0930"
+      ],
+      "records": [
+        {
+          "room": "松间",
+          "period": "09:00–09:30",
+          "owner": "other"
+        },
+        {
+          "room": "松间",
+          "period": "09:30–10:00",
+          "owner": "demo"
+        }
+      ],
+      "selected": null,
+      "fixtureStore": {
+        "room-review:12-09:v1:songjian-0930": "demo"
+      }
+    },
+    "restartWithSameTestStore": {
+      "seed": "songjian-0900",
+      "own": [
+        "songjian-0930"
+      ],
+      "records": [
+        {
+          "room": "松间",
+          "period": "09:00–09:30",
+          "owner": "other"
+        },
+        {
+          "room": "松间",
+          "period": "09:30–10:00",
+          "owner": "demo"
+        }
+      ],
+      "selected": null,
+      "fixtureStore": {
+        "room-review:12-09:v1:songjian-0930": "demo"
+      }
+    },
+    "reset": {
+      "seed": "songjian-0900",
+      "own": [],
+      "records": [
+        {
+          "room": "松间",
+          "period": "09:00–09:30",
+          "owner": "other"
+        }
+      ],
+      "selected": null,
+      "fixtureStore": {}
+    }
+  },
+  "writeOperations": [
+    [
+      "set",
+      "room-review:12-09:v1:songjian-0930",
+      "demo"
+    ],
+    [
+      "remove",
+      "room-review:12-09:v1:songjian-0900"
+    ],
+    [
+      "remove",
+      "room-review:12-09:v1:songjian-0930"
+    ],
+    [
+      "remove",
+      "room-review:12-09:v1:tinglan-0900"
+    ],
+    [
+      "remove",
+      "room-review:12-09:v1:tinglan-0930"
+    ]
+  ]
+}

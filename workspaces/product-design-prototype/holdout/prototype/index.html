@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>会议室预约 · 12 月 9 日</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="mast"><div class="wrap mast-inner">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>会议室预约</div>
+    <span class="identity"><span aria-hidden="true" class="avatar">演</span>演示用户</span>
+  </div></header>
+  <main class="wrap">
+    <div class="hero"><div><p class="date"><span aria-hidden="true" class="date-dot"></span>12 月 9 日</p>
+    <h1 id="heading">今日空档</h1><p class="intro" id="intro">选择一个可预约的半小时时段。</p></div>
+    <div class="day-stamp" aria-hidden="true"><small>十二月</small><b>09</b></div></div>
+    <nav aria-label="预约导航"><button type="button" data-view="schedule" aria-current="page">今日空档</button><button type="button" data-view="mine">我的预约</button></nav>
+    <p id="storage-warning" class="warning" hidden>浏览器存储不可用，当前操作仅在本页保留。</p>
+    <p id="notice" role="status" class="notice" hidden></p>
+    <section id="schedule" aria-label="今日空档">
+      <div class="section-title"><h2>会议室时段</h2><span id="count"></span></div>
+      <div class="table-frame"><table><caption class="sr-only">12 月 9 日会议室可预约时段</caption>
+      <thead><tr><th scope="col">会议室</th><th scope="col">09:00 <span>–</span> 09:30</th><th scope="col">09:30 <span>–</span> 10:00</th></tr></thead>
+      <tbody id="grid"></tbody></table></div>
+      <section id="review" aria-label="预约确认" hidden>
+        <div><h2>确认预约信息</h2><p id="selection"></p></div>
+        <div class="actions"><button id="back" type="button" class="secondary">重新选择</button><button id="confirm" type="button" class="primary">确认预约</button></div>
+      </section>
+    </section>
+    <section id="mine" aria-label="我的预约" hidden>
+      <div class="section-title"><h2>预约记录</h2><span id="mine-count"></span></div><div id="records"></div>
+    </section>
+    <footer><span>每个时段 30 分钟</span><button type="button" id="reset">恢复起始样例</button></footer>
+  </main>
+</body>
+</html>
