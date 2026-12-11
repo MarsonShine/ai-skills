@@ -104,7 +104,7 @@ def expand(raw_text: str, images: list[str], profile: dict | None = None,
     profile = profile or {}
     scene = _scene(scene or (profile.get("typesetting") or {}).get("scene"), raw_text)
     warnings: list[str] = []
-    truncated = False
+    failure = None
 
     if rewrite and available():
         try:
@@ -112,7 +112,7 @@ def expand(raw_text: str, images: list[str], profile: dict | None = None,
             out["warnings"] += warnings
             return out
         except Exception as e:  # 网络/解析失败都降级，别让整条链断在文案上
-            truncated = isinstance(e, CompletionTruncated)
+            failure = e
             warnings.append(f"模型改写失败，已退回保真模式：{e}")
 
     blocks = heuristic(raw_text, images, scene)
@@ -122,7 +122,8 @@ def expand(raw_text: str, images: list[str], profile: dict | None = None,
         "digest": derive_digest(raw_text),
         "warnings": warnings + ["未改写：只做了分节、配图与排版"],
         "source": "heuristic",
-        "truncated": truncated,
+        "truncated": isinstance(failure, CompletionTruncated),
+        "rewrite_failed": failure is not None,
     }
 
 

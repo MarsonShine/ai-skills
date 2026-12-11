@@ -191,6 +191,41 @@ class PublisherTests(unittest.TestCase):
         self.assertTrue(result["reused"])
         self.client.add_draft.assert_not_called()
 
+    def test_failed_full_generation_does_not_submit_its_fallback_for_rewriting(self):
+        text = "我们要把抓手和闭环讲清楚。"
+        response = mock.Mock(status_code=503, text="fixture unavailable")
+        with mock.patch.dict("os.environ", {"LLM_API_KEY": "fixture"}), \
+             mock.patch.object(pipeline.llm.requests, "post", return_value=response) as post:
+            for cmd in ["voice", "preview"]:
+                with self.subTest(cmd=cmd), contextlib.redirect_stdout(io.StringIO()) as output:
+                    code = wx_publish.main([cmd, "--rewrite", "--text", text, "--workdir", str(self.workdir)])
+                    result = json.loads(output.getvalue())
+                    self.assertEqual(code, 0)
+                    self.assertIn("503", " ".join(result["warnings"]))
+                    self.assertFalse(result.get("rewrite"))
+                    post.assert_called_once()
+                    post.reset_mock()
+
+    def test_refresh_replays_the_full_body_and_cover_upload(self):
+        import requests
+
+        source = self.image.read_bytes()
+        client = pipeline.wx.WxClient("fixture", "fixture", self.workdir / "cache")
+        for upload in [client.upload_body_image, client.upload_cover]:
+            bodies = []
+
+            def respond(url, **kwargs):
+                body = requests.Request("POST", url, files=kwargs["files"]).prepare().body
+                bodies.append(body)
+                data = {"errcode": 40001} if len(bodies) == 1 else {"url": "body", "media_id": "cover"}
+                return mock.Mock(json=lambda: data)
+
+            with self.subTest(upload=upload.__name__), mock.patch.object(client, "token", return_value="fixture"), \
+                 mock.patch.object(pipeline.wx.requests, "post", side_effect=respond):
+                upload(self.image)
+                self.assertEqual(len(bodies), 2)
+                self.assertTrue(all(source in body for body in bodies))
+
     def test_readback_checks_title_body_and_image_order_despite_style_changes(self):
         article = {"title": "原题", "thumb_media_id": "cover",
                    "content": '<section>甲<span>乙</span><img src="a"><img src="b"></section>'}

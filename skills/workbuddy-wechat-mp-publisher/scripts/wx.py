@@ -180,22 +180,20 @@ class WxClient:
         size = p.stat().st_size
         if size > 1_048_576:
             raise WxError(-2, f"{p.name} 有 {size / 1048576:.1f}MB，超过正文图 1MB 上限", "uploadimg")
-        with p.open("rb") as f:
-            data = self._post(
-                "/cgi-bin/media/uploadimg",
-                files={"media": (p.name, f, _mime(p))},
-            )
+        data = self._post(
+            "/cgi-bin/media/uploadimg",
+            files={"media": (p.name, p.read_bytes(), _mime(p))},
+        )
         return data["url"]
 
     def upload_cover(self, path: str | Path) -> dict:
         """封面图，返回 media_id（草稿必需）与 url。上限 10MB。"""
         p = Path(path)
-        with p.open("rb") as f:
-            data = self._post(
-                "/cgi-bin/material/add_material",
-                params={"type": "image"},
-                files={"media": (p.name, f, _mime(p))},
-            )
+        data = self._post(
+            "/cgi-bin/material/add_material",
+            params={"type": "image"},
+            files={"media": (p.name, p.read_bytes(), _mime(p))},
+        )
         return {"media_id": data["media_id"], "url": data.get("url", "")}
 
     # -------------------------------------------------------------- 草稿

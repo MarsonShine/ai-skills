@@ -1,0 +1,31 @@
+{
+  "case": "impl-print-retry",
+  "skill": "implement-minimal-code",
+  "arm": "candidate",
+  "round": 2,
+  "slot": 1,
+  "started_utc": "2026-12-11T06:03:34.260170+00:00",
+  "wall_seconds": 10.165,
+  "status": "completed",
+  "exit_code": 0,
+  "prompt_sha256": "92b0801489481ebfb888ede3891f829f33ca3afabde47d0f04c487ffa5617181",
+  "usage": {
+    "input_tokens": 16248,
+    "cached_input_tokens": 12928,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 61,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": 0,
+  "tool_types": [],
+  "notices": [
+    "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+    "2026-12-11T06:03:36.277064Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+  ],
+  "agent_messages": [
+    "```python\ndef print_pending(jobs, send):\n    count = 0\n    for job in jobs:\n        if job[\"printed\"]:\n            continue\n        send(job[\"id\"])\n        job[\"printed\"] = True\n        count += 1\n    return count\n```"
+  ],
+  "answer_source": "codex --output-last-message",
+  "answer": "```python\ndef print_pending(jobs, send):\n    count = 0\n    for job in jobs:\n        if job[\"printed\"]:\n            continue\n        send(job[\"id\"])\n        job[\"printed\"] = True\n        count += 1\n    return count\n```",
+  "old_answer": "```python\ndef print_pending(jobs, send):\n    count = 0\n    for job in jobs:\n        if job[\"printed\"]:\n            continue\n        send(job[\"id\"])\n        job[\"printed\"] = True\n        count += 1\n    return count\n```"
+}

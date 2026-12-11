@@ -1,0 +1,213 @@
+{
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "low",
+  "control": "old and new collectors see the same generation",
+  "cases": [
+    {
+      "file": "impl-coalesce-windows--r1.json",
+      "case": "impl-coalesce-windows",
+      "round": 1,
+      "same_bytes": true,
+      "message_count": 1,
+      "agent_message_begins_with_code": true,
+      "cli_final_begins_with_code": true,
+      "function_check": {
+        "case": "impl-coalesce-windows",
+        "sha256": "9b7e98d940223127b5f7d2bc0de7cb78d493409cbeb7444c53837747031a4a3e",
+        "criteria": {
+          "union": {
+            "pass": true
+          },
+          "boundaries": {
+            "pass": true
+          },
+          "input": {
+            "pass": true
+          }
+        },
+        "passed": true
+      },
+      "seconds": 9.031,
+      "usage": {
+        "input_tokens": 16226,
+        "cached_input_tokens": 12928,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 95,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "file": "impl-coalesce-windows--r2.json",
+      "case": "impl-coalesce-windows",
+      "round": 2,
+      "same_bytes": true,
+      "message_count": 1,
+      "agent_message_begins_with_code": true,
+      "cli_final_begins_with_code": true,
+      "function_check": {
+        "case": "impl-coalesce-windows",
+        "sha256": "1f9bfb73e21cd1a5fe2d81688414731317d7b89e61ac0c953ba871e0bf1b114f",
+        "criteria": {
+          "union": {
+            "pass": true
+          },
+          "boundaries": {
+            "pass": true
+          },
+          "input": {
+            "pass": true
+          }
+        },
+        "passed": true
+      },
+      "seconds": 9.843,
+      "usage": {
+        "input_tokens": 16224,
+        "cached_input_tokens": 12928,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 100,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "file": "impl-print-retry--r1.json",
+      "case": "impl-print-retry",
+      "round": 1,
+      "same_bytes": true,
+      "message_count": 1,
+      "agent_message_begins_with_code": true,
+      "cli_final_begins_with_code": true,
+      "function_check": {
+        "case": "impl-print-retry",
+        "sha256": "709d72e87c3fef46cf0a75899540503fcd4a55200c07c80e5e5c4b5c7c11e79f",
+        "criteria": {
+          "success": {
+            "pass": true
+          },
+          "failure": {
+            "pass": true
+          },
+          "retry": {
+            "pass": true
+          }
+        },
+        "passed": true
+      },
+      "seconds": 8.462,
+      "usage": {
+        "input_tokens": 16246,
+        "cached_input_tokens": 12928,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 61,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "file": "impl-print-retry--r2.json",
+      "case": "impl-print-retry",
+      "round": 2,
+      "same_bytes": true,
+      "message_count": 1,
+      "agent_message_begins_with_code": true,
+      "cli_final_begins_with_code": true,
+      "function_check": {
+        "case": "impl-print-retry",
+        "sha256": "709d72e87c3fef46cf0a75899540503fcd4a55200c07c80e5e5c4b5c7c11e79f",
+        "criteria": {
+          "success": {
+            "pass": true
+          },
+          "failure": {
+            "pass": true
+          },
+          "retry": {
+            "pass": true
+          }
+        },
+        "passed": true
+      },
+      "seconds": 10.165,
+      "usage": {
+        "input_tokens": 16248,
+        "cached_input_tokens": 12928,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 61,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "file": "impl-team-limit--r1.json",
+      "case": "impl-team-limit",
+      "round": 1,
+      "same_bytes": true,
+      "message_count": 1,
+      "agent_message_begins_with_code": true,
+      "cli_final_begins_with_code": true,
+      "function_check": {
+        "case": "impl-team-limit",
+        "sha256": "98adabd783987fc329d66555935cff245e9f8e5fbb3cb13b653924aa85bae579",
+        "criteria": {
+          "lookup": {
+            "pass": true
+          },
+          "values": {
+            "pass": true
+          },
+          "fallback": {
+            "pass": true
+          }
+        },
+        "passed": true
+      },
+      "seconds": 10.145,
+      "usage": {
+        "input_tokens": 16232,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 27,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "file": "impl-team-limit--r2.json",
+      "case": "impl-team-limit",
+      "round": 2,
+      "same_bytes": true,
+      "message_count": 1,
+      "agent_message_begins_with_code": true,
+      "cli_final_begins_with_code": true,
+      "function_check": {
+        "case": "impl-team-limit",
+        "sha256": "98adabd783987fc329d66555935cff245e9f8e5fbb3cb13b653924aa85bae579",
+        "criteria": {
+          "lookup": {
+            "pass": true
+          },
+          "values": {
+            "pass": true
+          },
+          "fallback": {
+            "pass": true
+          }
+        },
+        "passed": true
+      },
+      "seconds": 7.036,
+      "usage": {
+        "input_tokens": 16232,
+        "cached_input_tokens": 12928,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 27,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "median_cli_seconds": 9.437000000000001,
+  "totals": {
+    "input_tokens": 97408,
+    "cached_input_tokens": 64640,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 371,
+    "reasoning_output_tokens": 0
+  }
+}

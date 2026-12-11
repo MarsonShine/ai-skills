@@ -219,7 +219,7 @@ def cmd_voice(a) -> int:
                            profile=prof, rewrite=a.rewrite)
     diag = voice.diagnose(built["doc"], prof, a.scene)
     rw = None
-    if a.rewrite and not a.no_voice and not built["truncated"] and diag["recommend"] == "rewrite":
+    if a.rewrite and not a.no_voice and not built["rewrite_failed"] and diag["recommend"] == "rewrite":
         if llm.available():
             rw = pipeline.rewrite_mod.run(built["doc"], prof, llm.complete, a.scene, a.max_rounds,
                                           initial_diagnosis=diag)

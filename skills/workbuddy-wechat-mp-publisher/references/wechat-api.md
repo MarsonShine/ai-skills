@@ -20,7 +20,7 @@ POST /cgi-bin/stable_token
 **缓存**：`~/.cache/wagent/token.json`（0600），存 `appid / token / expires_at`。
 `40164` 时微信会拒绝发 token，此时无法缓存。
 
-**重试**：收到 `40001` / `42001` 时 `force_refresh:true` 重取一次；再失败就是 secret 错，不要循环重试。
+收到 `40001` 或 `42001` 时，强制刷新一次凭据并重发原请求。正文图和封面重传相同文件内容。再次失败时返回微信的错误码。
 
 ---
 

@@ -13,6 +13,7 @@ Next: After the author configures credentials and confirms the account and sampl
 - The Codex skill, offline previews and simulated draft recovery are implemented. Current evidence and outstanding account checks are in the linked task.
 - The [December skill audit](workspaces/agent-prompt-audit/README.md) records the changes, routing evidence and paired behavior checks. The [skill performance testing guide](docs/skill-performance-testing.md) explains how to evaluate new claims about quality, latency or cost.
 - The [six-skill comparison](workspaces/six-skill-comparison/README.md) records paired answers, blind grades, elapsed time and measured token use for the six skills selected from that audit.
+- The [two audit pilots](workspaces/audit-pilots/README.md) trace code-answer capture and exercise the WorkBuddy preview and publication paths under failure. The [installation record](docs/install-state.md) identifies the upstream audit guides available to Codex and dsh.
 - The earlier harness recovery pilot is complete: [evidence](workspaces/harness-evidence-pilot/README.md).
 - Technical documentation workflows now share [diagram selection and rendering](skills/design-document-diagrams/SKILL.md).
 - Install versions and host-specific drift have one owner: [install state](docs/install-state.md).

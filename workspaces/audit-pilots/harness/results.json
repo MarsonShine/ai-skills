@@ -1,0 +1,593 @@
+{
+  "baseline": "fa10a423b8b011b32462eda92ceb1bfe36a53f94",
+  "python": "3.12.0",
+  "platform": "Windows",
+  "sha256_lf": {
+    "old": {
+      "images.py": "7848ed499d7baaa6902e58b9be7234329147157aa17a1236a6f00b7a32b366cc",
+      "llm.py": "2c1377bbf66214711aab4ba6672d109696d712763c3687a6c8881594ada64f05",
+      "pipeline.py": "91f7b3cc6399286736694378df417e2245c8a67f0254fe4178ef61ab81c2d0e2",
+      "profile.py": "97a84f17f8847622ba151a32829254e7ada171cbef8a39eb1d7a9e035e91e43f",
+      "render.py": "b5165db6d8f670d0e3f988f7071396e1d1a787bde89056d0d2b42732b9954882",
+      "rewrite.py": "e172ca2ee5e9ea604fade49e403058dec464275fa32ba81d0ca1d8cb899a1795",
+      "selftest.py": "68ef7142d4f12557b89ed8e1254fa39b4a988c5483e8f0ce341486d81d9a3689",
+      "state.py": "a831eee972e43752524215f2150574ac2c84723c3e07e2c62eedb683fd986fc1",
+      "themes.py": "fa1b9f1ef8e511defd53507ec812ecc2f301b8e66e88067204dab522e559d697",
+      "voice.py": "53b20748c1f4fee725535f9bfe57f10e79d00b761b0354e9b8186cc749ffe7ea",
+      "wx.py": "5011ae2f22c4df023251fb3d3d5a67f997cb71cc00f99532bf2a2bd7230c230e",
+      "wx_publish.py": "4ce8ddc17b503ec8d9a2a5b4dd4d366cfb872249229f5c769434b2f93cd2149f"
+    },
+    "new": {
+      "images.py": "7848ed499d7baaa6902e58b9be7234329147157aa17a1236a6f00b7a32b366cc",
+      "llm.py": "d750e9bf2f84b6a77d0fdc5e9d2297b41593e0f33a87e7b46228fb7cd5b77b87",
+      "pipeline.py": "ef9395f708735524e8b35cb2e2bdabda315ffcddff1e76b6a01d699313d0b514",
+      "profile.py": "97a84f17f8847622ba151a32829254e7ada171cbef8a39eb1d7a9e035e91e43f",
+      "render.py": "b5165db6d8f670d0e3f988f7071396e1d1a787bde89056d0d2b42732b9954882",
+      "rewrite.py": "e172ca2ee5e9ea604fade49e403058dec464275fa32ba81d0ca1d8cb899a1795",
+      "selftest.py": "68ef7142d4f12557b89ed8e1254fa39b4a988c5483e8f0ce341486d81d9a3689",
+      "state.py": "a831eee972e43752524215f2150574ac2c84723c3e07e2c62eedb683fd986fc1",
+      "themes.py": "fa1b9f1ef8e511defd53507ec812ecc2f301b8e66e88067204dab522e559d697",
+      "voice.py": "53b20748c1f4fee725535f9bfe57f10e79d00b761b0354e9b8186cc749ffe7ea",
+      "wx.py": "ce4c95d1a8cdaaadcf5e0caa5802020a824120f00d188b59307cd892128d95f1",
+      "wx_publish.py": "8992e45321d1db0856e9717b766ae5e8c6600ef6762a52d06b9c4733b95de5c7"
+    }
+  },
+  "runs": [
+    {
+      "round": 1,
+      "side": "old",
+      "cases": {
+        "preview-503": {
+          "passed": false,
+          "delivered_expected_content": false,
+          "warnings": [
+            "模型改写失败，已退回保真模式：LLM 503: offline busy",
+            "未改写：只做了分节、配图与排版"
+          ],
+          "model_requests": 2,
+          "wechat_requests": 0,
+          "wall_ms": 21.2103,
+          "api_usage": null
+        },
+        "voice-bad-json": {
+          "passed": false,
+          "delivered_expected_content": false,
+          "warnings": [
+            "模型改写失败，已退回保真模式：模型没有返回合法 JSON",
+            "未改写：只做了分节、配图与排版"
+          ],
+          "model_requests": 2,
+          "wechat_requests": 0,
+          "wall_ms": 3.8888,
+          "api_usage": null
+        },
+        "preview-success": {
+          "passed": true,
+          "delivered_expected_content": true,
+          "warnings": [],
+          "model_requests": 2,
+          "wechat_requests": 0,
+          "wall_ms": 17.3862,
+          "api_usage": null
+        },
+        "preview-truncated": {
+          "passed": true,
+          "delivered_expected_content": true,
+          "warnings": [
+            "模型改写失败，已退回保真模式：模型返回内容被截断（finish_reason=length）",
+            "未改写：只做了分节、配图与排版"
+          ],
+          "model_requests": 1,
+          "wechat_requests": 0,
+          "wall_ms": 30.0469,
+          "api_usage": null
+        },
+        "preview-default": {
+          "passed": true,
+          "delivered_expected_content": true,
+          "warnings": [
+            "未改写：只做了分节、配图与排版"
+          ],
+          "model_requests": 0,
+          "wechat_requests": 0,
+          "wall_ms": 28.742,
+          "api_usage": null
+        },
+        "body-expired": {
+          "passed": false,
+          "result": 41005,
+          "model_requests": 0,
+          "wechat_requests": 2,
+          "token_refreshes": 1,
+          "media_bytes": [
+            99,
+            0
+          ],
+          "media_exact": [
+            true,
+            false
+          ],
+          "wall_ms": 6.0517,
+          "api_usage": null
+        },
+        "cover-expired": {
+          "passed": false,
+          "result": 41005,
+          "model_requests": 0,
+          "wechat_requests": 2,
+          "token_refreshes": 1,
+          "media_bytes": [
+            99,
+            0
+          ],
+          "media_exact": [
+            true,
+            false
+          ],
+          "wall_ms": 4.1184,
+          "api_usage": null
+        },
+        "body-first-success": {
+          "passed": true,
+          "result": "body-url",
+          "model_requests": 0,
+          "wechat_requests": 1,
+          "token_refreshes": 0,
+          "media_bytes": [
+            99
+          ],
+          "media_exact": [
+            true
+          ],
+          "wall_ms": 1.8105,
+          "api_usage": null
+        },
+        "body-still-expired": {
+          "passed": false,
+          "result": 40001,
+          "model_requests": 0,
+          "wechat_requests": 2,
+          "token_refreshes": 1,
+          "media_bytes": [
+            99,
+            0
+          ],
+          "media_exact": [
+            true,
+            false
+          ],
+          "wall_ms": 3.3174,
+          "api_usage": null
+        },
+        "json-expired": {
+          "passed": true,
+          "result": "fixture-id",
+          "model_requests": 0,
+          "wechat_requests": 2,
+          "token_refreshes": 1,
+          "media_bytes": [],
+          "media_exact": [],
+          "wall_ms": 0.4372,
+          "api_usage": null
+        }
+      }
+    },
+    {
+      "round": 1,
+      "side": "new",
+      "cases": {
+        "preview-503": {
+          "passed": true,
+          "delivered_expected_content": true,
+          "warnings": [
+            "模型改写失败，已退回保真模式：LLM 503: offline busy",
+            "未改写：只做了分节、配图与排版"
+          ],
+          "model_requests": 1,
+          "wechat_requests": 0,
+          "wall_ms": 24.2304,
+          "api_usage": null
+        },
+        "voice-bad-json": {
+          "passed": true,
+          "delivered_expected_content": true,
+          "warnings": [
+            "模型改写失败，已退回保真模式：模型没有返回合法 JSON",
+            "未改写：只做了分节、配图与排版"
+          ],
+          "model_requests": 1,
+          "wechat_requests": 0,
+          "wall_ms": 3.4984,
+          "api_usage": null
+        },
+        "preview-success": {
+          "passed": true,
+          "delivered_expected_content": true,
+          "warnings": [],
+          "model_requests": 2,
+          "wechat_requests": 0,
+          "wall_ms": 17.4405,
+          "api_usage": null
+        },
+        "preview-truncated": {
+          "passed": true,
+          "delivered_expected_content": true,
+          "warnings": [
+            "模型改写失败，已退回保真模式：模型返回内容被截断（finish_reason=length）",
+            "未改写：只做了分节、配图与排版"
+          ],
+          "model_requests": 1,
+          "wechat_requests": 0,
+          "wall_ms": 14.019,
+          "api_usage": null
+        },
+        "preview-default": {
+          "passed": true,
+          "delivered_expected_content": true,
+          "warnings": [
+            "未改写：只做了分节、配图与排版"
+          ],
+          "model_requests": 0,
+          "wechat_requests": 0,
+          "wall_ms": 16.7525,
+          "api_usage": null
+        },
+        "body-expired": {
+          "passed": true,
+          "result": "body-url",
+          "model_requests": 0,
+          "wechat_requests": 2,
+          "token_refreshes": 1,
+          "media_bytes": [
+            99,
+            99
+          ],
+          "media_exact": [
+            true,
+            true
+          ],
+          "wall_ms": 4.9753,
+          "api_usage": null
+        },
+        "cover-expired": {
+          "passed": true,
+          "result": "fixture-id",
+          "model_requests": 0,
+          "wechat_requests": 2,
+          "token_refreshes": 1,
+          "media_bytes": [
+            99,
+            99
+          ],
+          "media_exact": [
+            true,
+            true
+          ],
+          "wall_ms": 3.0843,
+          "api_usage": null
+        },
+        "body-first-success": {
+          "passed": true,
+          "result": "body-url",
+          "model_requests": 0,
+          "wechat_requests": 1,
+          "token_refreshes": 0,
+          "media_bytes": [
+            99
+          ],
+          "media_exact": [
+            true
+          ],
+          "wall_ms": 3.7131,
+          "api_usage": null
+        },
+        "body-still-expired": {
+          "passed": true,
+          "result": 40001,
+          "model_requests": 0,
+          "wechat_requests": 2,
+          "token_refreshes": 1,
+          "media_bytes": [
+            99,
+            99
+          ],
+          "media_exact": [
+            true,
+            true
+          ],
+          "wall_ms": 3.7261,
+          "api_usage": null
+        },
+        "json-expired": {
+          "passed": true,
+          "result": "fixture-id",
+          "model_requests": 0,
+          "wechat_requests": 2,
+          "token_refreshes": 1,
+          "media_bytes": [],
+          "media_exact": [],
+          "wall_ms": 0.5295,
+          "api_usage": null
+        }
+      }
+    },
+    {
+      "round": 2,
+      "side": "new",
+      "cases": {
+        "preview-503": {
+          "passed": true,
+          "delivered_expected_content": true,
+          "warnings": [
+            "模型改写失败，已退回保真模式：LLM 503: offline busy",
+            "未改写：只做了分节、配图与排版"
+          ],
+          "model_requests": 1,
+          "wechat_requests": 0,
+          "wall_ms": 19.105,
+          "api_usage": null
+        },
+        "voice-bad-json": {
+          "passed": true,
+          "delivered_expected_content": true,
+          "warnings": [
+            "模型改写失败，已退回保真模式：模型没有返回合法 JSON",
+            "未改写：只做了分节、配图与排版"
+          ],
+          "model_requests": 1,
+          "wechat_requests": 0,
+          "wall_ms": 3.0133,
+          "api_usage": null
+        },
+        "preview-success": {
+          "passed": true,
+          "delivered_expected_content": true,
+          "warnings": [],
+          "model_requests": 2,
+          "wechat_requests": 0,
+          "wall_ms": 18.4425,
+          "api_usage": null
+        },
+        "preview-truncated": {
+          "passed": true,
+          "delivered_expected_content": true,
+          "warnings": [
+            "模型改写失败，已退回保真模式：模型返回内容被截断（finish_reason=length）",
+            "未改写：只做了分节、配图与排版"
+          ],
+          "model_requests": 1,
+          "wechat_requests": 0,
+          "wall_ms": 14.6379,
+          "api_usage": null
+        },
+        "preview-default": {
+          "passed": true,
+          "delivered_expected_content": true,
+          "warnings": [
+            "未改写：只做了分节、配图与排版"
+          ],
+          "model_requests": 0,
+          "wechat_requests": 0,
+          "wall_ms": 22.2392,
+          "api_usage": null
+        },
+        "body-expired": {
+          "passed": true,
+          "result": "body-url",
+          "model_requests": 0,
+          "wechat_requests": 2,
+          "token_refreshes": 1,
+          "media_bytes": [
+            99,
+            99
+          ],
+          "media_exact": [
+            true,
+            true
+          ],
+          "wall_ms": 5.1439,
+          "api_usage": null
+        },
+        "cover-expired": {
+          "passed": true,
+          "result": "fixture-id",
+          "model_requests": 0,
+          "wechat_requests": 2,
+          "token_refreshes": 1,
+          "media_bytes": [
+            99,
+            99
+          ],
+          "media_exact": [
+            true,
+            true
+          ],
+          "wall_ms": 3.5519,
+          "api_usage": null
+        },
+        "body-first-success": {
+          "passed": true,
+          "result": "body-url",
+          "model_requests": 0,
+          "wechat_requests": 1,
+          "token_refreshes": 0,
+          "media_bytes": [
+            99
+          ],
+          "media_exact": [
+            true
+          ],
+          "wall_ms": 2.0713,
+          "api_usage": null
+        },
+        "body-still-expired": {
+          "passed": true,
+          "result": 40001,
+          "model_requests": 0,
+          "wechat_requests": 2,
+          "token_refreshes": 1,
+          "media_bytes": [
+            99,
+            99
+          ],
+          "media_exact": [
+            true,
+            true
+          ],
+          "wall_ms": 3.396,
+          "api_usage": null
+        },
+        "json-expired": {
+          "passed": true,
+          "result": "fixture-id",
+          "model_requests": 0,
+          "wechat_requests": 2,
+          "token_refreshes": 1,
+          "media_bytes": [],
+          "media_exact": [],
+          "wall_ms": 0.4367,
+          "api_usage": null
+        }
+      }
+    },
+    {
+      "round": 2,
+      "side": "old",
+      "cases": {
+        "preview-503": {
+          "passed": false,
+          "delivered_expected_content": false,
+          "warnings": [
+            "模型改写失败，已退回保真模式：LLM 503: offline busy",
+            "未改写：只做了分节、配图与排版"
+          ],
+          "model_requests": 2,
+          "wechat_requests": 0,
+          "wall_ms": 17.6652,
+          "api_usage": null
+        },
+        "voice-bad-json": {
+          "passed": false,
+          "delivered_expected_content": false,
+          "warnings": [
+            "模型改写失败，已退回保真模式：模型没有返回合法 JSON",
+            "未改写：只做了分节、配图与排版"
+          ],
+          "model_requests": 2,
+          "wechat_requests": 0,
+          "wall_ms": 4.5827,
+          "api_usage": null
+        },
+        "preview-success": {
+          "passed": true,
+          "delivered_expected_content": true,
+          "warnings": [],
+          "model_requests": 2,
+          "wechat_requests": 0,
+          "wall_ms": 14.8366,
+          "api_usage": null
+        },
+        "preview-truncated": {
+          "passed": true,
+          "delivered_expected_content": true,
+          "warnings": [
+            "模型改写失败，已退回保真模式：模型返回内容被截断（finish_reason=length）",
+            "未改写：只做了分节、配图与排版"
+          ],
+          "model_requests": 1,
+          "wechat_requests": 0,
+          "wall_ms": 14.1437,
+          "api_usage": null
+        },
+        "preview-default": {
+          "passed": true,
+          "delivered_expected_content": true,
+          "warnings": [
+            "未改写：只做了分节、配图与排版"
+          ],
+          "model_requests": 0,
+          "wechat_requests": 0,
+          "wall_ms": 11.2923,
+          "api_usage": null
+        },
+        "body-expired": {
+          "passed": false,
+          "result": 41005,
+          "model_requests": 0,
+          "wechat_requests": 2,
+          "token_refreshes": 1,
+          "media_bytes": [
+            99,
+            0
+          ],
+          "media_exact": [
+            true,
+            false
+          ],
+          "wall_ms": 3.5081,
+          "api_usage": null
+        },
+        "cover-expired": {
+          "passed": false,
+          "result": 41005,
+          "model_requests": 0,
+          "wechat_requests": 2,
+          "token_refreshes": 1,
+          "media_bytes": [
+            99,
+            0
+          ],
+          "media_exact": [
+            true,
+            false
+          ],
+          "wall_ms": 4.3839,
+          "api_usage": null
+        },
+        "body-first-success": {
+          "passed": true,
+          "result": "body-url",
+          "model_requests": 0,
+          "wechat_requests": 1,
+          "token_refreshes": 0,
+          "media_bytes": [
+            99
+          ],
+          "media_exact": [
+            true
+          ],
+          "wall_ms": 1.876,
+          "api_usage": null
+        },
+        "body-still-expired": {
+          "passed": false,
+          "result": 40001,
+          "model_requests": 0,
+          "wechat_requests": 2,
+          "token_refreshes": 1,
+          "media_bytes": [
+            99,
+            0
+          ],
+          "media_exact": [
+            true,
+            false
+          ],
+          "wall_ms": 5.0804,
+          "api_usage": null
+        },
+        "json-expired": {
+          "passed": true,
+          "result": "fixture-id",
+          "model_requests": 0,
+          "wechat_requests": 2,
+          "token_refreshes": 1,
+          "media_bytes": [],
+          "media_exact": [],
+          "wall_ms": 0.4726,
+          "api_usage": null
+        }
+      }
+    }
+  ]
+}

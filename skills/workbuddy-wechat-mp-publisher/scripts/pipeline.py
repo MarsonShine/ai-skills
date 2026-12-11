@@ -107,7 +107,8 @@ def build(*, text: str, image_paths: list[str], scene: str | None,
         doc["blocks"].append({"type": "sign_off", "signature": signature})
     return {"doc": doc, "title": gen["title"], "digest": gen["digest"],
             "warnings": warnings, "source": gen.get("source", "heuristic"),
-            "truncated": gen.get("truncated", False)}
+            "truncated": gen.get("truncated", False),
+            "rewrite_failed": gen.get("rewrite_failed", False) or gen.get("truncated", False)}
 
 
 def render_doc(doc: dict, scene: str | None) -> str:
@@ -162,7 +163,7 @@ def preview(*, text: str, image_paths: list[str], scene: str | None, profile: di
 
     diag = voice.diagnose(doc, profile, scene)
     rw = None
-    if rewrite and do_voice and not built["truncated"] and diag["recommend"] == "rewrite":
+    if rewrite and do_voice and not built["rewrite_failed"] and diag["recommend"] == "rewrite":
         if complete is None and llm.available():
             complete = llm.complete
         if complete is not None:

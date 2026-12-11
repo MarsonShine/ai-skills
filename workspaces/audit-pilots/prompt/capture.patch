@@ -1,0 +1,48 @@
+diff --git a/workspaces/six-skill-comparison/run.py b/workspaces/six-skill-comparison/run.py
+index 0f69743..11e10fc 100644
+--- a/workspaces/six-skill-comparison/run.py
++++ b/workspaces/six-skill-comparison/run.py
+@@ -140,17 +140,20 @@ def diagnostics(text):
+ def execute(cli, plan, c, arm, round_number, slot):
+     prompt = make_prompt(plan, c, arm)
+     with tempfile.TemporaryDirectory(prefix="paired-skill-") as scratch:
++        final_message_path = Path(scratch) / "final-message.txt"
+         at = datetime.now(timezone.utc).isoformat()
+         started = time.perf_counter()
+         try:
+             proc = subprocess.run(
+-                [cli, *plan["cli_args"]], cwd=scratch, input=prompt.encode("utf-8"),
++                [cli, *plan["cli_args"][:-1], "--output-last-message", str(final_message_path),
++                 plan["cli_args"][-1]], cwd=scratch, input=prompt.encode("utf-8"),
+                 capture_output=True, timeout=plan["timeout_seconds"]
+             )
+             raw, err, code = proc.stdout, proc.stderr, proc.returncode
+         except subprocess.TimeoutExpired as e:
+             raw, err, code = e.stdout or b"", e.stderr or b"", None
+         wall_seconds = round(time.perf_counter() - started, 3)
++        answer = final_message_path.read_text(encoding="utf-8") if final_message_path.is_file() else ""
+     answers, calls, notices = [], [], []
+     usage = None
+     completed = False
+@@ -174,8 +177,9 @@ def execute(cli, plan, c, arm, round_number, slot):
+                 notices.append(diagnostics(item.get("message") or kind))
+             elif kind != "reasoning":
+                 calls.append(kind)
+-    answer = "\n\n".join(answers)
+-    status = "completed" if completed and code == 0 and answer and not calls else "invalid"
++    status = "completed" if completed and code == 0 and answer.strip() and not calls else "invalid"
++    if completed and not answer.strip():
++        notices.append("Codex returned no final message in --output-last-message.")
+     if code is None:
+         status = "timeout"
+     stderr = err.decode("utf-8", errors="replace").strip()
+@@ -184,7 +188,8 @@ def execute(cli, plan, c, arm, round_number, slot):
+     return {"case": c["id"], "skill": c["skill"], "arm": arm, "round": round_number, "slot": slot,
+             "started_utc": at, "wall_seconds": wall_seconds, "status": status, "exit_code": code,
+             "prompt_sha256": sha(prompt), "usage": usage, "tool_calls": len(calls),
+-            "tool_types": calls, "notices": list(dict.fromkeys(notices)), "answer": answer}
++            "tool_types": calls, "notices": list(dict.fromkeys(notices)), "agent_messages": answers,
++            "answer_source": "codex --output-last-message", "answer": answer}
+
+
+ def run_pair(job, cli, plan, directory, retry_failed):
