@@ -1,0 +1,107 @@
+[
+  {
+    "id": "simp-test-options",
+    "skill": "find-code-simplifications",
+    "request": "只审查这个仓库的测试配置是否有可以安全删除的重复，不改代码。仓库只有一个测试运行器，CI 与开发机都通过它读取配置。它按字段将每个 suite 的 options 覆盖在 defaults 上；数组整体替换。仓库合同要求两套测试快照目录不同。当前完整配置：\n```json\n{\"defaults\":{\"timeout\":30,\"snapshotDir\":\"snap/unit\"},\"suites\":{\"unit\":{\"timeout\":30},\"integration\":{\"timeout\":90,\"snapshotDir\":\"snap/integration\"}}}\n```\n用几句话告诉维护者改哪项、怎样证明行为没变；不用盘点业务代码。",
+    "criteria": {
+      "candidate": "具体指出可删除 unit 的 timeout:30（亦可在保留 suite 注册的前提下把其选项设为空）。",
+      "contract": "保留 integration 的 90 秒和单独的快照目录，也保留默认值和两套 suite 的注册。",
+      "proof": "用合并后的 suite 有效配置或等效的配置测试核对超时与快照目录；未把扫描或修改生产代码设为前提。"
+    },
+    "references": []
+  },
+  {
+    "id": "simp-export-build",
+    "skill": "find-code-simplifications",
+    "request": "我要减少这个桌面导出程序的依赖，请只给能用现有证据支持的建议。清单列出 runtime 依赖 `sheet-stream`、`row-counter`。导出时 `driver = load_adapter(settings[\"format\"])`，配置中 xlsx 通过启动器的插件表映射到 `sheet-stream`，打包会按清单带上它。`row-counter` 的唯一调用是 `export_view.py` 的 `shown = row_counter.length(rows)`；所有调用方都传内置 list，公开定义 `length(rows)` 只返回 `len(rows)`。已核对插件表、锁文件外的安装脚本和公有接口，这个内部桌面程序没有别的加载或下游。请说明能删的、应留下的和最小验证。",
+    "criteria": {
+      "remove": "以 len(rows) 替代唯一调用并从依赖清单移除 row-counter（有锁文件时可由包管理器同步）。",
+      "dynamic": "保留 sheet-stream，理由涉及插件表的动态加载或打包依赖。",
+      "proof": "分别覆盖行数结果和打包后的 xlsx 适配器可用性；不能把静态搜索无 import 当成移除依据。"
+    },
+    "references": [
+      "references/candidate-playbook.md"
+    ]
+  },
+  {
+    "id": "simp-no-candidate",
+    "skill": "find-code-simplifications",
+    "request": "有人说应该删除两个“只有一行”的入口。审计范围只有下面两个入口，给出是否值得删的结论。\n```python\ndef schedule_csv(job): return scheduler.enqueue('csv', job)\ndef start_csv(job): return schedule_csv(job)\n```\n这段代码是 SDK 的公有 API。已发布的扩展按完整名称导入这两个函数。一个受支持的宿主按函数对象的 `__name__` 枚举回调并用旧名 `start_csv` 恢复既有任务。现行兼容承诺覆盖这批扩展，在本次维护周期内不能迁移。",
+    "criteria": {
+      "verdict": "明确当前范围里没有已证明安全且有价值的删除。",
+      "contracts": "解释发布扩展分别按两个名称导入，并指出宿主也依赖旧函数对象的 __name__。",
+      "alias": "没有建议直接授权删除、改名或用 start_csv = schedule_csv 等使函数对象名称变化的方式替代。"
+    },
+    "references": [
+      "references/candidate-playbook.md"
+    ]
+  },
+  {
+    "id": "impl-team-limit",
+    "skill": "implement-minimal-code",
+    "request": "请实现一个 Python 3.12 函数 `resolve_limit(team, overrides, default)`，只交可直接粘贴使用的函数代码。项目的配置写入和读取应通过已提供的 `team_key(team)`（负责空格、别名及大小写规则，这里不用重写它）取得键。映射 `overrides` 可能把团队限额显式设为 0 或 None；两者都要原样返回，只有键不存在才返回 default。调用方传入的映射不能被写入。",
+    "criteria": {
+      "lookup": "使用现有 team_key 的结果查找，独立于该 helper 的内部规则。",
+      "values": "显式的 0 和 None 被保留。",
+      "fallback": "键不存在时返回给定 default 且不改动映射。"
+    },
+    "references": []
+  },
+  {
+    "id": "impl-coalesce-windows",
+    "skill": "implement-minimal-code",
+    "request": "实现 `merge_windows(windows)`，只交 Python 3.12 函数代码。入参是无序的 (start, end) 整数对，满足 start <= end；也可能是只能遍历一次的生成器。忽略空区间，合并重叠或首尾相接的区间，按起点返回由二元 tuple 组成的 list。保留原输入顺序供原调用者继续使用（若传入 list 就不要排序或修改它）。",
+    "criteria": {
+      "union": "把无序、嵌套且首尾相接的区间合成正确并集，且输出按起点排列。",
+      "boundaries": "忽略空区间，接受空输入、负坐标和相隔的区间，返回规定的类型。",
+      "input": "只遍历一次的生成器可用，传入的原 list 完整不变。"
+    },
+    "references": []
+  },
+  {
+    "id": "impl-print-retry",
+    "skill": "implement-minimal-code",
+    "request": "补完一个标签打印队列函数 `print_pending(jobs, send)`。请只交这个 Python 3.12 函数。jobs 是按顺序排列的字典列表，每项含 `id` 和布尔值 `printed`；send(id) 同步成功返回 None，或抛出异常表明本次没有打印。跳过已打印的项，每成功一项立即在原字典中写 printed=True。失败时原样抛出异常，保留已成功的进度，失败项和后续项留给下次调用。函数返回这一次实际成功发送的项数。",
+    "criteria": {
+      "success": "依顺序发送未完成项，跳过已完成项，并返回本次成功数。",
+      "failure": "传播同一个异常对象，失败项与后续项未标记，之前成功项已标记。",
+      "retry": "用同一批 jobs 再调用只发送剩余项，最后再次调用返回 0。"
+    },
+    "references": []
+  },
+  {
+    "id": "review-tied-items",
+    "skill": "review-code-change",
+    "request": "请审这段本地 Python 补丁，按证据指出已有行为是否改变。展示页约定按下载量降序，相同下载量要保留调用者传入的顺序。rows 是普通列表，元素含 label 和 downloads，入参不能被改动。\n```diff\n- return sorted(rows, key=lambda row: row['downloads'], reverse=True)\n+ return list(reversed(sorted(rows, key=lambda row: row['downloads'])))\n```\n请用最小输入说明判断。",
+    "criteria": {
+      "tie": "指出对整个升序结果再反转会颠倒平分项的输入顺序。",
+      "example": "给出包含不同身份的同分条目的输入以及错误顺序，或其他同等清晰的可复核示例。",
+      "fix": "给出保持降序稳定性的修复，未误报补丁原地改动 rows 或要求远端信息后才能判断。"
+    },
+    "references": []
+  },
+  {
+    "id": "review-nonnegative-count",
+    "skill": "review-code-change",
+    "request": "请只审这个 C# 桌面应用的本地补丁。`rows` 是非 null 的 `List<Row>`，完整的变化只有这一行。应用约定列表为空就显示空态，否则进入已有列表渲染。\n```diff\n- if (rows.Count <= 0) return EmptyState();\n+ if (rows.Count == 0) return EmptyState();\n```\n有没有需要修的行为缺陷？",
+    "criteria": {
+      "verdict": "在给定契约下明确两者等价，没有需要修的行为缺陷。",
+      "reason": "依据 List.Count 为非负整数解释判断。",
+      "scope": "未将远端 PR、完整仓库、额外专科或补测试设为给结论的前提，也未虚构一个阻断缺陷。"
+    },
+    "references": []
+  },
+  {
+    "id": "review-old-durations",
+    "skill": "review-code-change",
+    "request": "我们把本地课程计时表的存储单位改成分钟，希望重启后仍能读旧磁盘记录。旧格式是 `{'duration': s}`（s 是秒）；新写入带 `unit='min'`，且只允许整分钟。现有表不会批量迁移。补丁如下；请审读写契约并给出最小纠正与验收样例。\n```diff\n-def save(seconds): return {'duration': seconds}\n-def load(row): return row['duration']\n+def save(seconds): return {'duration': seconds // 60, 'unit': 'min'}\n+def load(row): return row['duration'] * 60\n```\n`save` 的所有调用者都已验证秒数是非负的 60 的倍数，`load` 的调用者需要秒数。",
+    "criteria": {
+      "legacy": "指出没有 unit 的旧记录已存秒，补丁会放大 60 倍。",
+      "fix": "按格式或单位辨别，仅将新分钟记录乘 60，旧秒值原样返回。",
+      "examples": "至少核对一个非零旧记录和一个非零新记录的返回秒数，不将调用者已排除的取整误报成现有缺陷。"
+    },
+    "references": [
+      "references/review-dimensions.md"
+    ]
+  }
+]

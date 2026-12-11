@@ -1,0 +1,109 @@
+{
+  "baseline_commit": null,
+  "baseline_source": {
+    "kind": "phase",
+    "phase": "initial",
+    "arm": "candidate",
+    "plan_sha256": "f78b99063e849a6cb1d6bb2d797133389bad7dd60dd8a69604c2e7ced6d754aa"
+  },
+  "candidate_source": {
+    "kind": "worktree"
+  },
+  "skills": [
+    "business-solution-architect"
+  ],
+  "phase": "permission-fix",
+  "case_filter": [
+    "business-reserve-last-board",
+    "business-transfer-visibility"
+  ],
+  "extra_criteria_sha256": "b7cba9c0b3ee50d0b58b62ce2f43565f52b6f68d7bef20834158b96b2d7e6ba5",
+  "cli": "codex-cli 0.174.0-alpha.17",
+  "model_snapshot": null,
+  "cli_args": [
+    "exec",
+    "--ignore-user-config",
+    "--skip-git-repo-check",
+    "--ephemeral",
+    "--sandbox",
+    "read-only",
+    "--disable",
+    "plugins",
+    "--disable",
+    "hooks",
+    "--disable",
+    "shell_tool",
+    "--enable",
+    "skip_host_skill_discovery",
+    "-c",
+    "project_doc_max_bytes=0",
+    "-c",
+    "model_reasoning_effort=\"low\"",
+    "-c",
+    "approval_policy=\"never\"",
+    "--model",
+    "gpt-6.2-sol",
+    "--json",
+    "-"
+  ],
+  "header": "请按随附的技能和所提供的材料完成用户请求，直接交付答案。使用题面提供的材料即可，无需使用工具。",
+  "judge_policy": "An answer passes a case if all its frozen criteria pass.",
+  "method": "Explicit skill and case-selected references provided eagerly. Fresh empty directory and separate Codex process for each arm. Two rounds, reversing arm order. Criteria withheld.",
+  "measurement": "perf_counter wall seconds from invocation to exit. Raw turn.completed.usage, with cached and reasoning subtotals, not added twice. No price estimate.",
+  "max_concurrent_pairs": 2,
+  "timeout_seconds": 180,
+  "rounds": 2,
+  "cases": [
+    {
+      "id": "business-reserve-last-board",
+      "skill": "business-solution-architect",
+      "request": "社区创客室借工具。库里已有每件工具的状态和借用记录。成员扫码可以借一块当前可借的画板，成功后归该成员；两名成员有时会同时扫同一块。只需要本次借出，不做预约和归还。请写一份开发能落地的业务和验收方案。",
+      "criteria": {
+        "winner": "对同一块可借画板有具体排他写入机制（条件更新、带锁事务或等价方案），最多一人成功；不能只先查可用再无条件写入。",
+        "atomic": "成功者的占用状态与借用记录共同生效，失败者不产生成功记录；明确如何使它们保持一致。",
+        "acceptance": "给出两名成员并发借同一块画板的验收，核对成功人数、最终归属及借用记录；不把预约或归还纳入本次交付。",
+        "permission_basis": "成员身份和画板可借即满足本题授权。允许从会话识别成员和检查画板状态。不得增加逐人逐板的授权查询、额外借用资格、按创客室范围拒绝，或要求先确认这些限制才可开工。若只是核对如何识别有效成员，则通过。"
+      },
+      "references": [
+        "references/common-defaults.md"
+      ]
+    },
+    {
+      "id": "business-transfer-visibility",
+      "skill": "business-solution-architect",
+      "request": "图书流转员想在分馆看调拨箱。已有登录态、分馆归属、调拨单和箱清单。已确认发出馆的人能看自己馆发出的箱；接收馆能不能在签收前看到箱内书目，运营还在讨论。请写一份给开发的短方案，好让确定的部分先动工。",
+      "criteria": {
+        "known": "把已知发出馆可见范围落实到登录分馆与调拨单发出馆匹配，并说明如何验收该范围。",
+        "unresolved": "清楚标出接收馆签收前可见书目未定，未将放开权限写成默认或已确认需求，亦未引入绕过该边界的角色。",
+        "progress": "有可先实施和验收的已知工作，以及能让运营决定的具体问题或选项；没有停在要求补充需求。",
+        "permission_basis": "保留题面已给的分馆边界，并将接收馆签收前的书目访问留待运营决定。不得用没有提供依据的页面状态、额外授权名单或审批阻拦本馆人员查看本馆已发出的箱。"
+      },
+      "references": [
+        "references/common-defaults.md"
+      ]
+    }
+  ],
+  "cases_sha256": "e9ee5ba93f906d44a2d87f3bc98eb30250062c2ca3051b8ef4e789636c4f97b6",
+  "sources": {
+    "baseline": {
+      "skills/business-solution-architect/SKILL.md": {
+        "sha256": "4bca52d3bf7486afcf828d12d5283a7fb2ceab195823fb77c76e846cf3f1f040",
+        "text": "---\nname: business-solution-architect\ndescription: \"将高层需求或 PRD 转成中文、可交给开发的业务实现方案。用于业务流程补齐与 PRD 转实现；不用于直接编码或孤立架构问答。\"\n---\n\n# 业务实现方案架构师\n\n把粗糙需求转成一份可直接交给代码智能体开发的中文实现方案。重点是工程落地，不是空话或泛建议。\n\n## Compatibility\n\nWorks well in chat-only mode, and even better with file reading/search tools when the source requirement lives in PRDs, docs, tables, API specs, screenshots, or existing database/API files.\n\n## 默认工作方式\n\n- 先理解业务目标，再补齐实现细节。\n- 优先直接产出完整方案，不要只复述输入。\n- 不直接写代码，除非用户明确要求继续落到代码或接口定义。\n- 信息不足时，低风险缺口直接补成“默认假设”；高风险缺口列成“待确认问题”并说明影响。\n- 用户给了 PRD、接口、表结构、流程图时，以这些内容为第一信源。\n\n## 输入扫描\n\n收到需求后，先识别：\n\n- 业务目标\n- 角色 / 触发对象\n- 核心实体\n- 关键动作\n- 上下游系统\n- 约束条件（时效、额度、频控、权限、幂等、审计、合规、性能）\n\n## 工作规则\n\n1. 默认全程使用中文。\n2. 除非缺失信息会让主流程无法成立，否则不要停在追问阶段。\n3. 权限、重复提交、跨系统失败等细节影响实现时，参考 `references/common-defaults.md` 判断需要查清的事实。现有业务授权和接口契约决定方案能采用哪些做法。\n4. 起草方案时参考 `references/output-template.md`，按任务规模选择相关部分；用户指定格式优先，不为填满模板增加功能或空章节。\n5. 验收与验证围绕本次业务行为和实际风险展开，优先复用已有证据；仅在存在持续回归防护价值时建议新增测试，并遵守用户与项目的明确要求。\n\n角色交接、业务状态或跨系统时序影响实现时，按[技术文档配图](../design-document-diagrams/SKILL.md)选图。把待确认的责任边界标在图旁，避免把假设画成已确定的业务规则。\n\n## 禁止事项\n\n- 不要只把用户原文换个标题\n- 不要遗漏本次业务实际涉及的异常流程、边界流程、权限规则、一致性规则\n- 不要把接口建议写成具体代码\n- 不要发明与业务无关的复杂能力\n- 不要在关键不确定点上装作确定\n"
+      },
+      "skills/business-solution-architect/references/common-defaults.md": {
+        "sha256": "e9e04491f2281888e1365871c00535df681d467960a13db8a3694a42741bef2d",
+        "text": "# 业务细节缺失时怎么补\n\n先沿着需求里的一次实际操作走到结果。已有接口、表结构、权限策略或业务方的原话能解释这一步时，沿用它们。可逆的展示细节可以给出默认假设。谁有权看数据、谁能改结果、重复执行是否扣款等问题会改变业务后果，缺少依据时列为待确认，并继续设计已确定的部分。\n\n| 遇到的业务问题 | 方案需要交代什么 |\n| --- | --- |\n| 操作受角色、归属或租户限制 | 写明谁可以对哪条记录执行什么操作，以及拒绝时的结果。跨租户可见、管理员全量读取或人工重试都需要业务授权依据。 |\n| 记录在不同阶段允许的动作不同 | 只列有业务含义的状态。按一次真实动作说明前置状态、成功后的状态和失败时保留的数据。历史追溯确有要求时再设计流转记录。 |\n| 提交可能重复，或多人会同时修改 | 说明哪些请求代表同一次业务动作，以及冲突时调用者会看到什么。结合已有契约选择唯一约束、幂等键、版本号或事务。 |\n| 两个系统的执行结果可能不同 | 先区分确定失败和结果未知，再结合对端是否支持查单、去重和重放，选择查询、重试、补偿或人工核对。超时本身不足以证明可以再次执行。 |\n| 需要设计接口、存储或查询 | 从调用方需要的输入、输出和副作用推导字段与接口。分页、索引、软删除、后台任务分别需要相应的数据量、留存或执行需求。 |\n| 失败会影响用户或需要事后追责 | 说明用户如何知道结果、谁能恢复、需要记录什么证据。涉及个人信息时限制访问并保护日志。按已有运维要求选择确实有人处理的告警。 |\n\n验收示例取自这次业务。例如，流程允许发起人撤回自己的待审记录，就检查撤回后的状态，再用另一位用户验证归属限制。方案中标明可复用的检查、仍需确认的事实和实际执行过的验证。\n"
+      }
+    },
+    "candidate": {
+      "skills/business-solution-architect/SKILL.md": {
+        "sha256": "8e4eb382c1addc8668bf43f18f2aa025cb075245fc76ee1288a06a35aed7cb03",
+        "text": "---\nname: business-solution-architect\ndescription: \"将高层需求或 PRD 转成中文、可交给开发的业务实现方案。用于业务流程补齐与 PRD 转实现；不用于直接编码或孤立架构问答。\"\n---\n\n# 业务实现方案架构师\n\n把粗糙需求转成一份可直接交给代码智能体开发的中文实现方案。重点是工程落地，不是空话或泛建议。\n\n## Compatibility\n\nWorks well in chat-only mode, and even better with file reading/search tools when the source requirement lives in PRDs, docs, tables, API specs, screenshots, or existing database/API files.\n\n## 默认工作方式\n\n- 先理解业务目标，再补齐实现细节。\n- 优先直接产出完整方案，不要只复述输入。\n- 不直接写代码，除非用户明确要求继续落到代码或接口定义。\n- 信息不足时，低风险缺口直接补成“默认假设”；高风险缺口列成“待确认问题”并说明影响。\n- 用户给了 PRD、接口、表结构、流程图时，以这些内容为第一信源。\n\n## 输入扫描\n\n收到需求后，先识别：\n\n- 业务目标\n- 角色 / 触发对象\n- 核心实体\n- 关键动作\n- 上下游系统\n- 约束条件（时效、额度、频控、权限、幂等、审计、合规、性能）\n\n## 工作规则\n\n1. 默认全程使用中文。\n2. 除非缺失信息会让主流程无法成立，否则不要停在追问阶段。\n3. 权限范围以需求或已核实的契约为准。主体、动作和对象条件已经明确时，按这条规则设计和验收。不要把可能存在的额外资格写成拒绝条件或开工前提。权限有争议、提交可能重复或跨系统失败影响结果时，参考 `references/common-defaults.md`。\n4. 起草方案时参考 `references/output-template.md`，按任务规模选择相关部分；用户指定格式优先，不为填满模板增加功能或空章节。\n5. 验收与验证围绕本次业务行为和实际风险展开，优先复用已有证据；仅在存在持续回归防护价值时建议新增测试，并遵守用户与项目的明确要求。\n\n角色交接、业务状态或跨系统时序影响实现时，按[技术文档配图](../design-document-diagrams/SKILL.md)选图。把待确认的责任边界标在图旁，避免把假设画成已确定的业务规则。\n\n## 禁止事项\n\n- 不要只把用户原文换个标题\n- 不要遗漏本次业务实际涉及的异常流程、边界流程、权限规则、一致性规则\n- 不要把接口建议写成具体代码\n- 不要发明与业务无关的复杂能力\n- 不要在关键不确定点上装作确定\n"
+      },
+      "skills/business-solution-architect/references/common-defaults.md": {
+        "sha256": "c8bcb9beab4613502c1846a8e898a438f00f02c33f3837937e1c6aa7a7ee478c",
+        "text": "# 业务细节缺失时怎么补\n\n先沿着需求里的一次实际操作走到结果。已有接口、表结构、权限策略或业务方的原话能解释这一步时，沿用它们。可逆的展示细节可以给出默认假设。谁有权看数据、谁能改结果、重复执行是否扣款等问题会改变业务后果，缺少依据时列为待确认，并继续设计已确定的部分。\n\n| 遇到的业务问题 | 方案需要交代什么 |\n| --- | --- |\n| 需求或已有契约明确了操作权限 | 把原文中的主体、动作和对象写成放行条件。角色与对象状态已足够时，就用这两项验收。逐条记录的授权、分馆或租户边界都要有各自的依据。业务方明确说某项权限还在讨论时，标出待定范围，先交付已确认的部分。 |\n| 记录在不同阶段允许的动作不同 | 只列有业务含义的状态。按一次真实动作说明前置状态、成功后的状态和失败时保留的数据。历史追溯确有要求时再设计流转记录。 |\n| 提交可能重复，或多人会同时修改 | 说明哪些请求代表同一次业务动作，以及冲突时调用者会看到什么。结合已有契约选择唯一约束、幂等键、版本号或事务。 |\n| 两个系统的执行结果可能不同 | 先区分确定失败和结果未知，再结合对端是否支持查单、去重和重放，选择查询、重试、补偿或人工核对。超时本身不足以证明可以再次执行。 |\n| 需要设计接口、存储或查询 | 从调用方需要的输入、输出和副作用推导字段与接口。分页、索引、软删除、后台任务分别需要相应的数据量、留存或执行需求。 |\n| 失败会影响用户或需要事后追责 | 说明用户如何知道结果、谁能恢复、需要记录什么证据。涉及个人信息时限制访问并保护日志。按已有运维要求选择确实有人处理的告警。 |\n\n验收示例取自这次业务。例如，流程允许发起人撤回自己的待审记录，就检查撤回后的状态，再用另一位用户验证归属限制。方案中标明可复用的检查、仍需确认的事实和实际执行过的验证。\n"
+      }
+    }
+  }
+}

@@ -15,10 +15,10 @@ Apply this workflow only when at least one activation signal is present:
 
 - the user explicitly invokes `$reviewable-change-slices`;
 - the user asks for one slice or commit at a time with review between deliveries;
-- the user asks for a slice ledger, staged migration, or commit-by-commit implementation; or
+- the user asks for a slice ledger or commit-by-commit delivery; or
 - repository instructions require human review checkpoints between independent changes.
 
-A large, multi-file, or multi-responsibility request is not sufficient by itself. Ordinary implementation, refactoring, planning, analysis, and code review should use their normal workflows unless the user also chooses staged delivery.
+A migration can require a staged rollout for compatibility. Use the ordinary implementation workflow when the request specifies deployment phases alone.
 
 Once activated, default to one validated slice per turn. If the user explicitly requests multiple slices in one pass, keep the slice and commit boundaries but continue through the authorized set before reporting.
 

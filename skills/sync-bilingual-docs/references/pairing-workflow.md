@@ -13,7 +13,7 @@ Mechanical-only changes inside shared code fences may be copied through a reposi
 
 ## New Repository Pair
 
-Create a new pair only when the repository defines its naming, directory, switcher, manifest, and metadata conventions and the user explicitly requests a paired document. Read the entire terminology source before translation. Work section by section, then perform a clause-level comparison and an independent target-language read.
+Create a new pair when the user requests one and the repository establishes how pairs are maintained. Follow the naming, directory, switcher, manifest and metadata conventions it actually uses. Look up terms used in the new document. Check the translation against the source and read the target text for naturalness.
 
 If the repository does not define pairing conventions, ask whether the user wants a standalone translation or wants to establish a new repository-wide convention. Do not decide silently.
 

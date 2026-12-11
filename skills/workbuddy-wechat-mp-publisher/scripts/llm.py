@@ -36,6 +36,10 @@ TITLE_MAX = 32    # 微信标题上限，超了 draft/add 会报 40008
 DIGEST_MAX = 120  # 摘要上限
 
 
+class CompletionTruncated(RuntimeError):
+    """模型达到输出长度上限，返回内容不完整。"""
+
+
 def config() -> dict:
     return {
         "base": (os.environ.get("LLM_BASE_URL") or "https://api.openai.com/v1").rstrip("/"),
@@ -72,7 +76,10 @@ def complete(prompt: str, system: str | None = None, temperature: float = 0.3,
     if r.status_code >= 400:
         raise RuntimeError(f"LLM {r.status_code}: {r.text[:300]}")
     data = r.json()
-    return (data.get("choices") or [{}])[0].get("message", {}).get("content", "")
+    choice = (data.get("choices") or [{}])[0]
+    if choice.get("finish_reason") == "length":
+        raise CompletionTruncated("模型返回内容被截断（finish_reason=length）")
+    return choice.get("message", {}).get("content", "")
 
 
 def _extract_json(text: str):
@@ -97,6 +104,7 @@ def expand(raw_text: str, images: list[str], profile: dict | None = None,
     profile = profile or {}
     scene = _scene(scene or (profile.get("typesetting") or {}).get("scene"), raw_text)
     warnings: list[str] = []
+    truncated = False
 
     if rewrite and available():
         try:
@@ -104,6 +112,7 @@ def expand(raw_text: str, images: list[str], profile: dict | None = None,
             out["warnings"] += warnings
             return out
         except Exception as e:  # 网络/解析失败都降级，别让整条链断在文案上
+            truncated = isinstance(e, CompletionTruncated)
             warnings.append(f"模型改写失败，已退回保真模式：{e}")
 
     blocks = heuristic(raw_text, images, scene)
@@ -113,6 +122,7 @@ def expand(raw_text: str, images: list[str], profile: dict | None = None,
         "digest": derive_digest(raw_text),
         "warnings": warnings + ["未改写：只做了分节、配图与排版"],
         "source": "heuristic",
+        "truncated": truncated,
     }
 
 
@@ -165,7 +175,13 @@ drop_cap {{text}}；margin_note {{text}}；letter_paper {{text}}；sign_off {{si
 countdown_card {{number,unit,label}}；ticket_stub {{title,date,city,years}}；
 compare_pair {{a,b,cap_a,cap_b}}；memory_band {{items:[{{year,text}}]}}"""
 
-    raw = complete(prompt, temperature=0.35, max_tokens=2000)
+    try:
+        max_tokens = int(os.environ.get("LLM_EXPAND_MAX_TOKENS", "2000"))
+    except ValueError as error:
+        raise ValueError("LLM_EXPAND_MAX_TOKENS 必须是正整数") from error
+    if max_tokens < 1:
+        raise ValueError("LLM_EXPAND_MAX_TOKENS 必须大于零")
+    raw = complete(prompt, temperature=0.35, max_tokens=max_tokens)
     data = _extract_json(raw)
     if not isinstance(data, dict) or not isinstance(data.get("blocks"), list):
         raise ValueError("模型没有返回合法 JSON")

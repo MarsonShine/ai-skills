@@ -1,0 +1,26 @@
+{
+  "case": "simp-no-candidate",
+  "skill": "find-code-simplifications",
+  "arm": "baseline",
+  "round": 1,
+  "slot": 1,
+  "started_utc": "2026-12-11T03:25:10.500646+00:00",
+  "wall_seconds": 13.45,
+  "status": "completed",
+  "exit_code": 0,
+  "prompt_sha256": "be8a17109134ee93bd5ca1058a17fbc5b976dbca95d5c9a9b758dd408d86bace",
+  "usage": {
+    "input_tokens": 16407,
+    "cached_input_tokens": 12928,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 351,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": 0,
+  "tool_types": [],
+  "notices": [
+    "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+    "2026-12-11T03:25:11.071737Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+  ],
+  "answer": "我会按随附的简化审计技能，仅依据题面评估这两个入口。\n\n**两个入口都应保留。** 删除任一入口只省一行，却会破坏本维护周期内的 SDK 兼容承诺。\n\n| 入口 | 消费者证据 | 删除影响 |\n|---|---|---|\n| `schedule_csv` | 已发布的扩展按完整名称导入它，`start_csv` 也调用它。 | 扩展导入失败，现有转发调用失效。 |\n| `start_csv` | 已发布的扩展按完整名称导入它。受支持的宿主读取回调的 `__name__`，并用旧名 `start_csv` 恢复既有任务。 | 扩展导入失败，宿主无法按旧名恢复任务。 |\n\n将 `start_csv` 改为 `start_csv = schedule_csv` 可以保留导入路径，但两个名称会指向同一个函数对象，其 `__name__` 是 `schedule_csv`。这个替代方案仍会破坏宿主的旧名恢复。\n\n本次审计覆盖了两个入口的导入、转发和回调名称，范围内没有可安全落地的简化。若日后重新评估，应验证两个完整名称均可导入、两个入口均以原 `job` 入队 `csv` 并返回入队结果，以及宿主能枚举到 `start_csv` 并恢复既有任务。本次结论依据题面材料，未运行检查或修改代码。"
+}

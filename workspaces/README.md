@@ -6,6 +6,8 @@ Tracked evaluation evidence and reusable case sets. Skills live in `skills/`; no
 
 | Workspace | Recorded baseline | Contents | Status |
 | --- | --- | --- | --- |
+| [six-skill-comparison](six-skill-comparison/README.md) | `a09b8ec` vs. the December 11 working tree | Paired quality, elapsed time and token measurements for the six requested skills | See per-skill results |
+| [agent-prompt-audit](agent-prompt-audit/README.md) | `a09b8ec` plus working-tree changes, 2026-12-11 | Source analysis, changes across the catalog, and scoped validation | Repository-source audit |
 | [product-design-prototype](product-design-prototype/README.md) | `3eee88a` plus the prototype skill, 2026-12-07 | Frozen inputs and expectations, clickable examples and review evidence | See workspace for run results |
 | [wechat-mp-publisher](wechat-mp-publisher/README.md) | `afb1f6c` plus the draft assistant, 2026-11-11 | offline preview, draft recovery and account acceptance | Local checks complete; WeChat account and phone acceptance pending |
 | [session-closeout](session-closeout/README.md) | ai-skills `26d1c79`, MS `b6d581a`, 2026-10-22 | state, lifecycle, packaging and resumption work | Completed; scoped measurements and checks |

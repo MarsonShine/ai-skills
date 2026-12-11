@@ -16,11 +16,11 @@ The workflow below preserves complete propositions without loading another skill
 ## Workflow
 
 1. Confirm scope and read repository exclusions. Do not edit vendored code, frozen archives, generated output, or recorded fixtures at the derivative layer.
-2. Search for known patterns, then read dense prose without a pattern in hand; search probes intentionally over-match and still miss cases.
+2. When auditing a collection, use search probes to find candidates and read surrounding prose for cases the probes miss. For a supplied passage, work directly on that passage.
 3. Trace generated text to its owner and update the source before regenerating.
-4. Enumerate the passage's actors, conditions, obligations, exceptions, ownership, failure behavior, and consequences.
+4. Preserve the facts the passage carries. Check conditions, exceptions and failure behavior against their owner when an edit could change an obligation.
 5. Rewrite surviving facts in present repository terms. Move real future work to the repository's TODO, issue, or decision mechanism.
-6. Re-run searches, resolve remaining citations, and run checks for touched docs, generated text, translations, prompts, or snapshots.
+6. Check that the edited passage makes sense on its own and its references resolve. Repeat a search when coverage of a collection matters. Run applicable repository checks for the affected output.
 
 ## Boundaries
 

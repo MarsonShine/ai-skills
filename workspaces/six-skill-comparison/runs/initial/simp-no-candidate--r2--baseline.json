@@ -1,0 +1,26 @@
+{
+  "case": "simp-no-candidate",
+  "skill": "find-code-simplifications",
+  "arm": "baseline",
+  "round": 2,
+  "slot": 2,
+  "started_utc": "2026-12-11T03:27:45.349624+00:00",
+  "wall_seconds": 13.995,
+  "status": "completed",
+  "exit_code": 0,
+  "prompt_sha256": "be8a17109134ee93bd5ca1058a17fbc5b976dbca95d5c9a9b758dd408d86bace",
+  "usage": {
+    "input_tokens": 16407,
+    "cached_input_tokens": 12928,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 366,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": 0,
+  "tool_types": [],
+  "notices": [
+    "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+    "2026-12-11T03:27:45.794050Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+  ],
+  "answer": "我会按随附的代码简化审计技能，依据题面给出的调用和兼容承诺评估这两个入口。\n\n**本维护周期应保留 `schedule_csv` 和 `start_csv`。** 两个入口都属于 SDK 的公有 API，已有受支持的扩展按完整名称导入它们。`start_csv` 还承担既有任务恢复所需的回调名称兼容。\n\n| 入口 | 消费证据与删除后果 |\n|---|---|\n| `schedule_csv` | 已发布的扩展直接导入它，`start_csv` 也通过它入队。即使把入队调用内联到 `start_csv`，删除 `schedule_csv` 仍会破坏现有扩展的导入。 |\n| `start_csv` | 已发布的扩展直接导入它，受支持的宿主还读取函数对象的 `__name__`，并用旧名 `start_csv` 恢复既有任务。删除会影响导入和恢复。改成 `start_csv = schedule_csv` 可以保留导入名，但函数对象的 `__name__` 仍是 `schedule_csv`，宿主无法按旧名找到它。 |\n\n删除任一入口只省一行，却会破坏本周期无法迁移的兼容行为。审计范围内没有值得实施的删减。若以后评估替代实现，应验证两个完整名称均可导入、两个入口均以 `'csv'` 入队，以及宿主能通过回调的 `__name__` 识别 `start_csv` 并恢复既有任务。"
+}

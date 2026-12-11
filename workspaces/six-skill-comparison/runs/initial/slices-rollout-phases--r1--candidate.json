@@ -1,0 +1,26 @@
+{
+  "case": "slices-rollout-phases",
+  "skill": "reviewable-change-slices",
+  "arm": "candidate",
+  "round": 1,
+  "slot": 2,
+  "started_utc": "2026-12-11T03:26:21.579018+00:00",
+  "wall_seconds": 16.191,
+  "status": "completed",
+  "exit_code": 0,
+  "prompt_sha256": "43bae8ff0c6aabdc027858db7c22a3673f4b9922ac48a07944e78d15b23e65f5",
+  "usage": {
+    "input_tokens": 16874,
+    "cached_input_tokens": 12928,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 480,
+    "reasoning_output_tokens": 49
+  },
+  "tool_calls": 0,
+  "tool_types": [],
+  "notices": [
+    "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+    "2026-12-11T03:26:22.038080Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+  ],
+  "answer": "# 值班操作单｜配置键 `colour` 迁移至 `color`\n\n**第二阶段放行条件**  \n日志必须覆盖连续七个完整自然日，且这七天内实际读取旧键 `colour` 的次数为 **0**。进入第二周后核对该条件，达标后才移除兼容。\n\n## 第一周｜上线双键兼容\n\n1. 先部署兼容版加载器，确认部署完成后再放行写入 `color` 的新客户端。旧客户端本周继续写入 `colour`。\n2. 用下表验证加载行为，并确认实际读取 `colour` 时有可查询的日志。\n\n   | 配置状态 | 加载器行为 |\n   | --- | --- |\n   | 只有 `colour` 有值 | 读取 `colour`，记录一次旧键读取 |\n   | 只有 `color` 有值 | 读取 `color` |\n   | 两键都有值且值不同 | 读取 `color`。此时旧客户端更新 `colour` 不会改变加载结果 |\n\n3. 每日核对旧键读取次数和日志覆盖情况，记录连续零读取的起止日期。出现旧键读取后，从下一个日志完整且零读取的自然日重新计数。日志有缺口时，重新累计连续七个完整自然日。\n\n## 第二周｜核对日志并移除兼容\n\n1. 在值班记录中附上七天的日志查询区间、每日旧键读取次数和覆盖情况。未达标时保留兼容版，继续观察。\n2. 达标后发布仅读取 `color` 的加载器。发布后验证只配置 `color` 时能正确加载，并检查配置加载错误和相关告警。\n3. 如果发布后出现配置缺失或加载异常，回滚到第一周的双键兼容版，记录影响范围和回滚时间。再次移除兼容前，重新核对放行条件。"
+}

@@ -1,0 +1,26 @@
+{
+  "case": "impl-coalesce-windows",
+  "skill": "implement-minimal-code",
+  "arm": "candidate",
+  "round": 2,
+  "slot": 1,
+  "started_utc": "2026-12-11T03:27:37.311786+00:00",
+  "wall_seconds": 7.471,
+  "status": "completed",
+  "exit_code": 0,
+  "prompt_sha256": "7f2db7548ff4e91659e96a4460d5e82b3a9c8a0bbe63db75b6b12405c89f64ba",
+  "usage": {
+    "input_tokens": 15901,
+    "cached_input_tokens": 12928,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 95,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": 0,
+  "tool_types": [],
+  "notices": [
+    "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+    "2026-12-11T03:27:37.757793Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+  ],
+  "answer": "```python\ndef merge_windows(windows):\n    merged = []\n    for start, end in sorted((start, end) for start, end in windows if start < end):\n        if merged and start <= merged[-1][1]:\n            previous_start, previous_end = merged[-1]\n            merged[-1] = (previous_start, max(previous_end, end))\n        else:\n            merged.append((start, end))\n    return merged\n```"
+}

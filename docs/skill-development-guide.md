@@ -58,6 +58,8 @@ rg -n $absolutePathPattern skills docs .codex-plugin .agents AGENTS.md .github
 
 For changed scripts or invocation contracts, run a representative safe command with a small local fixture. Instruction-only edits need structural and relevant behavioral checks, not every media/API workflow. After description changes, use `workspaces/skill-routing-evals/` to check discovery boundaries; distinguish manual contract review from fresh model runs. Reuse valid passing checks.
 
+For claims about improved task quality, latency, or cost, use the [paired skill performance testing guide](skill-performance-testing.md) to choose a baseline, freeze the evaluation criteria, and report what the comparison supports.
+
 ## Local Marketplace Workflow
 
 This repository can be installed as a local marketplace:

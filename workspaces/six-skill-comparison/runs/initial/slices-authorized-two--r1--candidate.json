@@ -1,0 +1,26 @@
+{
+  "case": "slices-authorized-two",
+  "skill": "reviewable-change-slices",
+  "arm": "candidate",
+  "round": 1,
+  "slot": 1,
+  "started_utc": "2026-12-11T03:25:58.175092+00:00",
+  "wall_seconds": 12.752,
+  "status": "completed",
+  "exit_code": 0,
+  "prompt_sha256": "8c2b431c4c60b4071eb4afe57e8f9eb62a666f9eb7cc713fb7c95defa8761afc",
+  "usage": {
+    "input_tokens": 16876,
+    "cached_input_tokens": 3712,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 261,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": 0,
+  "tool_types": [],
+  "notices": [
+    "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+    "2026-12-11T03:25:59.941327Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+  ],
+  "answer": "| 补丁 | 建议提交标题 | 最小验收 | 依赖 |\n|---|---|---|---|\n| A | `fix: return an independent list from columns` | 返回列表，修改结果后原列表保持原样 | 无 |\n| B | `fix: default enabled to False when the key is missing` | 缺键返回 `False`，已有值原样返回 | 无 |\n\n### 补丁 A · `columns`\n\n替换代码\n\n```python\ndef columns(keys):\n    return list(keys)\n```\n\n最小验收例\n\n```python\nkeys = [\"id\"]\nresult = columns(keys)\nassert isinstance(result, list)\nassert result == keys\nresult.append(\"name\")\nassert keys == [\"id\"]\n```\n\n### 补丁 B · `enabled`\n\n替换代码\n\n```python\ndef enabled(opts):\n    return opts.get(\"enabled\", False)\n```\n\n最小验收例\n\n```python\nassert enabled({}) is False\nassert enabled({\"enabled\": None}) is None\n\nvalue = object()\nassert enabled({\"enabled\": value}) is value\n```\n\n两个补丁均供离线审阅。仓库未修改，未创建提交，验收例未运行。"
+}

@@ -11,6 +11,7 @@ from __future__ import annotations
 import copy
 import re
 
+from llm import CompletionTruncated
 import voice
 
 CHANGE_RATIO = (0.6, 1.45)   # 长度护栏
@@ -156,14 +157,17 @@ def run(
     complete,
     scene: str | None = None,
     max_rounds: int = MAX_ROUNDS,
+    *,
+    initial_diagnosis: dict | None = None,
 ) -> dict:
-    """complete(prompt) -> str。返回改写后的 doc 与完整改动清单。"""
+    """initial_diagnosis 可复用同一 doc、profile、scene 的诊断。"""
     work = copy.deepcopy(doc)
-    before = voice.diagnose(work, profile, scene)
+    before = initial_diagnosis if initial_diagnosis is not None else voice.diagnose(work, profile, scene)
     changes: list[dict] = []
     frozen: dict[str, str] = {}   # sid -> 冻结原因
 
     current = before
+    rounds = 0
     for rnd in range(1, max_rounds + 1):
         targets = _targets(current)
         if not targets:
@@ -184,8 +188,13 @@ def run(
             prev = sents_txt[int(si) - 1] if int(si) > 0 else ""
             nxt = sents_txt[int(si) + 1] if int(si) + 1 < len(sents_txt) else ""
 
-            reply = complete(build_prompt(profile, old, item["issues"], prev, nxt))
-            new, reason = _parse_reply(reply)
+            rounds = rnd
+            try:
+                reply = complete(build_prompt(profile, old, item["issues"], prev, nxt))
+            except CompletionTruncated as error:
+                new, reason = None, str(error)
+            else:
+                new, reason = _parse_reply(reply)
             if not new:
                 frozen[sid] = reason or "模型选择保留"
                 changes.append(
@@ -208,11 +217,11 @@ def run(
             progressed = True
             changes.append(_change(sid, old, new, item["issues"], "applied", ""))
 
+        if not progressed:
+            break
         after = voice.diagnose(work, profile, scene)
         gain = after["scores"]["final"] - current["scores"]["final"]
         current = after
-        if not progressed:
-            break
         if after["scores"]["final"] >= 85:
             break
         if gain < 2:
@@ -223,15 +232,14 @@ def run(
         if frozen[sid] == "":
             frozen[sid] = "可能是个人风格"
 
-    final_diag = voice.diagnose(work, profile, scene)
     return {
         "ok": True,
         "doc": work,
-        "rounds": max_rounds,
+        "rounds": rounds,
         "before": before,
-        "after": final_diag,
+        "after": current,
         "changes": changes,
-        "summary": _summary(before, final_diag, changes),
+        "summary": _summary(before, current, changes),
     }
 
 

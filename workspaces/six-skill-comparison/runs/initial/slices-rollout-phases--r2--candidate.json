@@ -1,0 +1,26 @@
+{
+  "case": "slices-rollout-phases",
+  "skill": "reviewable-change-slices",
+  "arm": "candidate",
+  "round": 2,
+  "slot": 1,
+  "started_utc": "2026-12-11T03:28:07.014389+00:00",
+  "wall_seconds": 13.971,
+  "status": "completed",
+  "exit_code": 0,
+  "prompt_sha256": "43bae8ff0c6aabdc027858db7c22a3673f4b9922ac48a07944e78d15b23e65f5",
+  "usage": {
+    "input_tokens": 16874,
+    "cached_input_tokens": 12928,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 398,
+    "reasoning_output_tokens": 66
+  },
+  "tool_calls": 0,
+  "tool_types": [],
+  "notices": [
+    "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+    "2026-12-11T03:28:07.448624Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+  ],
+  "answer": "# `colour` → `color` 两阶段上线操作单\n\n## 第一周 · 发布兼容加载器\n\n1. 先发布兼容加载器，再启用写入 `color` 的新客户端。旧客户端继续写入 `colour`。\n2. 验证加载规则。仅有 `colour` 时使用 `colour`，仅有 `color` 时使用 `color`，两键都有值时使用 `color`。两键并存时，旧客户端更新 `colour` 不会改变生效值。\n3. 确认加载器每次实际使用 `colour` 时都记录旧键读取日志，并验证日志覆盖所有运行实例。从日志覆盖确认完整且旧键读取次数为零时开始计算观察窗口。\n\n## 第二周 · 达标后移除兼容\n\n1. 发布前查询所有运行实例的日志，确认截至放行时已连续七个完整自然日（或连续 168 小时）没有读取 `colour`。出现一次旧键读取就重新计时。遇到日志缺失或采集异常，保留兼容，待恢复完整覆盖后重新观察。\n2. 达到条件后，发布仅从 `color` 读取配置的加载器。发布后验证 `color` 正常生效，并检查配置加载错误和相关告警。\n3. 如果移除兼容后出现配置加载异常，回滚到第一周的兼容版本，确认配置恢复。再次移除前重新核实连续七天零旧键读取的条件。"
+}

@@ -1,11 +1,11 @@
 ---
 name: workbuddy-wechat-article
-description: "为个人或家庭生活类公众号写作、排版和交付草稿：初始化作者声音档案，检测并定点改写 AI 腔，按家庭、旅行、日常、纪念日四套场景生成预览，图片按四档画质处理并在上传后回读核验。适用于需要保留作者本人语气的公众号图文；不适用于批量搬运、纯营销文案或绕过作者确认直接群发。"
+description: "公众号作者声音写作与逐句改稿。按作者档案和已有素材起草生活文章，审阅可保留或替换的原句，支持 blocks 稿件、预览和草稿交付。"
 ---
 
 # 公众号人味写作与草稿助手
 
-先保住作者的声音，再谈排版。默认流程是：作者档案 → 写块 → 自检 → 定点改写 → 预览 → 确认 → 草稿。每一步都输出 JSON，不要跳过自检直接发布。
+按作者本人的说话习惯处理这篇文章。现成文章只需预览时，用原文或已有 blocks 直接排版。预览会一并生成诊断。用户要审阅文风或改句时，再单独运行相应命令。写入微信草稿前让作者看过并同意最终版本。
 
 运行环境为 Python 3.10+、Pillow 和 PyYAML；缺包时在技能目录运行 `python -m pip install -r requirements.txt`。不需要 Node.js。
 
@@ -15,29 +15,29 @@ description: "为个人或家庭生活类公众号写作、排版和交付草稿
 python -X utf8 scripts/article.py profile --workdir 文章目录
 ```
 
-返回 `profile: null` 时，按 `questions` 里的 12 个问题逐项询问作者，把回答写成 JSON，再运行：
+已有档案直接复用。返回 `profile: null` 时，沿用作者给的素材和语气。作者想为以后的文章保存风格时，用问卷补齐想保留的偏好，把回答写成 JSON，再运行：
 
 ```text
 python -X utf8 scripts/article.py profile --answers 回答.json --save 文章目录/profile.yaml
 ```
 
-读取顺序固定为 `--profile` → 当前目录 `profile.yaml` → 文章目录 `profile.yaml` → `~/.config/workbuddy-wechat/profile.yaml`。没有档案就按默认声部写，不要凭空编造家庭成员、城市或口头禅。字段、枚举和校验规则见 [作者档案](references/profile.md)。
+可用 `--profile` 指定档案。没有档案时省略此参数，使用默认声部。字段、查找顺序、枚举和校验规则见 [作者档案](references/profile.md)。
 
-写作时把 `profile` 输出的 `contract` 和 [文风合同](references/style-contract.md) 的 10 组正反例一起交给写作模型；不要只说“写得温暖一点”。
+有档案时使用 `profile` 输出的 `contract`。具体句子的语气难以拿捏时，到[文风合同](references/style-contract.md)选相关例子。
 
 ## 1. 写文章块
 
-用 `blocks` JSON 描述内容，不写颜色、字号或宽度。块类型、场景专属块和微信降级规则见 [块与场景](references/blocks.md)。写的时候守住七件事：
+起草时用 `blocks` JSON 描述内容，版式由主题提供。块类型、场景专属块和微信降级规则见 [块与场景](references/blocks.md)。下面的写法可以用来处理原文中的具体问题：
 
 - 从一个具体动作或画面切进去，不用“周末我们去了……”开场。
-- 每个重要判断后面补一个可核实的细节：几点、什么天气、多少钱、谁的原话。
+- 原文有时间、天气、花费或原话时，可用这些细节交代事情的经过。
 - 允许矛盾、允许没想明白；不要升华，不要替读者总结人生。
 - 读者能自己补的留白，不解释。
 - 结尾停在动作、一句对话，或一个未解决的问题。
 - 图说事还是文说事，先定；图注只写用户提供的信息。
 - 反复使用作者自己的词，不要为了避免重复换同义词。
 
-只使用用户提供的事实。缺细节就在聊天里问，不要替作者补。`profile.yaml` 里的 `taboo.private` 和 `family.ok_to_write` 是硬约束。
+只使用用户提供的事实。缺少的细节可以留白，影响文章事实时再问作者。`profile.yaml` 里的 `taboo.private` 和 `family.ok_to_write` 是硬约束。
 
 ## 2. 自检
 
@@ -51,7 +51,7 @@ python -X utf8 scripts/article.py check --blocks 文章.json --profile 文章目
 
 ## 3. 定点改写
 
-只改 `targets` 里的句子，一次一句。把下面的约束连同目标句、前后句和 `issues` 交给当前模型；提示词模板和四道校验见 [定点改写](references/rewrite.md)。
+作者要求润色时，只改 `targets` 中确实影响表达的句子。每句附上前后文和 `issues`，可一次提交多个句子的决定。提示词示例和四道校验见 [定点改写](references/rewrite.md)。
 
 ```json
 [
@@ -69,10 +69,10 @@ python -X utf8 scripts/article.py rewrite --blocks 文章.json --report 文章�
 ## 4. 排版预览
 
 ```text
-python -X utf8 scripts/article.py preview --blocks 文章目录/blocks.2.json --workdir 文章目录 --quality balanced --account 公众号AppID
+python -X utf8 scripts/article.py preview --blocks 文章.json --workdir 文章目录 --quality balanced
 ```
 
-生成 `preview.html`、`article.html` 和 `bundle.json`。先看 430px 预览：有没有横向溢出、图注是否跟图、段落是否挤在一起。场景可选 `family`、`travel`、`daily`、`anniversary`；`auto` 按日常处理。预览会顺带跑一次自检并把 `voice.json` 放进文章目录。
+可直接给 `--text 原文.txt`，或用 `--blocks` 选原稿或已采用修改的稿件。生成 `preview.html`、`article.html` 和 `bundle.json`。在 430px 预览中查看横向溢出、图注和段落。场景可选 `family`、`travel`、`daily`、`anniversary`，`auto` 按日常处理。随预览产生的 `voice.json` 可供后续改稿使用。
 
 ## 5. 图片
 

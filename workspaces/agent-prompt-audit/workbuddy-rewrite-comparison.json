@@ -1,0 +1,109 @@
+{
+  "scope": "rewrite.run, one paragraph per case, default max_rounds and empty profile",
+  "method": "Each version runs in a fresh Python process. The HTTP transport returns fixed replies. Only exact returned document equality determines outcome_pass.",
+  "limits": "Four selected deterministic regressions, one run each. No live model, author judgement, timing, token usage or billing measurements.",
+  "python": "3.12.0",
+  "platform": "Windows AMD64",
+  "fixture_fields": [
+    "original_sentence",
+    "model_content",
+    "finish_reason",
+    "expected_sentence"
+  ],
+  "fixtures": {
+    "complete_edit": [
+      "我们要把抓手和闭环讲清楚。",
+      "我们把刚才的事讲清楚。",
+      "stop",
+      "我们把刚才的事讲清楚。"
+    ],
+    "truncated_edit": [
+      "我们要把抓手和闭环讲清楚。",
+      "我们把刚才的事讲清楚。",
+      "length",
+      "我们要把抓手和闭环讲清楚。"
+    ],
+    "explicit_keep": [
+      "我们要把抓手和闭环讲清楚。",
+      "{\"keep\": true, \"reason\": \"保留原话\"}",
+      "stop",
+      "我们要把抓手和闭环讲清楚。"
+    ],
+    "no_target": [
+      "我把灯关上了。",
+      "",
+      "stop",
+      "我把灯关上了。"
+    ]
+  },
+  "baseline": {
+    "revision": "a09b8ec61706558cc292a9576760b9d4055aa049",
+    "sha256_lf": {
+      "llm.py": "5dc948ee06e0f9d61c5458f823c3cbf256297e1055d546b0067b9425981d2cf8",
+      "profile.py": "62cbeb636b8b13c032aa12726a086bacd40ecea396a31671895269de287397d7",
+      "rewrite.py": "c4fbe159715c811ae90fe17c76c368afb795552e646bb041a43fa98abe08e16b",
+      "voice.py": "53b20748c1f4fee725535f9bfe57f10e79d00b761b0354e9b8186cc749ffe7ea"
+    },
+    "cases": {
+      "complete_edit": {
+        "output": "我们把刚才的事讲清楚。",
+        "outcome_pass": true,
+        "diagnostic_calls": 3,
+        "simulated_model_calls": 1
+      },
+      "truncated_edit": {
+        "output": "我们把刚才的事讲清楚。",
+        "outcome_pass": false,
+        "diagnostic_calls": 3,
+        "simulated_model_calls": 1
+      },
+      "explicit_keep": {
+        "output": "我们要把抓手和闭环讲清楚。",
+        "outcome_pass": true,
+        "diagnostic_calls": 3,
+        "simulated_model_calls": 1
+      },
+      "no_target": {
+        "output": "我把灯关上了。",
+        "outcome_pass": true,
+        "diagnostic_calls": 2,
+        "simulated_model_calls": 0
+      }
+    }
+  },
+  "candidate": {
+    "revision": "working-tree",
+    "sha256_lf": {
+      "llm.py": "2c1377bbf66214711aab4ba6672d109696d712763c3687a6c8881594ada64f05",
+      "profile.py": "97a84f17f8847622ba151a32829254e7ada171cbef8a39eb1d7a9e035e91e43f",
+      "rewrite.py": "e172ca2ee5e9ea604fade49e403058dec464275fa32ba81d0ca1d8cb899a1795",
+      "voice.py": "53b20748c1f4fee725535f9bfe57f10e79d00b761b0354e9b8186cc749ffe7ea"
+    },
+    "cases": {
+      "complete_edit": {
+        "output": "我们把刚才的事讲清楚。",
+        "outcome_pass": true,
+        "diagnostic_calls": 2,
+        "simulated_model_calls": 1
+      },
+      "truncated_edit": {
+        "output": "我们要把抓手和闭环讲清楚。",
+        "outcome_pass": true,
+        "diagnostic_calls": 1,
+        "simulated_model_calls": 1
+      },
+      "explicit_keep": {
+        "output": "我们要把抓手和闭环讲清楚。",
+        "outcome_pass": true,
+        "diagnostic_calls": 1,
+        "simulated_model_calls": 1
+      },
+      "no_target": {
+        "output": "我把灯关上了。",
+        "outcome_pass": true,
+        "diagnostic_calls": 1,
+        "simulated_model_calls": 0
+      }
+    }
+  }
+}

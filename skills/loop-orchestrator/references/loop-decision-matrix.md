@@ -22,13 +22,13 @@ Use this reference only after the request has a real repetition signal: repeated
 - Validate the result of each attempt or run with domain-appropriate evidence.
 - Preserve a cursor, checkpoint, or idempotency key when repeated runs could revisit the same work.
 - Define behavior for empty input, duplicate events, missed schedules, transient failures, permanent failures, and exhausted retries when applicable.
-- Verify one safe representative terminal path before treating the loop as operational.
+- For an implemented handler, verify a safe terminal path. For a future scheduled event, verify registration and its stopping rule; report completion only once observed.
 - State which lifecycle behavior could not be exercised in the current environment.
 
 ## Cost And Token Boundaries
 
 - Use one loop unless there is a concrete reason to nest loops.
-- Set attempt limits for goal-based work; three to five attempts is the default range unless the user specifies otherwise.
+- Keep retries bounded. Honor the user's limit when given. Otherwise size the limit to the cost of each attempt, risk of repeated effects, and whether the next attempt can use new evidence. Count attempts to repair separately from read-only polls while waiting for an external state to change.
 - Use longer intervals for time-based work. Match the interval to how often the source realistically changes.
 - Use scripts for deterministic repeated transformations.
 - Bound concurrency and retry backoff for event-driven work.

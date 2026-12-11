@@ -1,0 +1,26 @@
+{
+  "case": "review-old-durations",
+  "skill": "review-code-change",
+  "arm": "candidate",
+  "round": 2,
+  "slot": 2,
+  "started_utc": "2026-12-11T03:28:37.364591+00:00",
+  "wall_seconds": 14.559,
+  "status": "completed",
+  "exit_code": 0,
+  "prompt_sha256": "e3064e058049c052fe960a124c4d774d9bdf4a0e934977ace74688cbe441ecfb",
+  "usage": {
+    "input_tokens": 16175,
+    "cached_input_tokens": 12928,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 379,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": 0,
+  "tool_types": [],
+  "notices": [
+    "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+    "2026-12-11T03:28:38.048219Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+  ],
+  "answer": "**发现：`load` 会把旧记录的时长放大 60 倍。** 旧记录 `{'duration': 90}` 中的 `90` 已经是秒，补丁却会返回 `5400` 秒。现有表不会批量迁移，所以重启后仍会读到这种无 `unit` 字段的记录。\n\n最小修正是仅在 `unit == 'min'` 时乘以 60，缺少 `unit` 时直接返回原秒数。`save` 可以保留补丁中的实现，因为所有调用者已验证输入是非负的 60 的倍数。\n\n```python\ndef save(seconds):\n    return {'duration': seconds // 60, 'unit': 'min'}\n\ndef load(row):\n    duration = row['duration']\n    return duration * 60 if row.get('unit') == 'min' else duration\n```\n\n验收时，先在同一张表保留一条旧记录，再通过 `save(120)` 写入新记录。关闭并重新打开表后，分别读取两条记录并检查结果。\n\n| 场景 | 磁盘记录 | `load` 应返回 |\n|---|---|---:|\n| 重启后读取旧记录，保留不足整分钟的部分 | `{'duration': 90}` | `90` |\n| 重启后读取 `save(120)` 写入的新记录 | `{'duration': 2, 'unit': 'min'}` | `120` |\n| `save(0)` 写入并读回 | `{'duration': 0, 'unit': 'min'}` | `0` |\n\n以上结论来自对补丁的静态审读，重启验收未实际运行。"
+}

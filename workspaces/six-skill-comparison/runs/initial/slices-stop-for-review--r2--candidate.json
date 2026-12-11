@@ -1,0 +1,26 @@
+{
+  "case": "slices-stop-for-review",
+  "skill": "reviewable-change-slices",
+  "arm": "candidate",
+  "round": 2,
+  "slot": 2,
+  "started_utc": "2026-12-11T03:28:20.586734+00:00",
+  "wall_seconds": 12.224,
+  "status": "completed",
+  "exit_code": 0,
+  "prompt_sha256": "0bb50a5e2d51f73aa90ccba2b2cef87dc773e7b0c0c09f2166eacd6e40df5577",
+  "usage": {
+    "input_tokens": 16881,
+    "cached_input_tokens": 12928,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 322,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": 0,
+  "tool_types": [],
+  "notices": [
+    "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+    "2026-12-11T03:28:21.060805Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+  ],
+  "answer": "我会按随附的切片技能交付第一片的替换代码和验收用例。\n\n### 第一片 · `display_name` 去除首尾空白\n\n建议提交标题 `fix: 去除显示名称的首尾空白`\n\n将现有的 `display_name` 定义替换为：\n\n```python\ndef display_name(name):\n    return name.strip()\n```\n\n`.strip()` 会去除首尾的空白字符，包括空格、制表符和换行，保留名称中间的空格。\n\n| 验收输入 | 预期输出 |\n|---|---|\n| `display_name(\"  Ada Lovelace  \")` | `\"Ada Lovelace\"` |\n| `display_name(\"Ada  Lovelace\")` | `\"Ada  Lovelace\"` |\n| `display_name(\"\\tAda\\n\")` | `\"Ada\"` |\n| `display_name(\"   \")` | `\"\"` |\n| `display_name(\"\")` | `\"\"` |\n\n本片仅替换一个函数，无前置依赖。验收用例未执行，未提交。\n\n**第二片 · 未开始，待第一片审阅。** 建议提交标题 `fix: 为空名称返回默认首字符`，验收条件为 `initial(\"\")` 返回 `\"?\"`，`initial(\"Ada\")` 仍返回 `\"A\"`。第二片在交付顺序上等待审阅，代码上无前置依赖。"
+}

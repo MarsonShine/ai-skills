@@ -18,7 +18,7 @@ Produce a truthful UI demonstration from one coherent run. Keep local recording 
 
 Use the available browser-control capability or the repository's existing browser automation. Do not install another browser driver without authorization.
 
-1. Plan three to six states that tell one story: initial, input, running, result, and relevant detail.
+1. Capture the states needed to demonstrate the requested change. A toggle can take two frames. Include a pending, error, or recovery state when it is part of the behavior being demonstrated.
 2. Keep viewport, crop, theme, and zoom stable.
 3. Wait for a concrete UI predicate before each frame: exact text, unique label, enabled control, changed title, stable status, or a specific DOM attribute. A fixed delay alone is not evidence.
 4. Match completion against a unique result element, not a body-wide substring that the user's own input could satisfy.

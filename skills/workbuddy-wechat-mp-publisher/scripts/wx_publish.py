@@ -69,13 +69,15 @@ def build_parser() -> argparse.ArgumentParser:
                         help="主题：magazine/minimal/tech/family/travel/daily/anniversary")
         sp.add_argument("--quality", default="balanced",
                         choices=list(images_mod.QUALITIES), help="图片质量档案")
-        sp.add_argument("--rewrite", action="store_true", help="允许模型改写标题/导语/过渡")
+        sp.add_argument("--rewrite", action="store_true", help="允许配置的模型整理文案和定点改写")
         sp.add_argument("--profile", help="profile.yaml 路径")
         sp.add_argument("--workdir", default="./.wechat-mp", help="产物目录")
         sp.add_argument("--max-rounds", type=int, default=2, help="定点重写最大轮数")
-        sp.add_argument("--no-voice", action="store_true", help="跳过去 AI 味诊断")
+        sp.add_argument("--no-voice", action="store_true", help="保留诊断结果，跳过定点改写")
+        sp.add_argument("--cover", help="封面图，默认用第一张")
         if draft:
-            sp.add_argument("--cover", help="封面图，默认用第一张")
+            sp.add_argument("--confirmed", help="作者确认的预览 fingerprint")
+            sp.add_argument("--account", help="作者确认的公众号 AppID")
             sp.add_argument("--force-new", action="store_true", help="即使同指纹也新建草稿")
 
     sp = sub.add_parser("init", help="生成人格文件（模板或问卷）")
@@ -89,7 +91,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--images", nargs="+", required=True)
     sp.add_argument("--quality", default="balanced", choices=list(images_mod.QUALITIES))
 
-    add_common(sub.add_parser("preview", help="生成预览 HTML"))
+    sp = sub.add_parser("preview", help="生成预览 HTML")
+    add_common(sp)
+    sp.add_argument("--account", help="为待写入的目标公众号准备预览")
+    sp.add_argument("--media-id", help="更新时绑定现有草稿")
+    sp.add_argument("--force-new", action="store_true", help="为另建副本准备预览")
     add_common(sub.add_parser("voice", help="只做诊断与定点重写，不排版落盘"))
     add_common(sub.add_parser("draft", help="写入草稿箱"), draft=True)
 
@@ -198,7 +204,8 @@ def cmd_preview(a) -> int:
     res = pipeline.preview(
         text=text, image_paths=paths, scene=a.scene, profile=prof,
         quality=a.quality, rewrite=a.rewrite, workdir=a.workdir,
-        do_voice=not a.no_voice, max_rounds=a.max_rounds,
+        do_voice=not a.no_voice, max_rounds=a.max_rounds, cover=a.cover,
+        account=a.account, media_id=a.media_id, force_new=a.force_new,
     )
     res.pop("doc", None)
     res["note"] = "把 preview_path 给用户看，等确认版式再 draft"
@@ -212,9 +219,10 @@ def cmd_voice(a) -> int:
                            profile=prof, rewrite=a.rewrite)
     diag = voice.diagnose(built["doc"], prof, a.scene)
     rw = None
-    if not a.no_voice and diag["recommend"] == "rewrite":
+    if a.rewrite and not a.no_voice and not built["truncated"] and diag["recommend"] == "rewrite":
         if llm.available():
-            rw = pipeline.rewrite_mod.run(built["doc"], prof, llm.complete, a.scene, a.max_rounds)
+            rw = pipeline.rewrite_mod.run(built["doc"], prof, llm.complete, a.scene, a.max_rounds,
+                                          initial_diagnosis=diag)
         else:
             built["warnings"].append(
                 "检测到需要重写，但未配置 LLM_API_KEY；issues 已列出，可让用户自行改这几句"
@@ -240,7 +248,7 @@ def cmd_draft(a) -> int:
         text=text, image_paths=paths, scene=a.scene, profile=prof,
         quality=a.quality, rewrite=a.rewrite, workdir=a.workdir,
         cover=a.cover, force_new=a.force_new, media_id=getattr(a, "media_id", None),
-        do_voice=not a.no_voice, max_rounds=a.max_rounds,
+        confirmed=a.confirmed, account=a.account,
     )
     bad = [k for k, v in (res.get("checks") or {}).items() if v is False]
     if bad:

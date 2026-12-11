@@ -9,16 +9,13 @@ Preserve every load-bearing fact, then remove repetition, authoring residue, and
 
 ## Workflow
 
-1. Confirm the requested scope, intended readers, and artifact type; read applicable repository documentation rules.
-2. Identify the owning code, configuration, behavior, or document before judging its prose.
-3. Check that the intended reader can follow the explanation: introduce necessary unfamiliar concepts before using them and connect them to the implementation with a concrete example when useful. Do not require generic background for readers who already know it.
-4. Classify each passage as keep, add, trim, restore, move, split, link, or defer. Separate README usage and material limitations, maintainer design detail, and brief code comments; avoid repeating tutorials or creating unnecessary documents.
-5. Preserve actors, conditions, timing, ordering, modality, exceptions, ownership, side effects, failures, and consequences.
-6. Keep one authoritative home for extended rationale and detailed explanation; repeat only the local contract needed for safe use.
-7. Edit source material before generated catalogs, snapshots, or derived documentation, then regenerate them.
-8. Run the repository's prose, link, formatting, generation, and behavior checks for visible strings.
+Use the requested scope, intended reader and artifact type to decide what matters. Check disputed claims against the owning code, configuration or source document. Flag a missing definition or example when the reader needs it to understand the behavior.
 
-Read `references/editorial-standard.md` for placement and coverage guidance. If the problem is specifically authoring-session or reasoning-transcript residue, also use `../trim-reasoning-leakage/SKILL.md`.
+Keep the local contract complete enough for safe use. A cut that removes the actor, a condition, timing, order, obligation, exception, ownership, side effect or failure can change what callers expect. Keep extended rationale in its authoritative home and link to it where useful.
+
+For edits, follow the repository's documentation rules. Change the source of generated material and regenerate affected outputs. Run required gates and checks relevant to the change, such as a link check after moving a section or a rendering check for a user-visible message.
+
+Consult [the editorial standard](references/editorial-standard.md) when deciding where a contract belongs, what a particular document must cover, or how to explain a performance change. For a request confined to authoring-session residue, use [Trim Reasoning Leakage](../trim-reasoning-leakage/SKILL.md).
 
 When a figure carries part of the contract, check it against the same evidence as the prose. Use [Design Document Diagrams](../design-document-diagrams/SKILL.md) when a scoped edit calls for redrawing it. In a review, report the specific missing relationship or misleading edge.
 
@@ -31,4 +28,4 @@ When a figure carries part of the contract, check it against the same evidence a
 
 ## Output
 
-Report the actual files or modules inspected, clear edits or findings, deliberate keeps, deferred choices, derivative files regenerated, and checks actually run. Do not describe a scoped review or rewrite as covering the whole repository.
+Report findings or edits within the inspected scope. Mention a retained passage, open question, regenerated file or check when it affects the reader's decision or confidence in the result.

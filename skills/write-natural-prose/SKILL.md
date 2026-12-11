@@ -21,22 +21,15 @@ The language used to ask the question is not decisive by itself. In a mixed-lang
 
 ## Writing Principles
 
-Treat the examples as illustrations, not phrases to repeat.
+Choose an opening that gives this reader a reason to continue. An opinion piece can lead with a claim someone could reasonably dispute. In release notes, lead with what changed for the user. In a reference, put the answer where the reader will look for it.
 
-1. **Begin with a concrete problem or trigger.** Skip generic scene-setting that does not help the reader understand what follows.  
-   Example: “缓存命中了，接口却没有变快。问题不在查找，而在命中后仍要反序列化。”
-2. **Move along time or causality.** Let one fact create the need for the next instead of forcing the material into symmetrical sections.  
-   Example: “Requests are merged first and split only after a failure. One failed batch can therefore affect dozens of jobs.”
-3. **Make examples advance the argument.** Use them to expose a tradeoff, consequence, or counterexample rather than decorate an abstract claim.  
-   Example: “100 个请求合成一批，确实少了 99 次握手；但一个参数非法，整批回滚的代价也会一起放大。”
-4. **State premises, scope, and strength of evidence.** Distinguish what the evidence shows from what remains unproven.  
-   Example: “This proves only that the sample contains no collisions; it does not establish concurrency safety.”
-5. **Use the target language's own natural syntax.** Prefer direct verbs and idiomatic rhythm over nominalized, translation-shaped sentences.  
-   Chinese: change “对缓存策略的调整进行了实施” to “我们调整了缓存策略”. English: change “An adjustment of the cache policy was performed” to “We adjusted the cache policy.”
+Connect claims where the evidence supports a relationship. Two events occurring in sequence may have different causes. For example, a cache hit followed by a slow response shows that a lookup succeeded. Attributing the delay to deserialization takes a measurement. Identify the source of a reported result and keep uncertainty that matters to the reader.
+
+Use examples that explain a decision or show a consequence. Choose direct verbs and a rhythm natural to the target language. For example, “我们调整了缓存策略” names the actor when the source identifies who made the change.
 
 ## Adapt to the Artifact
 
-- For personal or opinion writing, use only experiences the user supplied. First person, contrast, and light self-deprecation are optional tools, not a house style; never invent personal details.
+- For personal or opinion writing, anchor the piece in the author's own notes, draft or dictation. Keep the observation, turn of phrase or change of mind that makes the account theirs. Reorder or cut paragraphs when that helps the point land. If the central claim depends on an experience or judgment the author hasn't supplied, ask for that detail or draft the supported portion without attributing a position to them.
 - For technical articles and documentation, establish the intended reader and prerequisite knowledge. Explain unfamiliar concepts before relying on them, connect them to the actual implementation, and use a small input/output example or diagram when it clarifies the mechanism. Then develop the problem, reasoning, tradeoffs, and limits; this is a thought sequence, not a required set of headings. Add only the background that reader needs, rather than a general subject tutorial.
 
 When a technical passage needs an explanatory figure, use [Design Document Diagrams](../design-document-diagrams/SKILL.md) to choose and render it beside the passage. Keep a lookup table when readers just need an exact value.
@@ -61,4 +54,4 @@ Keep a constraint beside the line it explains: for example, a slice is safe whil
 - Do not force rhetorical questions, jokes, reader address, personal anecdotes, or template conclusions. Do not fabricate facts, evidence, experiences, or certainty.
 - Route ordinary English-to-Chinese translation to `translate-tech-en-zh`, contract-preserving technical prose review to `review-technical-prose`, and maintenance of an existing bilingual document pair to `sync-bilingual-docs`.
 - Let specialist skills own the structure and requirements of resumes, business solutions, and other specialized artifacts. Apply this skill alongside them only when the user explicitly requests a natural-voice adjustment, and never override their factual or contractual constraints.
-- The supplied examples establish Chinese expression preferences and general reasoning habits. For English, follow idiomatic English and project precedent; do not claim to reproduce an unobserved personal English style.
+- Follow the author's samples and the conventions of the target language when describing or reproducing their style.

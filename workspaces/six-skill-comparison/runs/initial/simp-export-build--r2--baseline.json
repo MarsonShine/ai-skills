@@ -1,0 +1,26 @@
+{
+  "case": "simp-export-build",
+  "skill": "find-code-simplifications",
+  "arm": "baseline",
+  "round": 2,
+  "slot": 1,
+  "started_utc": "2026-12-11T03:27:04.551930+00:00",
+  "wall_seconds": 13.65,
+  "status": "completed",
+  "exit_code": 0,
+  "prompt_sha256": "dc8b18e759fb79f48c50faba56ee0f30e584d70a484469b3d9b840b7aea09ed7",
+  "usage": {
+    "input_tokens": 16448,
+    "cached_input_tokens": 12928,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 295,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": 0,
+  "tool_types": [],
+  "notices": [
+    "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+    "2026-12-11T03:27:06.182050Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+  ],
+  "answer": "可以删 `row-counter`。保留 `sheet-stream`。\n\n- **`row-counter`** 的唯一调用在 `export_view.py`。把 `shown = row_counter.length(rows)` 改为 `shown = len(rows)`，删除对应导入和 runtime 依赖声明，并更新锁文件。所有调用都传入内置 `list`，而 `length(rows)` 直接返回 `len(rows)`，因此行数显示行为保持一致。已核对的加载入口和下游接口也没有其他消费者。净减一个直接 runtime 依赖和一层函数调用，无需迁移。\n- **`sheet-stream`** 由生产导出路径动态加载。`settings[\"format\"]` 为 `xlsx` 时，启动器通过插件表解析到 `sheet-stream`，打包也依赖清单将它带入产物。删除该依赖会破坏 XLSX 导出。\n\n**最小验证**\n\n1. 更新锁文件并构建桌面包，确认产物不再包含 `row-counter`，且包含 `sheet-stream`。\n2. 从打包后的程序走一次 XLSX 导出，用空列表和含已知行数的列表检查界面计数，并确认生成的 XLSX 可打开、数据行数符合预期。\n\n本次仅提供审计建议，未修改文件或运行验证。"
+}

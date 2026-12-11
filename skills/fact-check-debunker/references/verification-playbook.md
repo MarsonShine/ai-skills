@@ -1,14 +1,8 @@
 # Verification playbook
 
-## Evidence order
+## Match the source to the claim
 
-Prefer sources in this order:
-
-1. Official releases from governments, regulators, courts, police, fire, health authorities, etc.
-2. Formal announcements from the company, school, hospital, institution, or organization involved
-3. Authoritative international organizations such as WHO, UN, IMF, World Bank
-4. Primary research papers, datasets, filings, legal texts, judgments, or statistical bulletins
-5. Full video, full interview, raw livestream replay, original post
+For a disputed quote, check the full recording, transcript, or original post. For a claimed measurement, check the dataset or study and its methods. For the wording of a policy or judgment, consult the issued text and effective date. An institution's statement establishes what it announced. An assertion about what actually happened may need separate records or independent reporting.
 
 If primary sources are missing, use reliable secondary reporting that still points back to origin, timestamp, and context.
 

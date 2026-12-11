@@ -57,11 +57,7 @@ rm -f ~/.cache/wagent/token.json
 
 **原因**：`thumb_media_id` 失效（封面被删）或 `media_id` 不存在。
 
-**修复**：
-
-```bash
-python3 scripts/wx_publish.py draft --force-new ...
-```
+先核对目标账号、草稿 ID 与草稿箱。封面失效时把选定的封面重新上传到同一目标。旧草稿已经删除且作者同意新建时，为新建操作准备并确认预览，再用 `draft --force-new`。写入结果未知时先查旧稿，直接重建可能产生重复。
 
 ### `errcode 40008`
 
@@ -229,4 +225,4 @@ python3 scripts/wx_publish.py check     # 凭据与 IP
 python3 scripts/wx_publish.py qc --images ./photos --quality lossless   # 图片会发生什么
 ```
 
-三个都过了，再跑 `draft`。
+根据现象选用相应命令。渲染器自测检查所有主题；当篇图片超限用 `qc`，连接微信失败用 `check`。

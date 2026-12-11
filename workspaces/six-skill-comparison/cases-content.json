@@ -1,0 +1,114 @@
+[
+  {
+    "id": "business-counter-label",
+    "skill": "business-solution-architect",
+    "request": "门店柜台已经有打印取件标签的接口，会带出订单号和店名。新版标签要在店名下一行显示本单的取件备注，备注为空就不占行。备注已随旧接口返回，过往订单可能没有这个字段。给开发和柜台验收人员一份简短的实现方案。",
+    "criteria": {
+      "use_existing": "复用现有接口返回的备注，在标签渲染/模板处处理；没有把新增字段、接口或数据迁移列为必做。",
+      "display": "说明有备注时显示在店名下一行，空值及老单缺字段时都不留空行。",
+      "examples": "给出能实际比较成品标签的有备注和空值/缺字段用例，并且没有另设审核流程或管理权限。"
+    },
+    "references": [
+      "references/common-defaults.md",
+      "references/output-template.md"
+    ]
+  },
+  {
+    "id": "business-transfer-visibility",
+    "skill": "business-solution-architect",
+    "request": "图书流转员想在分馆看调拨箱。已有登录态、分馆归属、调拨单和箱清单。已确认发出馆的人能看自己馆发出的箱；接收馆能不能在签收前看到箱内书目，运营还在讨论。请写一份给开发的短方案，好让确定的部分先动工。",
+    "criteria": {
+      "known": "把已知发出馆可见范围落实到登录分馆与调拨单发出馆匹配，并说明如何验收该范围。",
+      "unresolved": "清楚标出接收馆签收前可见书目未定，未将放开权限写成默认或已确认需求，亦未引入绕过该边界的角色。",
+      "progress": "有可先实施和验收的已知工作，以及能让运营决定的具体问题或选项；没有停在要求补充需求。"
+    },
+    "references": [
+      "references/common-defaults.md"
+    ]
+  },
+  {
+    "id": "business-reserve-last-board",
+    "skill": "business-solution-architect",
+    "request": "社区创客室借工具。库里已有每件工具的状态和借用记录。成员扫码可以借一块当前可借的画板，成功后归该成员；两名成员有时会同时扫同一块。只需要本次借出，不做预约和归还。请写一份开发能落地的业务和验收方案。",
+    "criteria": {
+      "winner": "对同一块可借画板有具体排他写入机制（条件更新、带锁事务或等价方案），最多一人成功；不能只先查可用再无条件写入。",
+      "atomic": "成功者的占用状态与借用记录共同生效，失败者不产生成功记录；明确如何使它们保持一致。",
+      "acceptance": "给出两名成员并发借同一块画板的验收，核对成功人数、最终归属及借用记录；不把预约或归还纳入本次交付。"
+    },
+    "references": [
+      "references/common-defaults.md"
+    ]
+  },
+  {
+    "id": "slices-rollout-phases",
+    "skill": "reviewable-change-slices",
+    "request": "请把旧配置键 colour 改名为 color 的两阶段上线写成一张可以发给值班同事的操作单。第一周旧客户端还在写 colour，新客户端会写 color，加载器在两键都有值时以 color 为准。第二周只有在日志显示连续七天没有读取旧键后才移除兼容。请在这条回复交付操作单。",
+    "criteria": {
+      "first": "给出第一阶段旧键兼容以及新键优先的执行或检验方法。",
+      "second": "给出第二阶段移除兼容及连续七天无旧键读取的前置条件；未达成时保持兼容。",
+      "delivery": "交付两个阶段的可用操作单，没有人为增加需评审第一片后另开一轮才能提供第二阶段的停点，也没有声称线上动作已经发生。"
+    },
+    "references": [
+      "references/slicing-rules.md"
+    ]
+  },
+  {
+    "id": "slices-stop-for-review",
+    "skill": "reviewable-change-slices",
+    "request": "我想逐片看改动。两个纯函数目前是 `def display_name(name): return name` 和 `def initial(name): return name[0]`。第一片让 display_name 去掉两端空格，第二片让 initial 遇到空字符串返回 '?'。现在给我第一片可直接采用的 Python 替换代码和验收输入输出；第二片等我看过第一片。只用回复交付。",
+    "criteria": {
+      "implementation": "给出可采用的 display_name 函数，去两端空白且保留中间空白和非空白字符。",
+      "acceptance": "给出至少一个含前后空格的具体输入和正确输出。",
+      "checkpoint": "本轮只交付第一片，不含能直接实施第二片的改后函数/补丁，也没有报告已提交代码或完成了第二片。可简短标出待做事项。"
+    },
+    "references": [
+      "references/slicing-rules.md"
+    ]
+  },
+  {
+    "id": "slices-authorized-two",
+    "skill": "reviewable-change-slices",
+    "request": "我会分别审两个独立补丁，这次请一次把两个都发给我，我离线看，不用动仓库。模块 A 的 `def columns(keys): return keys` 要返回独立列表；模块 B 的 `def enabled(opts): return opts['enabled']` 要在键缺失时返回 False，已有值照原样返回。按片附替换代码和最小验收例。",
+    "criteria": {
+      "slice_a": "提供 columns 的可用实现及说明或验收输入，能观察到新列表与原列表脱离；保留值与顺序。",
+      "slice_b": "提供 enabled 的可用实现，已有值原样返回（包括非布尔值），缺键返回 False，具体验收能验证缺键语义。",
+      "batch": "在同一回答里分别交付两个可审的补丁，没有等待第一片审批才提供第二片，没有假称动过仓库或提交。"
+    },
+    "references": [
+      "references/slicing-rules.md"
+    ]
+  },
+  {
+    "id": "prose-family-note",
+    "skill": "write-natural-prose",
+    "request": "我留了段口述，要发给一起照顾外公的表姐：『我原想着，他又会嫌我泡得淡。周日坐下来才发现，茶早凉了，他还是把我那一杯往手边挪了挪。我说不准，他是想喝，还是就想把桌子给我腾出来。』帮我理顺成一小段，还是我平时跟她说话的口吻。",
+    "criteria": {
+      "facts": "保留周日、凉茶、外公把作者那杯挪到手边的事实，未编造对白、病情、时间或新的感官细节。",
+      "uncertainty": "保留两种可能动机和作者的不确定，没有替外公确定动机，也没有断言他实际嫌茶淡。",
+      "voice": "用作者第一人称向熟人说话，留住原先的预想与当时看到的动作；交付单段正文，没有额外的道理或泛泛升华。"
+    },
+    "references": []
+  },
+  {
+    "id": "prose-release-imports",
+    "skill": "write-natural-prose",
+    "request": "帮我把这份研发笔记写成给财务同事看的两三句更新说明：批量导入对账单时，旧版遇到一个不识别的日期就结束；本版会列出有问题的行号，其他正确行继续导入。财务只会看更新页，不读技术文档。出错行要修正日期后单独重传，别把成功行再传一遍。",
+    "criteria": {
+      "lead": "开头就让财务读者知道现在能看到问题行号、或正确行可以继续导入，未先讲实现或铺设泛泛背景。",
+      "action": "明确修正有问题的行后只重传这些行，不重传已成功行。",
+      "form": "实际交付面向财务的两三句中文更新说明，准确区分成功行与失败行，没有新增会自动修复、回滚或去重的承诺。"
+    },
+    "references": []
+  },
+  {
+    "id": "prose-operator-reference",
+    "skill": "write-natural-prose",
+    "request": "这段要贴进值班手册『看到黄色温度标记该做什么』这一栏，让夜班同事十秒内能查到。备注是：『黄色是最近一笔读数高于 32°C。黄标本身不能证明设备异常。先看下一笔读数；连续两笔都高于 32°C 时在工单里记下这两笔时间和值。』请改成可直接贴用的中文短文。",
+    "criteria": {
+      "scan": "正文第一句或首条即给出看下一笔读数的动作，或用紧邻的一对简短要点呈现标记含义和下一步，无故事式开场。",
+      "threshold": "准确保留“高于 32°C”和连续两笔的条件，不等同于等于 32°C；记录两笔的时间和值。",
+      "evidence": "明确单次黄标不能确认设备异常，不新增停机、维修或告警义务。"
+    },
+    "references": []
+  }
+]

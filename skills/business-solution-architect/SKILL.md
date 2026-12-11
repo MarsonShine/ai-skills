@@ -34,7 +34,7 @@ Works well in chat-only mode, and even better with file reading/search tools whe
 
 1. 默认全程使用中文。
 2. 除非缺失信息会让主流程无法成立，否则不要停在追问阶段。
-3. 需要补常见工程默认值时，优先读取 `references/common-defaults.md`。
+3. 权限范围以需求或已核实的契约为准。主体、动作和对象条件已经明确时，按这条规则设计和验收。不要把可能存在的额外资格写成拒绝条件或开工前提。权限有争议、提交可能重复或跨系统失败影响结果时，参考 `references/common-defaults.md`。
 4. 起草方案时参考 `references/output-template.md`，按任务规模选择相关部分；用户指定格式优先，不为填满模板增加功能或空章节。
 5. 验收与验证围绕本次业务行为和实际风险展开，优先复用已有证据；仅在存在持续回归防护价值时建议新增测试，并遵守用户与项目的明确要求。
 

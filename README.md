@@ -64,7 +64,7 @@ codex plugin add diagram-design@diagram-design
 
 Open a new session to discover both skills. The [bundled type index](skills/design-document-diagrams/references/upstream-type-index.md) supports offline selection; the upstream plugin supplies the precision drawing and export workflow.
 
-`wechat-mp-publisher` turns ordered photos and copy into a local WeChat Official Account preview. After the author confirms the account and revision it creates or updates one draft. See the [skill workflow](skills/wechat-mp-publisher/SKILL.md).
+`wechat-mp-publisher` turns ordered photos and copy into a local WeChat Official Account preview. After the author confirms the account and revision it creates or updates one draft. See the [skill workflow](skills/wechat-mp-publisher/SKILL.md). For author-voice drafting and sentence-by-sentence editing, use [workbuddy-wechat-article](skills/workbuddy-wechat-article/SKILL.md). For an existing WorkBuddy `post.json` or explicitly requested external model-assisted editing, use [workbuddy-wechat-mp-publisher](skills/workbuddy-wechat-mp-publisher/SKILL.md).
 
 `implement-minimal-code` is selected on demand for new features, bug fixes, and ordinary implementation refactors. Explicit code-reduction tasks use `find-code-simplifications`. Review-only, planning, documentation, and media tasks do not trigger `implement-minimal-code`.
 

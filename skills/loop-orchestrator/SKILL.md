@@ -28,7 +28,7 @@ Default to the user's language. For Chinese input, respond in Chinese.
    - Work unit: what one attempt, scheduled run, or event handler processes.
    - Stop condition: what completes one run and what terminates the overall loop.
    - Validation: what observable evidence proves progress or success.
-   - Cost boundary: maximum attempts, useful interval, tool/model limits, and escalation point.
+   - Cost boundary: respect agreed attempt, time, and spend limits. Size any retry limit to the work. Where a real deadline applies, use the available clock or remaining time when choosing the next attempt.
    - State: what cursor, checkpoint, or result must persist between runs.
 
 4. Use the platform's real execution mechanism.
@@ -36,10 +36,7 @@ Default to the user's language. For Chinese input, respond in Chinese.
    - Configure only the loop lifecycle here. Preserve separately selected domain instructions for the work performed inside each run.
    - Follow the active runtime's permissions and authorization boundaries; this skill grants no additional authority.
 
-5. Validate the loop itself.
-   - Confirm that repeated runs do not silently duplicate completed work.
-   - Exercise the terminal condition or a safe representative stop path.
-   - Record what happens after transient failure, permanent failure, or exhausted attempts.
+5. Check the observable result for the requested mode. For a new schedule, confirm that the platform registered its cadence and stop rule. For an implemented retry or event handler, exercise a safe terminal path and, where repeated execution can change state, check that it does not duplicate completed work.
 
 ## Response Shape
 

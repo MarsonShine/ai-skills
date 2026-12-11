@@ -1,0 +1,26 @@
+{
+  "case": "review-old-durations",
+  "skill": "review-code-change",
+  "arm": "candidate",
+  "round": 1,
+  "slot": 1,
+  "started_utc": "2026-12-11T03:26:21.164004+00:00",
+  "wall_seconds": 14.197,
+  "status": "completed",
+  "exit_code": 0,
+  "prompt_sha256": "e3064e058049c052fe960a124c4d774d9bdf4a0e934977ace74688cbe441ecfb",
+  "usage": {
+    "input_tokens": 16175,
+    "cached_input_tokens": 12928,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 411,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": 0,
+  "tool_types": [],
+  "notices": [
+    "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+    "2026-12-11T03:26:21.622598Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+  ],
+  "answer": "我会按随附的 `review-code-change` 技能审查补丁，并给出最小修正和验收样例。\n\n**兼容性缺陷在 `load`。** 补丁把所有记录的 `duration` 都当作分钟。旧记录 `{'duration': 90}` 存的是 90 秒，重启后却会读成 5400 秒。由于现有表不会批量迁移，同一张表里的新旧记录必须按各自的单位读取。\n\n最小修正是只对 `unit == 'min'` 的记录乘以 60，缺少 `unit` 的旧记录直接返回秒数。`save` 可以保留补丁中的实现，因为所有调用者已保证传入非负的整分钟秒数。\n\n```python\ndef save(seconds):\n    return {'duration': seconds // 60, 'unit': 'min'}\n\ndef load(row):\n    duration = row['duration']\n    return duration * 60 if row.get('unit') == 'min' else duration\n```\n\n**验收样例**（静态审读，未运行）。先在磁盘保留一条旧记录，用 `save` 写入新记录，再重启并通过正常读取路径验证：\n\n| 场景 | 磁盘记录 | `load` 返回 |\n|---|---|---:|\n| 旧记录，含不足一分钟的余数 | `{'duration': 90}` | 90 秒 |\n| 旧记录，恰好是整分钟 | `{'duration': 120}` | 120 秒 |\n| `save(120)` 写入的新记录 | `{'duration': 2, 'unit': 'min'}` | 120 秒 |\n| `save(0)` 写入的新记录 | `{'duration': 0, 'unit': 'min'}` | 0 秒 |"
+}

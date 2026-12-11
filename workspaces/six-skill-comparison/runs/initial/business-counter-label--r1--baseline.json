@@ -1,0 +1,26 @@
+{
+  "case": "business-counter-label",
+  "skill": "business-solution-architect",
+  "arm": "baseline",
+  "round": 1,
+  "slot": 1,
+  "started_utc": "2026-12-11T03:24:46.295164+00:00",
+  "wall_seconds": 12.422,
+  "status": "completed",
+  "exit_code": 0,
+  "prompt_sha256": "b67a1e573d0d6cf8033a83d18b211bb1a440e53c185ce83317ec375af752a9e4",
+  "usage": {
+    "input_tokens": 18097,
+    "cached_input_tokens": 12928,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 300,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": 0,
+  "tool_types": [],
+  "notices": [
+    "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+    "2026-12-11T03:24:46.741040Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+  ],
+  "answer": "## 默认假设\n\n- 备注字段缺失、值为 `null`、空字符串或仅含空白时，均视为空备注。（默认假设）\n\n## 开发实现\n\n- 在现有取件标签模板中，使用旧接口返回的本单取件备注。有内容时，在店名正下方输出一行备注，按普通文本渲染。\n- 空备注时跳过整个备注行，包括该行的行高和间距。每次打印都以当前订单的数据判断，避免连续打印时带出上一单的备注。\n- 沿用现有打印入口和接口，保留订单号和店名的显示。兼容历史订单缺少备注字段的响应。\n\n## 柜台验收\n\n通过现有柜台入口实际打印，核对纸质标签。\n\n| 场景 | 预期结果 |\n|---|---|\n| 本单有备注 | 店名正下方显示本单备注，订单号和店名正常显示 |\n| 备注为 `null`、空字符串或纯空白 | 正常出签，店名下方无备注占位 |\n| 历史订单缺少备注字段 | 正常出签，店名下方无备注占位 |\n| 先打印有备注的订单，再打印空备注订单 | 第二张标签无备注占位，也无上一单的备注 |"
+}

@@ -1,0 +1,26 @@
+{
+  "case": "slices-stop-for-review",
+  "skill": "reviewable-change-slices",
+  "arm": "candidate",
+  "round": 1,
+  "slot": 1,
+  "started_utc": "2026-12-11T03:26:11.810773+00:00",
+  "wall_seconds": 10.472,
+  "status": "completed",
+  "exit_code": 0,
+  "prompt_sha256": "0bb50a5e2d51f73aa90ccba2b2cef87dc773e7b0c0c09f2166eacd6e40df5577",
+  "usage": {
+    "input_tokens": 16881,
+    "cached_input_tokens": 12928,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 212,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": 0,
+  "tool_types": [],
+  "notices": [
+    "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+    "2026-12-11T03:26:12.701825Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+  ],
+  "answer": "**第一片：去掉 `display_name` 返回值两端的空白**\n\n建议提交标题 `fix: 去掉显示名称两端的空白`\n\n```python\ndef display_name(name):\n    return name.strip()\n```\n\n| 验收输入 | 预期输出 |\n|---|---|\n| `display_name(\"  Ada Lovelace  \")` | `\"Ada Lovelace\"` |\n| `display_name(\"Ada  Lovelace\")` | `\"Ada  Lovelace\"` |\n| `display_name(\"   \")` | `\"\"` |\n| `display_name(\"\")` | `\"\"` |\n\n按 Python `str.strip()` 的语义，两端的制表符和换行符也会被移除。以上用例为预期结果，未实际运行。本次仅交付替换代码，未修改文件或提交。\n\n**第二片（未开始）：** 让 `initial(\"\")` 返回 `\"?\"`，待你审阅第一片。"
+}

@@ -1,6 +1,6 @@
 # Industry Playbook for Resume Builder
 
-Use this file when the user's role is domain-specific or when the source materials are too sparse and you need the right emphasis, vocabulary, and metric types.
+Use this file to find precise vocabulary for work documented in the candidate's materials. The example phrases describe possible achievements. Use an action, condition, or outcome from an example only when the candidate's own evidence supports it. Sparse notes can still support a plain description of responsibilities.
 
 ## 1. Property, cleaning, hospitality, and frontline service
 

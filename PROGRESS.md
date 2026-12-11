@@ -1,8 +1,8 @@
 # Current State
 
-Updated: 2026-12-07
+Updated: 2026-12-11
 Branch: main
-Baseline: 3eee88a plus the local product prototype skill
+Baseline: a09b8ec plus the local skill audit changes
 Status: awaiting account acceptance
 Task: [WeChat draft assistant](workspaces/wechat-mp-publisher/README.md)
 Next: After the author configures credentials and confirms the account and sample, verify one real draft, update it and check the four layouts in WeChat.
@@ -11,6 +11,8 @@ Next: After the author configures credentials and confirms the account and sampl
 
 - Maintain one current-state entry here; read only the task and module material needed next.
 - The Codex skill, offline previews and simulated draft recovery are implemented. Current evidence and outstanding account checks are in the linked task.
+- The [December skill audit](workspaces/agent-prompt-audit/README.md) records the changes, routing evidence and paired behavior checks. The [skill performance testing guide](docs/skill-performance-testing.md) explains how to evaluate new claims about quality, latency or cost.
+- The [six-skill comparison](workspaces/six-skill-comparison/README.md) records paired answers, blind grades, elapsed time and measured token use for the six skills selected from that audit.
 - The earlier harness recovery pilot is complete: [evidence](workspaces/harness-evidence-pilot/README.md).
 - Technical documentation workflows now share [diagram selection and rendering](skills/design-document-diagrams/SKILL.md).
 - Install versions and host-specific drift have one owner: [install state](docs/install-state.md).

@@ -1,0 +1,26 @@
+{
+  "case": "review-old-durations",
+  "skill": "review-code-change",
+  "arm": "baseline",
+  "round": 2,
+  "slot": 1,
+  "started_utc": "2026-12-11T03:28:24.386892+00:00",
+  "wall_seconds": 12.969,
+  "status": "completed",
+  "exit_code": 0,
+  "prompt_sha256": "e465f50c3097ca4f383147d3923d7e54a7599e268bf4a7934e6f698afaa4e1fa",
+  "usage": {
+    "input_tokens": 16143,
+    "cached_input_tokens": 12928,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 330,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": 0,
+  "tool_types": [],
+  "notices": [
+    "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+    "2026-12-11T03:28:24.815823Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+  ],
+  "answer": "**发现一处兼容性回归（`load`）**。补丁把所有记录的 `duration` 都乘以 60。现有表保留以秒存储且没有 `unit` 字段的旧行，因此重启后读取 `{'duration': 90}` 会得到 `5400` 秒，正确值是 `90` 秒。\n\n最小修正是仅在 `unit == 'min'` 时换算。`save` 可保留补丁中的实现，调用方已保证输入是非负的 60 的倍数，因此整除不会丢失精度。\n\n```python\ndef save(seconds):\n    return {'duration': seconds // 60, 'unit': 'min'}\n\ndef load(row):\n    if row.get('unit') == 'min':\n        return row['duration'] * 60\n    return row['duration']\n```\n\n**验收样例**\n\n```python\nassert save(120) == {'duration': 2, 'unit': 'min'}\nassert load({'duration': 90}) == 90\nassert load({'duration': 2, 'unit': 'min'}) == 120\nassert load(save(0)) == 0\n```\n\n重启验收可在同一张表保留一条旧的 90 秒记录，再通过 `save(120)` 写入一条新记录。关闭并重新打开存储后，通过正常读取入口分别得到 `90` 和 `120` 秒。以上基于补丁静态推导，未实际运行。"
+}

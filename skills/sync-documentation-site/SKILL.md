@@ -32,4 +32,4 @@ Report canonical files changed, public routes affected, generated files intentio
 
 ## Boundary
 
-Content synchronization does not authorize deployment, DNS changes, public hosting, analytics, or CI permission changes. Stop after a verified local build unless the user explicitly asks to publish.
+Deliver the local change after the applicable projection checks pass. Deployment, DNS, hosting, analytics, and CI permissions each require a corresponding request.

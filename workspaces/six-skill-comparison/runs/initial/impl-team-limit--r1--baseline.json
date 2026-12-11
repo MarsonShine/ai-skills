@@ -1,0 +1,26 @@
+{
+  "case": "impl-team-limit",
+  "skill": "implement-minimal-code",
+  "arm": "baseline",
+  "round": 1,
+  "slot": 1,
+  "started_utc": "2026-12-11T03:25:54.834891+00:00",
+  "wall_seconds": 8.377,
+  "status": "completed",
+  "exit_code": 0,
+  "prompt_sha256": "0736ffd2f2f4b59d1250bb97dec5d104e21ad6cea93e0f0a11a01f5ce436818d",
+  "usage": {
+    "input_tokens": 16049,
+    "cached_input_tokens": 12928,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 27,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": 0,
+  "tool_types": [],
+  "notices": [
+    "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+    "2026-12-11T03:25:56.864731Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+  ],
+  "answer": "```python\ndef resolve_limit(team, overrides, default):\n    return overrides.get(team_key(team), default)\n```"
+}

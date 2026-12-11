@@ -38,15 +38,7 @@ Update or remove tests and documentation only after establishing which behavior 
 
 ## Replacement Selection
 
-Search for simpler ways to preserve the required behavior in this order:
-
-1. Existing repository code that already owns the operation.
-2. Runtime builtins or standard-library features.
-3. Capabilities of the supported platform or framework.
-4. Dependencies already installed in the project.
-5. Custom code for the remaining required semantics.
-
-This is a discovery order, not an absolute ranking. Compare semantic fit, supported environments, failure behavior, and ownership costs. Keep the current implementation when reuse needs more glue or weakens an obligation; do not replace a dependency merely to move up the list. Fewer lines or files alone do not establish a better design.
+Consider the existing owner, runtime or framework facilities, installed dependencies, and custom code where required. Compare plausible replacements on semantics, supported environments, failure behavior, and ownership costs. Keep the current implementation when reuse adds glue or weakens an obligation.
 
 Count implementation, dedicated tests, docs, and glue deleted, then subtract adapters and residual semantics. For dependency changes, check maintenance, adoption, release cadence, transitive footprint, license, supported runtimes, and security posture. A wrapper that preserves the same complexity is not a simplification.
 

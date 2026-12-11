@@ -8,7 +8,7 @@
 - An explicit generation request establishes intent; ask only when it is unclear whether the user wants generation or real-photo processing.
 - For generation, use configured Liblib credentials or request local configuration when missing.
 - Translate the request into concise English before calling Liblib.
-- After Liblib returns an image, process it into the final ID photo and render the print pages.
+- After Liblib returns an image, process it into the requested ID photo. Render the selected print pages when printing is part of the deliverable.
 
 ### Local photo
 

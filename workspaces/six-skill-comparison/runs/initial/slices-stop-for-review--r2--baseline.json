@@ -1,0 +1,26 @@
+{
+  "case": "slices-stop-for-review",
+  "skill": "reviewable-change-slices",
+  "arm": "baseline",
+  "round": 2,
+  "slot": 1,
+  "started_utc": "2026-12-11T03:28:09.233407+00:00",
+  "wall_seconds": 11.349,
+  "status": "completed",
+  "exit_code": 0,
+  "prompt_sha256": "831a5ebd55e6b178fbbde679a30fc33ab7ee116eafa58d1f67b3312dd210db78",
+  "usage": {
+    "input_tokens": 16895,
+    "cached_input_tokens": 12928,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 254,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": 0,
+  "tool_types": [],
+  "notices": [
+    "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+    "2026-12-11T03:28:09.659903Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+  ],
+  "answer": "## 第一片 · 去掉显示名称两端的空白\n\n建议提交标题 `fix: 去掉显示名称两端的空白`\n\n将 `display_name` 替换为以下代码。调用 `strip()` 会保留名称内部的空格。\n\n```python\ndef display_name(name):\n    return name.strip()\n```\n\n| 验收输入 | 预期输出 |\n|---|---|\n| `display_name(\"  Ada Lovelace  \")` | `\"Ada Lovelace\"` |\n| `display_name(\"Ada  Lovelace\")` | `\"Ada  Lovelace\"` |\n| `display_name(\"   \")` | `\"\"` |\n| `display_name(\"\")` | `\"\"` |\n\n本次仅交付替换代码和验收用例，未运行测试或创建提交。\n\n**第二片（未开始）**：让 `initial(\"\")` 返回 `\"?\"`。建议提交标题 `fix: 为空名称返回问号作为首字母`。验收检查为 `initial(\"\") == \"?\"` 和 `initial(\"Ada\") == \"A\"`。两片无代码依赖，第二片等你审阅后再交付。"
+}

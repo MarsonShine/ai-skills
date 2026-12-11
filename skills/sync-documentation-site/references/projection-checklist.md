@@ -34,4 +34,4 @@ Do not add internal documents merely because they exist under a documentation di
 
 ## Validation Evidence
 
-Prefer a focused projector check, broken-link and fragment scan, framework production build, and visual route preview. Restart the dev server when configuration changes are not hot-reloaded.
+Check the artifact that could break. A changed fragment needs the rendered target and its incoming link. Navigation changes need the affected route preview. Run the production build when the pipeline or a repository gate calls for it. Restart the dev server when configuration changes are not hot-reloaded.

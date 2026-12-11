@@ -2,7 +2,7 @@
 
 ## Preserve the Complete Proposition
 
-Before editing, enumerate the factual clauses in a passage:
+When a rewrite could change a contract, compare the original and revised wording for the clauses that apply:
 
 - who acts and what happens;
 - conditions, timing, and order;

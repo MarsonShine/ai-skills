@@ -13,8 +13,8 @@ Route ordinary English-to-Chinese text, article, file, or URL translation to `..
 
 ## Workflow
 
-1. Read repository instructions, localization rules, terminology sources, pair manifests, sidecar metadata, generators, and validation commands.
-2. Confirm the exact pair and identify which side contains the authored change for this update. If both sides changed independently, stop and ask how conflicts should be reconciled.
+1. Identify the requested pair, its local synchronization rules, and the last synchronized version when available. Consult terminology, generators, or metadata that govern the affected units.
+2. Compare authored changes on both sides. Preserve independent edits to different units when their intended meanings are clear. If edits compete over the same meaning, leave that unit and its synchronization marker pending, explain the competing meanings, and continue the unambiguous work.
 3. Classify the task as minimal counterpart update, creation of a repository-defined pair, rename, or deletion.
 4. For an update, translate only the changed semantic units and preserve reviewed wording elsewhere.
 5. Keep headings, lists, tables, code fences, inline code, links, anchors, and terminology aligned according to repository rules.

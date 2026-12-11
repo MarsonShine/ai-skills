@@ -6,7 +6,7 @@ Use these rules to turn a large software request into reviewable, buildable deli
 
 Use these rules only after the user explicitly chooses staged delivery or repository instructions require human review checkpoints. Size, complexity, multiple files, or multiple responsibilities do not activate this workflow on their own.
 
-Valid signals include requests for one slice or commit per review turn, a slice ledger, staged implementation, commit-by-commit delivery, or an explicit `$reviewable-change-slices` invocation.
+Valid signals include requests for one slice or commit per review turn, a slice ledger, commit-by-commit delivery, or an explicit `$reviewable-change-slices` invocation. A technical migration sequence alone does not establish a human checkpoint.
 
 ## Find Responsibility Boundaries
 

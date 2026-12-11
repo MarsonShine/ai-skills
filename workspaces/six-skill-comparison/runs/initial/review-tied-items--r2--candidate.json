@@ -1,0 +1,26 @@
+{
+  "case": "review-tied-items",
+  "skill": "review-code-change",
+  "arm": "candidate",
+  "round": 2,
+  "slot": 1,
+  "started_utc": "2026-12-11T03:28:25.297847+00:00",
+  "wall_seconds": 11.029,
+  "status": "completed",
+  "exit_code": 0,
+  "prompt_sha256": "1acd7b82b58cc9320f8094e1d2ce230ec0ce3eca8d3f62bd777b5cc92ef35237",
+  "usage": {
+    "input_tokens": 15609,
+    "cached_input_tokens": 12928,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 243,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": 0,
+  "tool_types": [],
+  "notices": [
+    "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+    "2026-12-11T03:28:25.732138Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+  ],
+  "answer": "我会按随附的 review-code-change 技能审查这段补丁，用最小输入核对排序约定。\n\n**发现一处回归。** 修改后的 `return` 会颠倒下载量相同的元素，违反展示页保留调用者传入顺序的约定。\n\n最小复现输入是两条下载量相同的记录：\n\n```python\nrows = [\n    {\"label\": \"A\", \"downloads\": 1},\n    {\"label\": \"B\", \"downloads\": 1},\n]\n```\n\n- 原实现返回 `A, B`。Python 的 `sorted(..., reverse=True)` 仍是稳定排序。\n- 新实现返回 `B, A`。内层 `sorted` 保留 `A, B`，外层 `reversed` 将整个结果反转。\n\n两种实现都按下载量降序返回新列表，且都不会修改 `rows`。最小修复是恢复 `sorted(rows, key=lambda row: row['downloads'], reverse=True)`。以上结论来自对补丁的静态推演。"
+}

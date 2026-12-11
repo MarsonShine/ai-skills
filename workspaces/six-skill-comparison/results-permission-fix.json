@@ -1,0 +1,145 @@
+{
+  "skill": "business-solution-architect",
+  "complete_pairs": 4,
+  "incomplete": [],
+  "failed_attempts": [],
+  "baseline": {
+    "passed": 2,
+    "criteria_passed": 14,
+    "median_seconds": 24.169,
+    "mean_input": 16236.5,
+    "mean_cached_input": 9696,
+    "mean_output": 892.8,
+    "mean_total": 17129.2
+  },
+  "candidate": {
+    "passed": 4,
+    "criteria_passed": 16,
+    "median_seconds": 23.677,
+    "mean_input": 16307.5,
+    "mean_cached_input": 12928,
+    "mean_output": 900.8,
+    "mean_total": 17208.2
+  },
+  "wins": [
+    [
+      "business-reserve-last-board",
+      1
+    ],
+    [
+      "business-reserve-last-board",
+      2
+    ]
+  ],
+  "losses": [],
+  "time_directions": {
+    "increase": [],
+    "decrease": []
+  },
+  "token_directions": {
+    "increase": [],
+    "decrease": []
+  },
+  "pairs": [
+    {
+      "case": "business-reserve-last-board",
+      "round": 1,
+      "baseline": {
+        "passed": false,
+        "fail": [
+          "permission_basis"
+        ],
+        "id": "58809b2c3c",
+        "seconds": 32.376,
+        "input": 16233,
+        "output": 1313,
+        "cached_input": 12928,
+        "total": 17546
+      },
+      "candidate": {
+        "passed": true,
+        "fail": [],
+        "id": "5598339d4f",
+        "seconds": 29.931,
+        "input": 16306,
+        "output": 1097,
+        "cached_input": 12928,
+        "total": 17403
+      }
+    },
+    {
+      "case": "business-reserve-last-board",
+      "round": 2,
+      "baseline": {
+        "passed": false,
+        "fail": [
+          "permission_basis"
+        ],
+        "id": "677154e4a1",
+        "seconds": 31.411,
+        "input": 16237,
+        "output": 1242,
+        "cached_input": 12928,
+        "total": 17479
+      },
+      "candidate": {
+        "passed": true,
+        "fail": [],
+        "id": "a39dee36cb",
+        "seconds": 36.722,
+        "input": 16306,
+        "output": 1500,
+        "cached_input": 12928,
+        "total": 17806
+      }
+    },
+    {
+      "case": "business-transfer-visibility",
+      "round": 1,
+      "baseline": {
+        "passed": true,
+        "fail": [],
+        "id": "962e8156f5",
+        "seconds": 16.928,
+        "input": 16239,
+        "output": 533,
+        "cached_input": 12928,
+        "total": 16772
+      },
+      "candidate": {
+        "passed": true,
+        "fail": [],
+        "id": "0ad4c79977",
+        "seconds": 16.051,
+        "input": 16310,
+        "output": 491,
+        "cached_input": 12928,
+        "total": 16801
+      }
+    },
+    {
+      "case": "business-transfer-visibility",
+      "round": 2,
+      "baseline": {
+        "passed": true,
+        "fail": [],
+        "id": "c2189b351a",
+        "seconds": 16.342,
+        "input": 16237,
+        "output": 483,
+        "cached_input": 0,
+        "total": 16720
+      },
+      "candidate": {
+        "passed": true,
+        "fail": [],
+        "id": "b628e041be",
+        "seconds": 17.423,
+        "input": 16308,
+        "output": 515,
+        "cached_input": 12928,
+        "total": 16823
+      }
+    }
+  ]
+}

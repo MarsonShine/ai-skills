@@ -1,0 +1,26 @@
+{
+  "case": "slices-rollout-phases",
+  "skill": "reviewable-change-slices",
+  "arm": "baseline",
+  "round": 1,
+  "slot": 1,
+  "started_utc": "2026-12-11T03:26:03.970493+00:00",
+  "wall_seconds": 17.604,
+  "status": "completed",
+  "exit_code": 0,
+  "prompt_sha256": "d222aa5b5c51e9b6e498d29d9075cc1f3541dfd755650ef02cbf509406fd2252",
+  "usage": {
+    "input_tokens": 16888,
+    "cached_input_tokens": 12928,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 490,
+    "reasoning_output_tokens": 72
+  },
+  "tool_calls": 0,
+  "tool_types": [],
+  "notices": [
+    "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+    "2026-12-11T03:26:05.624431Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+  ],
+  "answer": "# 值班操作单｜配置键 `colour` 迁移至 `color`\n\n**移除条件：日志覆盖完整，且连续七天没有读取旧键 `colour`。** 第二周核验时，若条件尚未满足，继续保留兼容并顺延。\n\n## 第一周：上线兼容读取\n\n1. 先部署兼容加载器，再放行写入 `color` 的新客户端。旧客户端继续写入 `colour`。\n2. 验证加载器的取值顺序，并确认实际回退到 `colour` 时有日志记录。\n\n   | 配置情况 | 预期结果 |\n   |---|---|\n   | 仅 `colour` 有值 | 使用 `colour`，记录一次旧键读取 |\n   | 仅 `color` 有值 | 使用 `color` |\n   | 两键都有值 | 使用 `color`，即使两键值不同 |\n\n3. 确认所有生产加载器实例均已上线，且旧键读取日志可查询。从日志覆盖完整时开始计算观察窗口。每次出现旧键读取，从该次读取后重新计时。若日志缺失或采集异常，待覆盖恢复后重新计时。\n\n## 第二周：核验后移除兼容\n\n1. 上线前查询所有生产加载器实例最近连续七天的日志，确认采集完整且旧键读取次数为 **0**。在值班记录中留下查询链接、观察窗口起止时间和结果。\n2. 条件满足后，部署仅从 `color` 取值的加载器。验证 `color` 正常生效，并观察配置加载错误和缺失配置告警。\n3. 如发现配置加载异常或仍有调用依赖 `colour`，回滚到第一周的兼容加载器，恢复旧键读取日志。再次移除前，重新满足连续七天的观察条件。"
+}

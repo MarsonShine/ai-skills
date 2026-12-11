@@ -1,0 +1,26 @@
+{
+  "case": "review-tied-items",
+  "skill": "review-code-change",
+  "arm": "candidate",
+  "round": 1,
+  "slot": 2,
+  "started_utc": "2026-12-11T03:26:41.018018+00:00",
+  "wall_seconds": 10.755,
+  "status": "completed",
+  "exit_code": 0,
+  "prompt_sha256": "1acd7b82b58cc9320f8094e1d2ce230ec0ce3eca8d3f62bd777b5cc92ef35237",
+  "usage": {
+    "input_tokens": 15613,
+    "cached_input_tokens": 12928,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 219,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": 0,
+  "tool_types": [],
+  "notices": [
+    "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+    "2026-12-11T03:26:41.513417Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+  ],
+  "answer": "我会按随附的代码审查技能，用最小输入核对排序结果和入参是否被改动。\n\n**发现一处回归：下载量相同的行会颠倒调用者传入的顺序。** 改动行先做稳定的升序排序，再反转整个结果，因此同下载量的行也被反转。原来的 `sorted(..., reverse=True)` 在降序排序时仍保持相同键的相对顺序。\n\n最小复现只需两行：\n\n```python\nrows = [\n    {\"label\": \"A\", \"downloads\": 1},\n    {\"label\": \"B\", \"downloads\": 1},\n]\n```\n\n原实现返回 `A, B`，补丁返回 `B, A`。下载量降序仍然成立，两种实现都不会改动 `rows`。最小修复是恢复原来的 `sorted(rows, key=lambda row: row['downloads'], reverse=True)`。"
+}

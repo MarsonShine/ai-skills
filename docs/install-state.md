@@ -1,11 +1,17 @@
 # Install State
 
-Checked: 2026-12-07
-Codex source: local `main` working tree, plugin version `0.2.0+codex.20261207063807`
+Source and cache compared: 2026-12-11
+Last verified Codex installation: 2026-12-11, plugin version `0.2.0+codex.20261211034552`
 
 This file records the installed targets and the evidence for each check.
 
 ## Codex
+
+On December 11 the marketplace reported the new version installed and enabled. All 173 skill files and the plugin manifest matched the repository byte for byte. The following audit notes describe the state before this update.
+
+The [December prompt and skill audit](../workspaces/agent-prompt-audit/README.md) is in the source working tree. On December 11 all three WeChat entrypoints differed from the installed December 7 cache. The audit's routing and behavior checks used the repository copies. The installation evidence below describes the December 7 snapshot.
+
+The [six-skill benchmark and business permission correction](../workspaces/six-skill-comparison/README.md) also used the repository sources. Both the business architect entrypoint and its `common-defaults.md` differ from that installed Codex cache after the correction.
 
 - `codex plugin list --marketplace ai-skills --json` reported `ai-skills@ai-skills` installed and enabled from the local marketplace at version `0.2.0+codex.20261207063807`.
 - All 173 skill files across 30 skills matched the local source by relative path and SHA-256. The installed Codex manifest also matched byte for byte. The new [product prototype skill](../skills/product-design-prototype/SKILL.md) is available in a fresh chat; its [behavioral evaluations](../workspaces/product-design-prototype/README.md) use the repository source.
@@ -17,6 +23,8 @@ This file records the installed targets and the evidence for each check.
 - This source repository has not adopted the managed block; no adoption was performed.
 
 ## DeepSeek Harness Installed Target
+
+On December 11 the missing product-design-prototype junction was added. All 30 DeepSeek skill paths resolve to this checkout. Discovery in a new DeepSeek session was not tested.
 
 Verified 2026-12-02: all 29 repository skills resolve through directory junctions to the maintained source. Previous standalone directories were backed up outside the discovery path. The Codex installation was rechecked against the same source (170 files and manifest).
 

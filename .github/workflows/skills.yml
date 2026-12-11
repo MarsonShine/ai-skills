@@ -48,10 +48,12 @@ jobs:
           python -B scripts/test_wechat_images.py
           node --test scripts/test_wechat_*.mjs
 
-      - name: Check WorkBuddy article profile, voice, rewrite, image and render flow
+      - name: Check WorkBuddy article editing and publisher draft workflows
         run: |
-          python -m pip install -r skills/workbuddy-wechat-article/requirements.txt
+          python -m pip install -r skills/workbuddy-wechat-article/requirements.txt -r skills/workbuddy-wechat-mp-publisher/requirements.txt
           python -B scripts/test_workbuddy_article.py
+          python -B scripts/test_workbuddy_publisher.py
+          python -B scripts/test_workbuddy_rewrite.py
 
       - name: Rebuild image-tool dependencies
         run: python -m pip install -r skills/photo-selector/requirements.txt -r skills/id-photo-maker/requirements.txt

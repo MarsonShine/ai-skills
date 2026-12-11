@@ -92,6 +92,34 @@
       "reason": "A family story alone does not request a WeChat layout or draft."
     },
     {
+      "id": "workbuddy-article-author-edit",
+      "prompt": "我的公众号记录家里的事。这是我口述的两段素材和以前的几篇文章，帮我起一稿，把建议改的原句和替换句摆在一起，我想自己挑哪些保留。",
+      "expected_skills": ["workbuddy-wechat-article"],
+      "forbidden_skills": ["wechat-mp-publisher", "workbuddy-wechat-mp-publisher"],
+      "reason": "The author wants a new account-voice draft and editorial decisions at sentence level."
+    },
+    {
+      "id": "workbuddy-publisher-existing-project",
+      "prompt": "上次公众号项目留下的 post.json 还能用。请接着用项目已经配好的模型把三段粗稿整理好，沿用原先图片做预览。",
+      "expected_skills": ["workbuddy-wechat-mp-publisher"],
+      "forbidden_skills": ["wechat-mp-publisher", "workbuddy-wechat-article"],
+      "reason": "The user asks to continue an existing publisher project with its configured model."
+    },
+    {
+      "id": "workbuddy-negative-author-approved-copy",
+      "prompt": "这篇公众号人物访谈已经由作者逐句定稿。保留每句话，只调第二张图的位置和封面，给我看排版。",
+      "expected_skills": ["wechat-mp-publisher"],
+      "forbidden_skills": ["workbuddy-wechat-article", "workbuddy-wechat-mp-publisher"],
+      "reason": "Author approval and sentence-level wording describe finalized copy. Only layout changes are requested."
+    },
+    {
+      "id": "workbuddy-negative-photo-selection",
+      "prompt": "这批旅行照片以后会给公众号用。今天只要挑出十张值得精修的，重复构图留一张，再给我一张联络表。",
+      "expected_skills": ["photo-selector"],
+      "forbidden_skills": ["workbuddy-wechat-mp-publisher", "workbuddy-wechat-article", "wechat-mp-publisher"],
+      "reason": "An eventual publishing destination does not turn photo curation into a writing or publishing task."
+    },
+    {
       "id": "loop-scheduled-monitor-zh",
       "prompt": "每十分钟检查一次这个 PR 的 CI，合并后自动停止。",
       "expected_skills": ["loop-orchestrator"],

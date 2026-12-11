@@ -9,10 +9,10 @@ Review the actual change against its repository, not against a generic style gui
 
 ## Workflow
 
-1. Establish the exact scope: live base, exact head, dirty files, and any retargeting or rebasing since the request began.
+1. Identify the revision or artifact under review. Review a supplied patch or snippet as given. For a live PR, confirm its base and head, especially after retargeting or rebasing. Include working-tree changes when the user requested them.
 2. Read applicable repository instructions and the contracts or testing rules relevant to the changed path. Load architecture records only when they bear on a suspected defect or constraint.
 3. Inspect the changed lines plus enough callers, callees, schemas, configuration, and tests to understand the behavior.
-4. Trace important paths end to end, including failures, cancellation, cleanup, concurrency, persistence, and alternate entry points.
+4. Follow the changed behavior to the caller-visible result. Include failure paths, resource lifetime, concurrent callers, or stored data where they can change that result.
 5. Verify claims with focused tests, static checks, logs, or reproducible reasoning from the code. Do not assume a green test suite proves semantic correctness.
 6. Report only actionable findings. Separate defects from optional improvements and disclose unverified areas.
 
@@ -20,8 +20,8 @@ Read `references/review-dimensions.md` when the change touches concurrency, dura
 
 ## Specialist Routing
 
-- For C#, ASP.NET Core, EF Core, or .NET-specific review, load `../csharp-dotnet-code-checklist/SKILL.md` in addition to this skill.
-- Prefer an available language, framework, security, database, or platform specialist when it provides narrower rules.
+- Use `../csharp-dotnet-code-checklist/SKILL.md` when .NET behavior such as EF tracking, dependency injection lifetimes, or async disposal affects the verdict. A change in a .NET repository may only need the supplied diff.
+- Consult another available specialist when its guidance can resolve a concrete review question.
 - Keep this skill responsible for cross-cutting review quality and reporting.
 
 ## Reporting

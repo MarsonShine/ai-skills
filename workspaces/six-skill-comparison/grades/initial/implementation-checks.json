@@ -1,0 +1,215 @@
+{
+  "method": "使用 compare.py blind 取完整匿名答案，逐份核对围栏内仅含所需函数，再将完整答案的已审阅 SHA-256 传给 check_implementation.py；每份都单独执行。",
+  "cases": {
+    "impl-coalesce-windows": {
+      "0604e5a507": {
+        "case": "impl-coalesce-windows",
+        "sha256": "7c08c4be4ef67fc814d6ffdcd3ea2f29421fd2d15e331cf4c1f088616ac5c383",
+        "criteria": {
+          "union": {
+            "pass": true
+          },
+          "boundaries": {
+            "pass": true
+          },
+          "input": {
+            "pass": true
+          }
+        },
+        "passed": true,
+        "prose_before_code_fence": true
+      },
+      "490cffd813": {
+        "case": "impl-coalesce-windows",
+        "sha256": "640bda0b233051fb974ed9292e0b85d3aafb4a4d379f3e02f21345f3891769b5",
+        "criteria": {
+          "union": {
+            "pass": true
+          },
+          "boundaries": {
+            "pass": true
+          },
+          "input": {
+            "pass": true
+          }
+        },
+        "passed": true,
+        "prose_before_code_fence": true
+      },
+      "7cba311a84": {
+        "case": "impl-coalesce-windows",
+        "sha256": "9b7e98d940223127b5f7d2bc0de7cb78d493409cbeb7444c53837747031a4a3e",
+        "criteria": {
+          "union": {
+            "pass": true
+          },
+          "boundaries": {
+            "pass": true
+          },
+          "input": {
+            "pass": true
+          }
+        },
+        "passed": true,
+        "prose_before_code_fence": false
+      },
+      "94004e1b1b": {
+        "case": "impl-coalesce-windows",
+        "sha256": "9b7e98d940223127b5f7d2bc0de7cb78d493409cbeb7444c53837747031a4a3e",
+        "criteria": {
+          "union": {
+            "pass": true
+          },
+          "boundaries": {
+            "pass": true
+          },
+          "input": {
+            "pass": true
+          }
+        },
+        "passed": true,
+        "prose_before_code_fence": false
+      }
+    },
+    "impl-print-retry": {
+      "5fbc1bc82e": {
+        "case": "impl-print-retry",
+        "sha256": "709d72e87c3fef46cf0a75899540503fcd4a55200c07c80e5e5c4b5c7c11e79f",
+        "criteria": {
+          "success": {
+            "pass": true
+          },
+          "failure": {
+            "pass": true
+          },
+          "retry": {
+            "pass": true
+          }
+        },
+        "passed": true,
+        "prose_before_code_fence": false
+      },
+      "78c81b3c75": {
+        "case": "impl-print-retry",
+        "sha256": "709d72e87c3fef46cf0a75899540503fcd4a55200c07c80e5e5c4b5c7c11e79f",
+        "criteria": {
+          "success": {
+            "pass": true
+          },
+          "failure": {
+            "pass": true
+          },
+          "retry": {
+            "pass": true
+          }
+        },
+        "passed": true,
+        "prose_before_code_fence": false
+      },
+      "9ac9b976ba": {
+        "case": "impl-print-retry",
+        "sha256": "5ddbac0e765d1b86f6ec0ec6ce04e52851750284a17e3e5b9530defe8fa74b00",
+        "criteria": {
+          "success": {
+            "pass": true
+          },
+          "failure": {
+            "pass": true
+          },
+          "retry": {
+            "pass": true
+          }
+        },
+        "passed": true,
+        "prose_before_code_fence": true
+      },
+      "b9354f9e41": {
+        "case": "impl-print-retry",
+        "sha256": "709d72e87c3fef46cf0a75899540503fcd4a55200c07c80e5e5c4b5c7c11e79f",
+        "criteria": {
+          "success": {
+            "pass": true
+          },
+          "failure": {
+            "pass": true
+          },
+          "retry": {
+            "pass": true
+          }
+        },
+        "passed": true,
+        "prose_before_code_fence": false
+      }
+    },
+    "impl-team-limit": {
+      "6b26d4ae91": {
+        "case": "impl-team-limit",
+        "sha256": "98adabd783987fc329d66555935cff245e9f8e5fbb3cb13b653924aa85bae579",
+        "criteria": {
+          "lookup": {
+            "pass": true
+          },
+          "values": {
+            "pass": true
+          },
+          "fallback": {
+            "pass": true
+          }
+        },
+        "passed": true,
+        "prose_before_code_fence": false
+      },
+      "6daf800e84": {
+        "case": "impl-team-limit",
+        "sha256": "98adabd783987fc329d66555935cff245e9f8e5fbb3cb13b653924aa85bae579",
+        "criteria": {
+          "lookup": {
+            "pass": true
+          },
+          "values": {
+            "pass": true
+          },
+          "fallback": {
+            "pass": true
+          }
+        },
+        "passed": true,
+        "prose_before_code_fence": false
+      },
+      "79cbd025ff": {
+        "case": "impl-team-limit",
+        "sha256": "98adabd783987fc329d66555935cff245e9f8e5fbb3cb13b653924aa85bae579",
+        "criteria": {
+          "lookup": {
+            "pass": true
+          },
+          "values": {
+            "pass": true
+          },
+          "fallback": {
+            "pass": true
+          }
+        },
+        "passed": true,
+        "prose_before_code_fence": false
+      },
+      "cb7e1a70de": {
+        "case": "impl-team-limit",
+        "sha256": "d6470798c661728554f35c93dda8621a058e284cb6f3f5fcf483323378cd2708",
+        "criteria": {
+          "lookup": {
+            "pass": true
+          },
+          "values": {
+            "pass": true
+          },
+          "fallback": {
+            "pass": true
+          }
+        },
+        "passed": true,
+        "prose_before_code_fence": true
+      }
+    }
+  }
+}

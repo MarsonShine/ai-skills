@@ -11,14 +11,14 @@ Prefer a few well-proven candidates over a long list of guesses. A simplificatio
 
 1. Read applicable repository instructions; consult architecture, decision records, and testing policy where they establish obligations for a candidate.
 2. Bound the audit to the requested diff, directory, or whole repository and identify protected seams, compatibility requirements, and product choices that must remain.
-3. Survey production code within that scope before tests and docs, starting with the largest or most coupled surfaces.
-4. Search exact symbols, configuration keys, events, formats, package names, and wire strings; then read every meaningful caller, including outside the audit scope when needed to establish obligations.
+3. Start with the surface the user asked about. For example, a dependency audit can start at the manifest and trace the suspected package to its consumers.
+4. Follow each candidate's identifiers or serialized forms to the callers that establish its obligations. Read beyond the edit scope when needed to understand a consumer.
 5. Classify consumers as production, support/test/documentation, dynamic or ambiguous, and externally public.
 6. Compare simpler alternatives for semantic fit and total maintenance cost; estimate net deletion, behavior tradeoffs, migration cost, and validation needed.
 7. Reject weak candidates and report the strongest remaining opportunities with evidence.
 8. If the user explicitly requested implementation, select only proven candidates, remove or replace the smallest coherent surface, update affected callers and evidence, and run the validation identified during the audit.
 
-Read `references/candidate-playbook.md` for candidate types, proof requirements, and replacement selection.
+Use `references/candidate-playbook.md` when consumers are hard to identify or replacement options have a non-obvious tradeoff.
 
 ## Rules
 
