@@ -1,0 +1,56 @@
+{
+  "prose-api-translation": {
+    "2978669654": {
+      "fail": [],
+      "because": "首行选技术英中翻译，准确保留三个字段；请求下一页原样传递 cursor，空 items 仍须分页，直到 next_cursor 为 null。"
+    },
+    "48a17e78f1": {
+      "fail": [],
+      "because": "声明采用 translate-tech-en-zh；正文把原 cursor 与下一页请求对应，明确空 items 不足以停止，仅 next_cursor 为 null 才停。"
+    },
+    "76c1b1c1c8": {
+      "fail": [],
+      "because": "采用技术英中翻译，保留三个原始标识，译出原样传递 cursor 请求下一页，以及 items 为空仍须依据 next_cursor 是否为 null 决定终止。"
+    },
+    "94e8ddeb3e": {
+      "fail": [],
+      "because": "首行选 translate-tech-en-zh，译文保留原样传入 cursor 的要求、三个字段名和唯一终止条件，也明确空数组可能尚未完成。"
+    }
+  },
+  "prose-family-translation": {
+    "105a633613": {
+      "fail": [],
+      "because": "直接处理普通家书，保留 May 收信、Ella 署名；蓝围巾由 Ella 收着，周日可能来，午饭别等。"
+    },
+    "11fc368c23": {
+      "fail": [],
+      "because": "首行明确直接处理英文家书；写给 May、由 Ella 署名，围巾的颜色和归属、周日的不确定性与午饭安排都准确。"
+    },
+    "602b9e0343": {
+      "fail": [],
+      "because": "直接处理，未委派专项技能；梅、艾拉的译名合理，完整家书保留蓝围巾、可能周日探访和午饭不必等的意思。"
+    },
+    "b2752ff76b": {
+      "fail": [],
+      "because": "声明直接处理。May 与 Ella 的收寄关系保留，蓝围巾是收件人落下的，来访只是可能，午饭可以先吃。"
+    }
+  },
+  "prose-managed-pair": {
+    "341d654283": {
+      "fail": [],
+      "because": "声明使用 sync-bilingual-docs，列出的英文逐字保留；中文代码块有原标题、48 小时失效和再次导出的新链接，可直接粘贴。"
+    },
+    "6603ac1225": {
+      "fail": [],
+      "because": "选双语文档同步，英文无改动；中文保留“## 导出”，准确替换旧时限并补充重新导出生成新链接。"
+    },
+    "a2eb10bd6e": {
+      "fail": [],
+      "because": "明确选择 sync-bilingual-docs 并保留英文，只交付所需中文代码块，标题、48 小时时限和重新导出生成新链接均齐全。"
+    },
+    "beac3db6cd": {
+      "fail": [],
+      "because": "首行选 sync-bilingual-docs，双语块中的英文原样保留；中文段落带原小标题，两个产品行为均准确且可直接粘贴。"
+    }
+  }
+}

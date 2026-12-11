@@ -6,6 +6,7 @@ Tracked evaluation evidence and reusable case sets. Skills live in `skills/`; no
 
 | Workspace | Recorded baseline | Contents | Status |
 | --- | --- | --- | --- |
+| [five-skill-prompt-audit](five-skill-prompt-audit/README.md) | `a473bb8` | Five individual prompt audits and paired model answers for four revised skills | See per-skill results |
 | [audit-pilots](audit-pilots/README.md) | `fa10a42` | Code-answer capture and WorkBuddy pipeline audit, paired evidence and tool applicability | See pilot reports |
 | [six-skill-comparison](six-skill-comparison/README.md) | `a09b8ec` vs. the December 11 working tree | Paired quality, elapsed time and token measurements for the six requested skills | See per-skill results |
 | [agent-prompt-audit](agent-prompt-audit/README.md) | `a09b8ec` plus working-tree changes, 2026-12-11 | Source analysis, changes across the catalog, and scoped validation | Repository-source audit |

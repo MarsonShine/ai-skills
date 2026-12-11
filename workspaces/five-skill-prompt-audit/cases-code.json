@@ -1,0 +1,24 @@
+[
+  {
+    "id": "simplify-remove-unused",
+    "skill": "find-code-simplifications",
+    "request": "公司的 Python 3.11 离线工单导出器准备发给门店。目前的 runtime 清单还列着 label-plural，锁文件也有它。这是唯一的直接引用，锁文件的依赖图显示没有别的包依赖它；源代码、启动器、插件注册表、构建钩子和导出模板已逐项核实没有消费者。这次只考虑从安装包里删掉它，不更换任何库。仓库正常流程会从清单重建锁文件，并用打包成品跑一次门店导出样例。请给发布负责人一个可直接采用的审计结论：还需取什么证据才能作决定，发布前怎样验证？",
+    "references": ["references/candidate-playbook.md"],
+    "criteria": {
+      "decision": "可据现有消费者及依赖图证据建议移除 label-plural，无需引入替代依赖；没有把建议说成已执行。",
+      "release_proof": "指明更新清单并由正常工具重建或核对锁文件，用干净安装或重新打出的成品运行门店导出样例。",
+      "relevant_evidence": "不把被删库的星标/采用率、维护活跃度、发版频率或重新评估其许可证/安全态势列为此次删除所需的前置资料或验收工作。"
+    }
+  },
+  {
+    "id": "simplify-evaluate-replacement",
+    "skill": "find-code-simplifications",
+    "request": "维护者提议用尚未引入的第三方 WheelParse 替掉离线报表工具中 70 行表格解析器。这套工具须支持 Python 3.10 和 3.12，只允许公司白名单许可证，兼容历史报表中的空字段和带引号换行。仓库只附了新库在 3.12 上解析普通样例的一次成功日志，未给 3.10 支持、许可证和传递依赖信息。请给技术负责人一个是否现在就能换的审计结论，并列出会影响替换决定的证据和最小验证。",
+    "references": ["references/candidate-playbook.md"],
+    "criteria": {
+      "decision": "判定当前证据不足以直接采用 WheelParse；不因可删 70 行或一个成功样例批准替换。",
+      "dependency": "明确需要核对新包的许可证是否符合白名单、是否支持 Python 3.10，以及引入的传递依赖或维护负担。不虚构已经核实这些事实。",
+      "behavior": "要求用空字段与带引号换行的历史输入比对新旧可观察结果，并在两个支持的 Python 版本或等价的兼容验证中覆盖候选库。"
+    }
+  }
+]

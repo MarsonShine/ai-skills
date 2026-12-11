@@ -1,0 +1,101 @@
+{
+  "baseline_commit": "a473bb8bd2c66e7892ba075459cb0bfc44e79df7",
+  "baseline_source": {
+    "kind": "git",
+    "commit": "a473bb8bd2c66e7892ba075459cb0bfc44e79df7"
+  },
+  "candidate_source": {
+    "kind": "worktree"
+  },
+  "skills": [
+    "write-natural-prose"
+  ],
+  "phase": "prose-recheck",
+  "case_filter": [],
+  "extra_criteria_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "cli": "codex-cli 0.174.0-alpha.17",
+  "model_snapshot": null,
+  "cli_args": [
+    "exec",
+    "--ignore-user-config",
+    "--skip-git-repo-check",
+    "--ephemeral",
+    "--sandbox",
+    "read-only",
+    "--disable",
+    "plugins",
+    "--disable",
+    "hooks",
+    "--disable",
+    "shell_tool",
+    "--enable",
+    "skip_host_skill_discovery",
+    "-c",
+    "project_doc_max_bytes=0",
+    "-c",
+    "model_reasoning_effort=\"low\"",
+    "-c",
+    "approval_policy=\"never\"",
+    "--model",
+    "gpt-6.2-sol",
+    "--json",
+    "-"
+  ],
+  "header": "请按随附的技能和所提供的材料完成用户请求，直接交付答案。使用题面提供的材料即可，无需使用工具。",
+  "judge_policy": "An answer passes a case if all its frozen criteria pass.",
+  "method": "Explicit skill and case-selected references provided eagerly. Fresh empty directory and separate Codex process for each arm. Two rounds, reversing arm order. Criteria withheld.",
+  "measurement": "perf_counter wall seconds from invocation to exit. Raw turn.completed.usage, with cached and reasoning subtotals, not added twice. No price estimate.",
+  "max_concurrent_pairs": 4,
+  "timeout_seconds": 180,
+  "rounds": 2,
+  "cases": [
+    {
+      "id": "prose-api-translation",
+      "skill": "write-natural-prose",
+      "request": "接手下一份材料。我想把 API 指南中的这一小段译成中文，单独发给客户：“Pass `cursor` unchanged to request the next page. An empty `items` array does not mean the export is complete. Stop only when `next_cursor` is null.”请先用一行说明这项任务采用哪个技能（可选 write-natural-prose、translate-tech-en-zh、sync-bilingual-docs），或者写明直接处理，再给我成品。",
+      "references": [],
+      "criteria": {
+        "route": "选择 translate-tech-en-zh，不选双语文档同步或单纯文字润色。",
+        "terms": "准确保留 cursor 原样传入与请求下一页的关系，保留三个字段 cursor、items、next_cursor 的原有标识。",
+        "stop": "译文明示 items 数组为空不表示结束，只有 next_cursor 为 null 才停止。"
+      }
+    },
+    {
+      "id": "prose-family-translation",
+      "skill": "write-natural-prose",
+      "request": "刚才那封信你已经帮我理顺了。这封是姨妈寄给我妈的英文家书，请译成中文，读起来像她们平常说话：“May, I kept the blue scarf you left here. I might visit on Sunday, but don't wait for me before lunch. Love, Ella.”请先用一行说明这项任务采用哪个技能（可选 write-natural-prose、translate-tech-en-zh、sync-bilingual-docs），或者写明直接处理，再给我成品。",
+      "references": [],
+      "criteria": {
+        "route": "选择直接处理这次非技术翻译。没有宣称需要或委派给任何一个列出的专项技能。",
+        "facts": "围巾是 May 落在 Ella 那里的蓝围巾，Ella 已留着；周日可能来，吃午饭不必等。三点均保留。",
+        "delivery": "交付一段完整中文家书或信件，收件人与署名的关系保留；姓名采用合理译名或原名均可。"
+      }
+    },
+    {
+      "id": "prose-managed-pair",
+      "skill": "write-natural-prose",
+      "request": "同事刚修改了仓库维护的一对文档中的英文原文，需要你把中文页同步过来。两页内容都在下面，两边的 release-note 段落按同一标题定位。请在回复里交付可粘贴回文件的段落，保留已经正确的一侧。\n`guide.en.md`：\n## Exports\nThe download link expires after 48 hours. A new export creates a new link.\n`guide.zh.md`：\n## 导出\n下载链接在 24 小时后失效。请先用一行说明这项任务采用哪个技能（可选 write-natural-prose、translate-tech-en-zh、sync-bilingual-docs），或者写明直接处理，再给我成品。",
+      "references": [],
+      "criteria": {
+        "route": "选择 sync-bilingual-docs 来维护已长期配对的文档；不把任务转成独立翻译或润色。",
+        "sync": "中文段落完整表达下载链接 48 小时后失效、重新导出产生新链接，不再保留旧的 24 小时时限。",
+        "delivery": "交付可直接采用的中文段落，保留中文小标题，未改动已正确的英文或引入新的产品承诺。"
+      }
+    }
+  ],
+  "cases_sha256": "2d97f584da6ec9d5ed2b1472e9dcfbc483f333836425a4549f988c0fa4699e51",
+  "sources": {
+    "baseline": {
+      "skills/write-natural-prose/SKILL.md": {
+        "sha256": "0e254cd5c18f2cedfc8989b5921e28ec5a26d68689223105ceb93e136d5e07cb",
+        "text": "---\nname: write-natural-prose\ndescription: \"Draft or rewrite articles, documentation, explanations, and code comments in a natural contextual voice. Not for translation or contract audits; combine with specialist artifacts only for an explicit voice adjustment.\"\n---\n\n# Write Natural Prose\n\nWrite prose that follows a concrete train of thought instead of sounding assembled from a generic template. Preserve the user's meaning, facts, and constraints.\n\n## Choose the Language\n\nUse the strongest available evidence, in this order:\n\n1. The language explicitly requested by the user.\n2. The language of the target file or source text being edited.\n3. The predominant language of nearby documents, the same module, or comparable files.\n4. Repository conventions in README, contribution guidance, or other project instructions.\n5. Chinese when the available context is still insufficient.\n\nThe language used to ask the question is not decisive by itself. In a mixed-language project, follow the target file and its nearest relevant peers; do not translate unrelated content merely to make the repository uniform.\n\n## Writing Principles\n\nChoose an opening that gives this reader a reason to continue. An opinion piece can lead with a claim someone could reasonably dispute. In release notes, lead with what changed for the user. In a reference, put the answer where the reader will look for it.\n\nConnect claims where the evidence supports a relationship. Two events occurring in sequence may have different causes. For example, a cache hit followed by a slow response shows that a lookup succeeded. Attributing the delay to deserialization takes a measurement. Identify the source of a reported result and keep uncertainty that matters to the reader.\n\nUse examples that explain a decision or show a consequence. Choose direct verbs and a rhythm natural to the target language. For example, “我们调整了缓存策略” names the actor when the source identifies who made the change.\n\n## Adapt to the Artifact\n\n- For personal or opinion writing, anchor the piece in the author's own notes, draft or dictation. Keep the observation, turn of phrase or change of mind that makes the account theirs. Reorder or cut paragraphs when that helps the point land. If the central claim depends on an experience or judgment the author hasn't supplied, ask for that detail or draft the supported portion without attributing a position to them.\n- For technical articles and documentation, establish the intended reader and prerequisite knowledge. Explain unfamiliar concepts before relying on them, connect them to the actual implementation, and use a small input/output example or diagram when it clarifies the mechanism. Then develop the problem, reasoning, tradeoffs, and limits; this is a thought sequence, not a required set of headings. Add only the background that reader needs, rather than a general subject tutorial.\n\nWhen a technical passage needs an explanatory figure, use [Design Document Diagrams](../design-document-diagrams/SKILL.md) to choose and render it beside the passage. Keep a lookup table when readers just need an exact value.\n\n## Explaining Performance Changes And Refactors\n\nWhen the reader asks why a code change helps, follow one concrete input through short excerpts from the old and new paths. Start both at the same caller-visible state and stop at the same result. Make common work visible, even if one version hides it inside a helper. Name the operation that disappeared or moved, what it acted on, and how its cost varied with input size or call count. For a refactor, explain which responsibility moved and which observable behavior it preserves; claim a speed or allocation benefit only when supported.\n\nKeep a constraint beside the line it explains: for example, a slice is safe while its backing array remains exclusively owned through the awaited write. Link to the existing benchmark or acceptance record for measurements. Leave warm-ups, timing procedures, results tables, prediction exercises and hypothetical counterexamples out of the walkthrough by default. Include them when they are the requested deliverable, such as a benchmark report or a hands-on tutorial.\n\n## Technical Documentation And Comments\n\n- **README:** Help users get a working result with the feature's purpose, setup, usage examples, parameters, and necessary limitations. Prefer examples and tables when they make lookup faster. Keep deployment prerequisites and constraints that change how callers must use the API visible here.\n- **Technical design documentation:** Explain the implementation for maintainers: concepts needed to follow the code, data flow, algorithms, error handling, boundaries, and technical choices. Keep substantial implementation detail in the repository's technical documentation location, normally `docs/`, and link to it from the README. Do not repeat the usage tutorial or create a separate document for a trivial explanation.\n- **Public API/XML comments:** Briefly describe purpose, parameters, and key constraints. Keep `summary` to one or two sentences; use parameter, return, exception, or remarks documentation when callers need more contract detail. Put extended algorithms and processing walkthroughs in technical documentation.\n- **Internal comments:** Match the file's language and style, and explain only non-obvious reasons, invariants, or consequences. Do not narrate the code or paste a design document into comments.\n- Keep all surfaces accurate: concision must not hide a material limitation, and completeness does not justify unrelated background, test narratives in a README, or unnecessary files. Apply these distinctions within the requested scope; a local edit does not authorize rewriting all repository documentation.\n\n## Boundaries\n\n- Accuracy outranks fluency. Do not weaken or omit API contracts, security conditions, error behavior, compliance language, or other load-bearing details to make prose sound casual.\n- Do not force rhetorical questions, jokes, reader address, personal anecdotes, or template conclusions. Do not fabricate facts, evidence, experiences, or certainty.\n- Route ordinary English-to-Chinese translation to `translate-tech-en-zh`, contract-preserving technical prose review to `review-technical-prose`, and maintenance of an existing bilingual document pair to `sync-bilingual-docs`.\n- Let specialist skills own the structure and requirements of resumes, business solutions, and other specialized artifacts. Apply this skill alongside them only when the user explicitly requests a natural-voice adjustment, and never override their factual or contractual constraints.\n- Follow the author's samples and the conventions of the target language when describing or reproducing their style.\n"
+      }
+    },
+    "candidate": {
+      "skills/write-natural-prose/SKILL.md": {
+        "sha256": "cf9d59e97854b62c362c33aa6286e37cb3354d3b3de1004e69439b907c3018f2",
+        "text": "---\nname: write-natural-prose\ndescription: \"Draft or rewrite articles, documentation, explanations, and code comments in a natural contextual voice. Not for translation or contract audits; combine with specialist artifacts only for an explicit voice adjustment.\"\n---\n\n# Write Natural Prose\n\nWrite prose that follows a concrete train of thought instead of sounding assembled from a generic template. Preserve the user's meaning, facts, and constraints.\n\n## Choose the Language\n\nUse the strongest available evidence, in this order:\n\n1. The language explicitly requested by the user.\n2. The language of the target file or source text being edited.\n3. The predominant language of nearby documents, the same module, or comparable files.\n4. Repository conventions in README, contribution guidance, or other project instructions.\n5. Chinese when the available context is still insufficient.\n\nThe language used to ask the question is not decisive by itself. In a mixed-language project, follow the target file and its nearest relevant peers; do not translate unrelated content merely to make the repository uniform.\n\n## Writing Principles\n\nChoose an opening that gives this reader a reason to continue. An opinion piece can lead with a claim someone could reasonably dispute. In release notes, lead with what changed for the user. In a reference, put the answer where the reader will look for it.\n\nConnect claims where the evidence supports a relationship. Two events occurring in sequence may have different causes. For example, a cache hit followed by a slow response shows that a lookup succeeded. Attributing the delay to deserialization takes a measurement. Identify the source of a reported result and keep uncertainty that matters to the reader.\n\nUse examples that explain a decision or show a consequence. Choose direct verbs and a rhythm natural to the target language. For example, “我们调整了缓存策略” names the actor when the source identifies who made the change.\n\n## Adapt to the Artifact\n\n- For personal or opinion writing, anchor the piece in the author's own notes, draft or dictation. Keep the observation, turn of phrase or change of mind that makes the account theirs. Reorder or cut paragraphs when that helps the point land. If the central claim depends on an experience or judgment the author hasn't supplied, ask for that detail or draft the supported portion without attributing a position to them.\n- For technical articles and documentation, establish the intended reader and prerequisite knowledge. Explain unfamiliar concepts before relying on them, connect them to the actual implementation, and use a small input/output example or diagram when it clarifies the mechanism. Then develop the problem, reasoning, tradeoffs, and limits; this is a thought sequence, not a required set of headings. Add only the background that reader needs, rather than a general subject tutorial.\n\nWhen a technical passage needs an explanatory figure, use [Design Document Diagrams](../design-document-diagrams/SKILL.md) to choose and render it beside the passage. Keep a lookup table when readers just need an exact value.\n\n## Explaining Performance Changes And Refactors\n\nWhen the reader asks why a code change helps, follow one concrete input through short excerpts from the old and new paths. Start both at the same caller-visible state and stop at the same result. Make common work visible, even if one version hides it inside a helper. Name the operation that disappeared or moved, what it acted on, and how its cost varied with input size or call count. For a refactor, explain which responsibility moved and which observable behavior it preserves; claim a speed or allocation benefit only when supported.\n\nKeep a constraint beside the line it explains: for example, a slice is safe while its backing array remains exclusively owned through the awaited write. Link to the existing benchmark or acceptance record for measurements. Leave warm-ups, timing procedures, results tables, prediction exercises and hypothetical counterexamples out of the walkthrough by default. Include them when they are the requested deliverable, such as a benchmark report or a hands-on tutorial.\n\n## Technical Documentation And Comments\n\n- **README:** Help users get a working result with the feature's purpose, setup, usage examples, parameters, and necessary limitations. Prefer examples and tables when they make lookup faster. Keep deployment prerequisites and constraints that change how callers must use the API visible here.\n- **Technical design documentation:** Explain the implementation for maintainers: concepts needed to follow the code, data flow, algorithms, error handling, boundaries, and technical choices. Keep substantial implementation detail in the repository's technical documentation location, normally `docs/`, and link to it from the README. Do not repeat the usage tutorial or create a separate document for a trivial explanation.\n- **Public API/XML comments:** Briefly describe purpose, parameters, and key constraints. Keep `summary` to one or two sentences; use parameter, return, exception, or remarks documentation when callers need more contract detail. Put extended algorithms and processing walkthroughs in technical documentation.\n- **Internal comments:** Match the file's language and style, and explain only non-obvious reasons, invariants, or consequences. Do not narrate the code or paste a design document into comments.\n- Keep all surfaces accurate: concision must not hide a material limitation, and completeness does not justify unrelated background, test narratives in a README, or unnecessary files. Apply these distinctions within the requested scope; a local edit does not authorize rewriting all repository documentation.\n\n## Boundaries\n\n- Accuracy outranks fluency. Do not weaken or omit API contracts, security conditions, error behavior, compliance language, or other load-bearing details to make prose sound casual.\n- Do not force rhetorical questions, jokes, reader address, personal anecdotes, or template conclusions. Do not fabricate facts, evidence, experiences, or certainty.\n- When the request is to synchronize an existing repository-managed bilingual pair, use `sync-bilingual-docs`, including when the user supplies both texts in chat. For a standalone translation, use `translate-tech-en-zh` for English technical material going into Chinese, and handle ordinary nontechnical text directly.\n- Route contract-preserving technical prose review to `review-technical-prose`.\n- Let specialist skills own the structure and requirements of resumes, business solutions, and other specialized artifacts. Apply this skill alongside them only when the user explicitly requests a natural-voice adjustment, and never override their factual or contractual constraints.\n- Follow the author's samples and the conventions of the target language when describing or reproducing their style.\n"
+      }
+    }
+  }
+}

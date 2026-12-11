@@ -40,7 +40,7 @@ Update or remove tests and documentation only after establishing which behavior 
 
 Consider the existing owner, runtime or framework facilities, installed dependencies, and custom code where required. Compare plausible replacements on semantics, supported environments, failure behavior, and ownership costs. Keep the current implementation when reuse adds glue or weakens an obligation.
 
-Count implementation, dedicated tests, docs, and glue deleted, then subtract adapters and residual semantics. For dependency changes, check maintenance, adoption, release cadence, transitive footprint, license, supported runtimes, and security posture. A wrapper that preserves the same complexity is not a simplification.
+Count implementation, dedicated tests, docs, and glue deleted, then subtract adapters and residual semantics. When adding a package as a replacement, weigh its maintenance, adoption, release cadence, transitive footprint, license, supported runtimes, and security posture. For a removal with no new package, trace consumers and verify the resulting dependency graph and affected delivery path, including the lockfile if the project uses one. A wrapper that preserves the same complexity is not a simplification.
 
 ## Lifecycle Analysis
 

@@ -1,0 +1,53 @@
+diff --git a/skills/business-solution-architect/references/common-defaults.md b/skills/business-solution-architect/references/common-defaults.md
+index 0f36010..bde05e0 100644
+--- a/skills/business-solution-architect/references/common-defaults.md
++++ b/skills/business-solution-architect/references/common-defaults.md
+@@ -6,7 +6,8 @@
+ | --- | --- |
+ | 需求或已有契约明确了操作权限 | 把原文中的主体、动作和对象写成放行条件。角色与对象状态已足够时，就用这两项验收。逐条记录的授权、分馆或租户边界都要有各自的依据。业务方明确说某项权限还在讨论时，标出待定范围，先交付已确认的部分。 |
+ | 记录在不同阶段允许的动作不同 | 只列有业务含义的状态。按一次真实动作说明前置状态、成功后的状态和失败时保留的数据。历史追溯确有要求时再设计流转记录。 |
+-| 提交可能重复，或多人会同时修改 | 说明哪些请求代表同一次业务动作，以及冲突时调用者会看到什么。结合已有契约选择唯一约束、幂等键、版本号或事务。 |
++| 不同操作者争用同一资源 | 按资源状态裁定谁能成功，说明状态更新、关联记录和失败方结果怎样保持一致。 |
++| 同一次操作会重发，且业务需要识别原结果或避免重复产生副作用 | 从重试和查询契约判断怎样认出同一次操作，再决定是否复用业务单号、幂等键或已有记录。 |
+ | 两个系统的执行结果可能不同 | 先区分确定失败和结果未知，再结合对端是否支持查单、去重和重放，选择查询、重试、补偿或人工核对。超时本身不足以证明可以再次执行。 |
+ | 需要设计接口、存储或查询 | 从调用方需要的输入、输出和副作用推导字段与接口。分页、索引、软删除、后台任务分别需要相应的数据量、留存或执行需求。 |
+ | 失败会影响用户或需要事后追责 | 说明用户如何知道结果、谁能恢复、需要记录什么证据。涉及个人信息时限制访问并保护日志。按已有运维要求选择确实有人处理的告警。 |
+diff --git a/skills/find-code-simplifications/references/candidate-playbook.md b/skills/find-code-simplifications/references/candidate-playbook.md
+index 168f9c0..060a83b 100644
+--- a/skills/find-code-simplifications/references/candidate-playbook.md
++++ b/skills/find-code-simplifications/references/candidate-playbook.md
+@@ -40,7 +40,7 @@ Update or remove tests and documentation only after establishing which behavior
+
+ Consider the existing owner, runtime or framework facilities, installed dependencies, and custom code where required. Compare plausible replacements on semantics, supported environments, failure behavior, and ownership costs. Keep the current implementation when reuse adds glue or weakens an obligation.
+
+-Count implementation, dedicated tests, docs, and glue deleted, then subtract adapters and residual semantics. For dependency changes, check maintenance, adoption, release cadence, transitive footprint, license, supported runtimes, and security posture. A wrapper that preserves the same complexity is not a simplification.
++Count implementation, dedicated tests, docs, and glue deleted, then subtract adapters and residual semantics. When adding a package as a replacement, weigh its maintenance, adoption, release cadence, transitive footprint, license, supported runtimes, and security posture. For a removal with no new package, trace consumers and verify the resulting dependency graph and affected delivery path, including the lockfile if the project uses one. A wrapper that preserves the same complexity is not a simplification.
+
+ ## Lifecycle Analysis
+
+diff --git a/skills/reviewable-change-slices/SKILL.md b/skills/reviewable-change-slices/SKILL.md
+index a236fc2..8dc5bad 100644
+--- a/skills/reviewable-change-slices/SKILL.md
++++ b/skills/reviewable-change-slices/SKILL.md
+@@ -59,6 +59,6 @@ Report:
+ - active slice and proposed commit title;
+ - behavior delivered and files changed;
+ - validation actually run and its result;
+-- commit hash, or `not committed — authorization not provided`;
++- the commit hash if created; otherwise report why no commit was made, distinguishing missing authorization from an unsuccessful commit;
+ - explicit exclusions and residual risks;
+-- the next slice, clearly marked `not started`.
++- the next pending slice and its actual status, if work remains.
+diff --git a/skills/write-natural-prose/SKILL.md b/skills/write-natural-prose/SKILL.md
+index ee39e90..29345ec 100644
+--- a/skills/write-natural-prose/SKILL.md
++++ b/skills/write-natural-prose/SKILL.md
+@@ -52,6 +52,7 @@ Keep a constraint beside the line it explains: for example, a slice is safe whil
+
+ - Accuracy outranks fluency. Do not weaken or omit API contracts, security conditions, error behavior, compliance language, or other load-bearing details to make prose sound casual.
+ - Do not force rhetorical questions, jokes, reader address, personal anecdotes, or template conclusions. Do not fabricate facts, evidence, experiences, or certainty.
+-- Route ordinary English-to-Chinese translation to `translate-tech-en-zh`, contract-preserving technical prose review to `review-technical-prose`, and maintenance of an existing bilingual document pair to `sync-bilingual-docs`.
++- When the request is to synchronize an existing repository-managed bilingual pair, use `sync-bilingual-docs`, including when the user supplies both texts in chat. For a standalone translation, use `translate-tech-en-zh` for English technical material going into Chinese, and handle ordinary nontechnical text directly.
++- Route contract-preserving technical prose review to `review-technical-prose`.
+ - Let specialist skills own the structure and requirements of resumes, business solutions, and other specialized artifacts. Apply this skill alongside them only when the user explicitly requests a natural-voice adjustment, and never override their factual or contractual constraints.
+ - Follow the author's samples and the conventions of the target language when describing or reproducing their style.

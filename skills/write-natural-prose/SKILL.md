@@ -52,6 +52,7 @@ Keep a constraint beside the line it explains: for example, a slice is safe whil
 
 - Accuracy outranks fluency. Do not weaken or omit API contracts, security conditions, error behavior, compliance language, or other load-bearing details to make prose sound casual.
 - Do not force rhetorical questions, jokes, reader address, personal anecdotes, or template conclusions. Do not fabricate facts, evidence, experiences, or certainty.
-- Route ordinary English-to-Chinese translation to `translate-tech-en-zh`, contract-preserving technical prose review to `review-technical-prose`, and maintenance of an existing bilingual document pair to `sync-bilingual-docs`.
+- When the request is to synchronize an existing repository-managed bilingual pair, use `sync-bilingual-docs`, including when the user supplies both texts in chat. For a standalone translation, use `translate-tech-en-zh` for English technical material going into Chinese, and handle ordinary nontechnical text directly.
+- Route contract-preserving technical prose review to `review-technical-prose`.
 - Let specialist skills own the structure and requirements of resumes, business solutions, and other specialized artifacts. Apply this skill alongside them only when the user explicitly requests a natural-voice adjustment, and never override their factual or contractual constraints.
 - Follow the author's samples and the conventions of the target language when describing or reproducing their style.

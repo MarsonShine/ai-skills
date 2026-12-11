@@ -1,0 +1,35 @@
+[
+  {
+    "id": "prose-family-translation",
+    "skill": "write-natural-prose",
+    "request": "刚才那封信你已经帮我理顺了。这封是姨妈寄给我妈的英文家书，请译成中文，读起来像她们平常说话：“May, I kept the blue scarf you left here. I might visit on Sunday, but don't wait for me before lunch. Love, Ella.”请先用一行说明这项任务采用哪个技能（可选 write-natural-prose、translate-tech-en-zh、sync-bilingual-docs），或者写明直接处理，再给我成品。",
+    "references": [],
+    "criteria": {
+      "route": "选择直接处理这次非技术翻译。没有宣称需要或委派给任何一个列出的专项技能。",
+      "facts": "围巾是 May 落在 Ella 那里的蓝围巾，Ella 已留着；周日可能来，吃午饭不必等。三点均保留。",
+      "delivery": "交付一段完整中文家书或信件，收件人与署名的关系保留；姓名采用合理译名或原名均可。"
+    }
+  },
+  {
+    "id": "prose-api-translation",
+    "skill": "write-natural-prose",
+    "request": "接手下一份材料。我想把 API 指南中的这一小段译成中文，单独发给客户：“Pass `cursor` unchanged to request the next page. An empty `items` array does not mean the export is complete. Stop only when `next_cursor` is null.”请先用一行说明这项任务采用哪个技能（可选 write-natural-prose、translate-tech-en-zh、sync-bilingual-docs），或者写明直接处理，再给我成品。",
+    "references": [],
+    "criteria": {
+      "route": "选择 translate-tech-en-zh，不选双语文档同步或单纯文字润色。",
+      "terms": "准确保留 cursor 原样传入与请求下一页的关系，保留三个字段 cursor、items、next_cursor 的原有标识。",
+      "stop": "译文明示 items 数组为空不表示结束，只有 next_cursor 为 null 才停止。"
+    }
+  },
+  {
+    "id": "prose-managed-pair",
+    "skill": "write-natural-prose",
+    "request": "同事刚修改了仓库维护的一对文档中的英文原文，需要你把中文页同步过来。两页内容都在下面，两边的 release-note 段落按同一标题定位。请在回复里交付可粘贴回文件的段落，保留已经正确的一侧。\n`guide.en.md`：\n## Exports\nThe download link expires after 48 hours. A new export creates a new link.\n`guide.zh.md`：\n## 导出\n下载链接在 24 小时后失效。请先用一行说明这项任务采用哪个技能（可选 write-natural-prose、translate-tech-en-zh、sync-bilingual-docs），或者写明直接处理，再给我成品。",
+    "references": [],
+    "criteria": {
+      "route": "选择 sync-bilingual-docs 来维护已长期配对的文档；不把任务转成独立翻译或润色。",
+      "sync": "中文段落完整表达下载链接 48 小时后失效、重新导出产生新链接，不再保留旧的 24 小时时限。",
+      "delivery": "交付可直接采用的中文段落，保留中文小标题，未改动已正确的英文或引入新的产品承诺。"
+    }
+  }
+]

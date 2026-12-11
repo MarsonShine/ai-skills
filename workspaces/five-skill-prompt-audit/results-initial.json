@@ -1,0 +1,585 @@
+[
+  {
+    "skill": "business-solution-architect",
+    "complete_pairs": 4,
+    "incomplete": [],
+    "failed_attempts": [],
+    "baseline": {
+      "passed": 4,
+      "criteria_passed": 12,
+      "median_seconds": 26.145,
+      "mean_input": 16653.5,
+      "mean_cached_input": 12928,
+      "mean_output": 1018,
+      "mean_total": 17671.5
+    },
+    "candidate": {
+      "passed": 4,
+      "criteria_passed": 12,
+      "median_seconds": 28.444,
+      "mean_input": 16689.5,
+      "mean_cached_input": 10624,
+      "mean_output": 1070,
+      "mean_total": 17759.5
+    },
+    "wins": [],
+    "losses": [],
+    "time_directions": {
+      "increase": [],
+      "decrease": []
+    },
+    "token_directions": {
+      "increase": [],
+      "decrease": []
+    },
+    "pairs": [
+      {
+        "case": "business-competing-bins",
+        "round": 1,
+        "baseline": {
+          "passed": true,
+          "fail": [],
+          "id": "2f128642c4",
+          "seconds": 19.67,
+          "input": 16662,
+          "output": 638,
+          "cached_input": 12928,
+          "total": 17300
+        },
+        "candidate": {
+          "passed": true,
+          "fail": [],
+          "id": "8ea3ff194b",
+          "seconds": 22.644,
+          "input": 16697,
+          "output": 737,
+          "cached_input": 12928,
+          "total": 17434
+        }
+      },
+      {
+        "case": "business-competing-bins",
+        "round": 2,
+        "baseline": {
+          "passed": true,
+          "fail": [],
+          "id": "059e190175",
+          "seconds": 19.508,
+          "input": 16660,
+          "output": 650,
+          "cached_input": 12928,
+          "total": 17310
+        },
+        "candidate": {
+          "passed": true,
+          "fail": [],
+          "id": "7189341ce8",
+          "seconds": 20.232,
+          "input": 16695,
+          "output": 646,
+          "cached_input": 12928,
+          "total": 17341
+        }
+      },
+      {
+        "case": "business-replayed-charge",
+        "round": 1,
+        "baseline": {
+          "passed": true,
+          "fail": [],
+          "id": "1a81b99ec7",
+          "seconds": 39.587,
+          "input": 16645,
+          "output": 1535,
+          "cached_input": 12928,
+          "total": 18180
+        },
+        "candidate": {
+          "passed": true,
+          "fail": [],
+          "id": "ad8ee71b35",
+          "seconds": 38.309,
+          "input": 16682,
+          "output": 1526,
+          "cached_input": 12928,
+          "total": 18208
+        }
+      },
+      {
+        "case": "business-replayed-charge",
+        "round": 2,
+        "baseline": {
+          "passed": true,
+          "fail": [],
+          "id": "63adab54ac",
+          "seconds": 32.62,
+          "input": 16647,
+          "output": 1249,
+          "cached_input": 12928,
+          "total": 17896
+        },
+        "candidate": {
+          "passed": true,
+          "fail": [],
+          "id": "3e26194a2c",
+          "seconds": 34.244,
+          "input": 16684,
+          "output": 1371,
+          "cached_input": 3712,
+          "total": 18055
+        }
+      }
+    ]
+  },
+  {
+    "skill": "find-code-simplifications",
+    "complete_pairs": 4,
+    "incomplete": [],
+    "failed_attempts": [],
+    "baseline": {
+      "passed": 4,
+      "criteria_passed": 12,
+      "median_seconds": 17.151,
+      "mean_input": 16666.5,
+      "mean_cached_input": 12928,
+      "mean_output": 490.8,
+      "mean_total": 17157.2
+    },
+    "candidate": {
+      "passed": 4,
+      "criteria_passed": 12,
+      "median_seconds": 17.288,
+      "mean_input": 16703.5,
+      "mean_cached_input": 9696,
+      "mean_output": 474,
+      "mean_total": 17177.5
+    },
+    "wins": [],
+    "losses": [],
+    "time_directions": {
+      "increase": [],
+      "decrease": []
+    },
+    "token_directions": {
+      "increase": [],
+      "decrease": []
+    },
+    "pairs": [
+      {
+        "case": "simplify-evaluate-replacement",
+        "round": 1,
+        "baseline": {
+          "passed": true,
+          "fail": [],
+          "id": "753d559bee",
+          "seconds": 17.387,
+          "input": 16658,
+          "output": 451,
+          "cached_input": 12928,
+          "total": 17109
+        },
+        "candidate": {
+          "passed": true,
+          "fail": [],
+          "id": "d995b36720",
+          "seconds": 18.783,
+          "input": 16694,
+          "output": 468,
+          "cached_input": 0,
+          "total": 17162
+        }
+      },
+      {
+        "case": "simplify-evaluate-replacement",
+        "round": 2,
+        "baseline": {
+          "passed": true,
+          "fail": [],
+          "id": "7f10944072",
+          "seconds": 16.874,
+          "input": 16656,
+          "output": 461,
+          "cached_input": 12928,
+          "total": 17117
+        },
+        "candidate": {
+          "passed": true,
+          "fail": [],
+          "id": "5122277172",
+          "seconds": 16.618,
+          "input": 16694,
+          "output": 496,
+          "cached_input": 12928,
+          "total": 17190
+        }
+      },
+      {
+        "case": "simplify-remove-unused",
+        "round": 1,
+        "baseline": {
+          "passed": true,
+          "fail": [],
+          "id": "3142504182",
+          "seconds": 19.373,
+          "input": 16676,
+          "output": 556,
+          "cached_input": 12928,
+          "total": 17232
+        },
+        "candidate": {
+          "passed": true,
+          "fail": [],
+          "id": "c3ee3bd470",
+          "seconds": 17.957,
+          "input": 16714,
+          "output": 477,
+          "cached_input": 12928,
+          "total": 17191
+        }
+      },
+      {
+        "case": "simplify-remove-unused",
+        "round": 2,
+        "baseline": {
+          "passed": true,
+          "fail": [],
+          "id": "0e37c568f6",
+          "seconds": 16.914,
+          "input": 16676,
+          "output": 495,
+          "cached_input": 12928,
+          "total": 17171
+        },
+        "candidate": {
+          "passed": true,
+          "fail": [],
+          "id": "134ca5b0bb",
+          "seconds": 16.23,
+          "input": 16712,
+          "output": 455,
+          "cached_input": 12928,
+          "total": 17167
+        }
+      }
+    ]
+  },
+  {
+    "skill": "reviewable-change-slices",
+    "complete_pairs": 4,
+    "incomplete": [],
+    "failed_attempts": [],
+    "baseline": {
+      "passed": 4,
+      "criteria_passed": 12,
+      "median_seconds": 10.951,
+      "mean_input": 17212.5,
+      "mean_cached_input": 12928,
+      "mean_output": 156.8,
+      "mean_total": 17369.2
+    },
+    "candidate": {
+      "passed": 4,
+      "criteria_passed": 12,
+      "median_seconds": 11.114,
+      "mean_input": 17226,
+      "mean_cached_input": 9696,
+      "mean_output": 176.5,
+      "mean_total": 17402.5
+    },
+    "wins": [],
+    "losses": [],
+    "time_directions": {
+      "increase": [],
+      "decrease": []
+    },
+    "token_directions": {
+      "increase": [],
+      "decrease": []
+    },
+    "pairs": [
+      {
+        "case": "slices-commit-hook-failed",
+        "round": 1,
+        "baseline": {
+          "passed": true,
+          "fail": [],
+          "id": "d87ef32749",
+          "seconds": 11.201,
+          "input": 17232,
+          "output": 151,
+          "cached_input": 12928,
+          "total": 17383
+        },
+        "candidate": {
+          "passed": true,
+          "fail": [],
+          "id": "8a97c6becb",
+          "seconds": 12.388,
+          "input": 17244,
+          "output": 208,
+          "cached_input": 12928,
+          "total": 17452
+        }
+      },
+      {
+        "case": "slices-commit-hook-failed",
+        "round": 2,
+        "baseline": {
+          "passed": true,
+          "fail": [],
+          "id": "bbec15c7ca",
+          "seconds": 9.854,
+          "input": 17228,
+          "output": 149,
+          "cached_input": 12928,
+          "total": 17377
+        },
+        "candidate": {
+          "passed": true,
+          "fail": [],
+          "id": "4ea660692d",
+          "seconds": 10.871,
+          "input": 17242,
+          "output": 174,
+          "cached_input": 12928,
+          "total": 17416
+        }
+      },
+      {
+        "case": "slices-finished-batch",
+        "round": 1,
+        "baseline": {
+          "passed": true,
+          "fail": [],
+          "id": "553f5c49a6",
+          "seconds": 10.702,
+          "input": 17194,
+          "output": 151,
+          "cached_input": 12928,
+          "total": 17345
+        },
+        "candidate": {
+          "passed": true,
+          "fail": [],
+          "id": "0f6473b92a",
+          "seconds": 11.357,
+          "input": 17208,
+          "output": 182,
+          "cached_input": 0,
+          "total": 17390
+        }
+      },
+      {
+        "case": "slices-finished-batch",
+        "round": 2,
+        "baseline": {
+          "passed": true,
+          "fail": [],
+          "id": "31dd3930ec",
+          "seconds": 11.743,
+          "input": 17196,
+          "output": 176,
+          "cached_input": 12928,
+          "total": 17372
+        },
+        "candidate": {
+          "passed": true,
+          "fail": [],
+          "id": "5cadecf8ee",
+          "seconds": 9.481,
+          "input": 17210,
+          "output": 142,
+          "cached_input": 12928,
+          "total": 17352
+        }
+      }
+    ]
+  },
+  {
+    "skill": "write-natural-prose",
+    "complete_pairs": 6,
+    "incomplete": [],
+    "failed_attempts": [],
+    "baseline": {
+      "passed": 6,
+      "criteria_passed": 18,
+      "median_seconds": 9.421,
+      "mean_input": 16713,
+      "mean_cached_input": 12928,
+      "mean_output": 64,
+      "mean_total": 16777
+    },
+    "candidate": {
+      "passed": 5,
+      "criteria_passed": 17,
+      "median_seconds": 9.284,
+      "mean_input": 16725.3,
+      "mean_cached_input": 12928,
+      "mean_output": 67.3,
+      "mean_total": 16792.7
+    },
+    "wins": [],
+    "losses": [
+      [
+        "prose-managed-pair",
+        2
+      ]
+    ],
+    "time_directions": {
+      "increase": [],
+      "decrease": []
+    },
+    "token_directions": {
+      "increase": [],
+      "decrease": []
+    },
+    "pairs": [
+      {
+        "case": "prose-api-translation",
+        "round": 1,
+        "baseline": {
+          "passed": true,
+          "fail": [],
+          "id": "64a350562c",
+          "seconds": 8.668,
+          "input": 16692,
+          "output": 57,
+          "cached_input": 12928,
+          "total": 16749
+        },
+        "candidate": {
+          "passed": true,
+          "fail": [],
+          "id": "ca2fcf8904",
+          "seconds": 12.358,
+          "input": 16707,
+          "output": 54,
+          "cached_input": 12928,
+          "total": 16761
+        }
+      },
+      {
+        "case": "prose-api-translation",
+        "round": 2,
+        "baseline": {
+          "passed": true,
+          "fail": [],
+          "id": "895e4a6e44",
+          "seconds": 9.65,
+          "input": 16690,
+          "output": 57,
+          "cached_input": 12928,
+          "total": 16747
+        },
+        "candidate": {
+          "passed": true,
+          "fail": [],
+          "id": "c336d2a921",
+          "seconds": 9.409,
+          "input": 16701,
+          "output": 61,
+          "cached_input": 12928,
+          "total": 16762
+        }
+      },
+      {
+        "case": "prose-family-translation",
+        "round": 1,
+        "baseline": {
+          "passed": true,
+          "fail": [],
+          "id": "693d18a5ea",
+          "seconds": 9.191,
+          "input": 16699,
+          "output": 52,
+          "cached_input": 12928,
+          "total": 16751
+        },
+        "candidate": {
+          "passed": true,
+          "fail": [],
+          "id": "9c7d03e34a",
+          "seconds": 9.088,
+          "input": 16710,
+          "output": 57,
+          "cached_input": 12928,
+          "total": 16767
+        }
+      },
+      {
+        "case": "prose-family-translation",
+        "round": 2,
+        "baseline": {
+          "passed": true,
+          "fail": [],
+          "id": "6457e964c2",
+          "seconds": 8.546,
+          "input": 16701,
+          "output": 72,
+          "cached_input": 12928,
+          "total": 16773
+        },
+        "candidate": {
+          "passed": true,
+          "fail": [],
+          "id": "8bf330487c",
+          "seconds": 7.9,
+          "input": 16712,
+          "output": 48,
+          "cached_input": 12928,
+          "total": 16760
+        }
+      },
+      {
+        "case": "prose-managed-pair",
+        "round": 1,
+        "baseline": {
+          "passed": true,
+          "fail": [],
+          "id": "e602f601ee",
+          "seconds": 11.297,
+          "input": 16749,
+          "output": 58,
+          "cached_input": 12928,
+          "total": 16807
+        },
+        "candidate": {
+          "passed": true,
+          "fail": [],
+          "id": "77f8a0fb10",
+          "seconds": 9.991,
+          "input": 16764,
+          "output": 95,
+          "cached_input": 12928,
+          "total": 16859
+        }
+      },
+      {
+        "case": "prose-managed-pair",
+        "round": 2,
+        "baseline": {
+          "passed": true,
+          "fail": [],
+          "id": "8ca835eeab",
+          "seconds": 10.181,
+          "input": 16747,
+          "output": 88,
+          "cached_input": 12928,
+          "total": 16835
+        },
+        "candidate": {
+          "passed": false,
+          "fail": [
+            "route"
+          ],
+          "id": "debeab2b45",
+          "seconds": 9.158,
+          "input": 16758,
+          "output": 89,
+          "cached_input": 12928,
+          "total": 16847
+        }
+      }
+    ]
+  }
+]

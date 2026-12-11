@@ -1,0 +1,180 @@
+{
+  "skill": "write-natural-prose",
+  "complete_pairs": 6,
+  "incomplete": [],
+  "failed_attempts": [],
+  "baseline": {
+    "passed": 6,
+    "criteria_passed": 18,
+    "median_seconds": 8.245,
+    "mean_input": 16713.7,
+    "mean_cached_input": 12928,
+    "mean_output": 58.3,
+    "mean_total": 16772
+  },
+  "candidate": {
+    "passed": 6,
+    "criteria_passed": 18,
+    "median_seconds": 8.148,
+    "mean_input": 16745.7,
+    "mean_cached_input": 12928,
+    "mean_output": 65.8,
+    "mean_total": 16811.5
+  },
+  "wins": [],
+  "losses": [],
+  "time_directions": {
+    "increase": [],
+    "decrease": []
+  },
+  "token_directions": {
+    "increase": [],
+    "decrease": []
+  },
+  "pairs": [
+    {
+      "case": "prose-api-translation",
+      "round": 1,
+      "baseline": {
+        "passed": true,
+        "fail": [],
+        "id": "94e8ddeb3e",
+        "seconds": 8.381,
+        "input": 16692,
+        "output": 57,
+        "cached_input": 12928,
+        "total": 16749
+      },
+      "candidate": {
+        "passed": true,
+        "fail": [],
+        "id": "76c1b1c1c8",
+        "seconds": 7.723,
+        "input": 16725,
+        "output": 56,
+        "cached_input": 12928,
+        "total": 16781
+      }
+    },
+    {
+      "case": "prose-api-translation",
+      "round": 2,
+      "baseline": {
+        "passed": true,
+        "fail": [],
+        "id": "2978669654",
+        "seconds": 8.108,
+        "input": 16692,
+        "output": 50,
+        "cached_input": 12928,
+        "total": 16742
+      },
+      "candidate": {
+        "passed": true,
+        "fail": [],
+        "id": "48a17e78f1",
+        "seconds": 8.994,
+        "input": 16721,
+        "output": 57,
+        "cached_input": 12928,
+        "total": 16778
+      }
+    },
+    {
+      "case": "prose-family-translation",
+      "round": 1,
+      "baseline": {
+        "passed": true,
+        "fail": [],
+        "id": "b2752ff76b",
+        "seconds": 6.554,
+        "input": 16699,
+        "output": 46,
+        "cached_input": 12928,
+        "total": 16745
+      },
+      "candidate": {
+        "passed": true,
+        "fail": [],
+        "id": "602b9e0343",
+        "seconds": 7.007,
+        "input": 16732,
+        "output": 62,
+        "cached_input": 12928,
+        "total": 16794
+      }
+    },
+    {
+      "case": "prose-family-translation",
+      "round": 2,
+      "baseline": {
+        "passed": true,
+        "fail": [],
+        "id": "11fc368c23",
+        "seconds": 9.045,
+        "input": 16703,
+        "output": 56,
+        "cached_input": 12928,
+        "total": 16759
+      },
+      "candidate": {
+        "passed": true,
+        "fail": [],
+        "id": "105a633613",
+        "seconds": 8.065,
+        "input": 16732,
+        "output": 52,
+        "cached_input": 12928,
+        "total": 16784
+      }
+    },
+    {
+      "case": "prose-managed-pair",
+      "round": 1,
+      "baseline": {
+        "passed": true,
+        "fail": [],
+        "id": "a2eb10bd6e",
+        "seconds": 7.859,
+        "input": 16747,
+        "output": 51,
+        "cached_input": 12928,
+        "total": 16798
+      },
+      "candidate": {
+        "passed": true,
+        "fail": [],
+        "id": "beac3db6cd",
+        "seconds": 8.231,
+        "input": 16782,
+        "output": 79,
+        "cached_input": 12928,
+        "total": 16861
+      }
+    },
+    {
+      "case": "prose-managed-pair",
+      "round": 2,
+      "baseline": {
+        "passed": true,
+        "fail": [],
+        "id": "341d654283",
+        "seconds": 8.42,
+        "input": 16749,
+        "output": 90,
+        "cached_input": 12928,
+        "total": 16839
+      },
+      "candidate": {
+        "passed": true,
+        "fail": [],
+        "id": "6603ac1225",
+        "seconds": 10.057,
+        "input": 16782,
+        "output": 89,
+        "cached_input": 12928,
+        "total": 16871
+      }
+    }
+  ]
+}

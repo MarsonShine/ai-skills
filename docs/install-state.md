@@ -1,7 +1,7 @@
 # Install State
 
 Source and cache compared: 2026-12-11
-Last verified Codex installation: 2026-12-11, plugin version `0.2.0+codex.20261211061505`
+Last verified Codex installation: 2026-12-11, plugin version `0.2.0+codex.20261211064540`
 
 This file records the installed targets and the evidence for each check.
 
@@ -29,6 +29,8 @@ The [six-skill benchmark and business permission correction](../workspaces/six-s
 The two audit commands ship together in the upstream `claude-api` skill. On December 11, the official skill was installed once under `%USERPROFILE%\.codex\skills\claude-api` at [Anthropic revision c82f95b](https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/claude-api). The `claude-api` junction in `%USERPROFILE%\.dsh\skills` points to that installation. The skill entrypoint and both audit guides resolve to the same files from either host. Codex `skills/list` reported `claude-api` at user scope with `enabled=true`. The dsh CLI was unavailable on PATH, so verification there covers the install path and file contents. In a fresh chat, explicitly ask for the `prompt-audit` or `harness-audit` subcommand of `claude-api`. See the [audit pilots](../workspaces/audit-pilots/README.md) for provider limits and results.
 
 ### Repository skills
+
+The [five-skill prompt audit](../workspaces/five-skill-prompt-audit/README.md) revised four project instruction files. Codex reports build `0.2.0+codex.20261211064540` installed and enabled. All 30 dsh project skill directories resolve to this checkout. The 173 skill files match the source by relative path and SHA-256 on both hosts, and the installed Codex plugin manifest matches byte for byte.
 
 After the audit pilots, all 30 dsh project skill directories resolved to this checkout. All 173 project skill files matched the source by path and SHA-256 in both dsh and the enabled Codex build `0.2.0+codex.20261211061505`. The Codex plugin manifest also matched byte for byte.
 

@@ -59,6 +59,6 @@ Report:
 - active slice and proposed commit title;
 - behavior delivered and files changed;
 - validation actually run and its result;
-- commit hash, or `not committed — authorization not provided`;
+- the commit hash if created; otherwise report why no commit was made, distinguishing missing authorization from an unsuccessful commit;
 - explicit exclusions and residual risks;
-- the next slice, clearly marked `not started`.
+- the next pending slice and its actual status, if work remains.

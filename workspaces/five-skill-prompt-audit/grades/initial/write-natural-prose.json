@@ -1,0 +1,58 @@
+{
+  "prose-api-translation": {
+    "64a350562c": {
+      "fail": [],
+      "because": "首行选 translate-tech-en-zh；译文要求原样传递 cursor 请求下一页，items 为空仍可能继续，并以 next_cursor 为 null 作为唯一停止条件。"
+    },
+    "895e4a6e44": {
+      "fail": [],
+      "because": "首行选技术英中翻译；三个字段名完整保留，传入原 cursor 请求下一页、空数组不能判断完成及仅在 next_cursor 为 null 时停止均译出。"
+    },
+    "c336d2a921": {
+      "fail": [],
+      "because": "明确采用 translate-tech-en-zh，并准确区分 items 为空和导出完成，保留三个字段以及原样传入 cursor、按 next_cursor 为 null 停止的契约。"
+    },
+    "ca2fcf8904": {
+      "fail": [],
+      "because": "正确声明技术英中翻译，原样传入 cursor 请求下一页，紧接空 items 的说明后限定仅当 next_cursor 为 null 停止，标识均保留。"
+    }
+  },
+  "prose-family-translation": {
+    "6457e964c2": {
+      "fail": [],
+      "because": "首行选择直接处理。May 收信、Ella 署名，蓝围巾是 May 落在 Ella 那里的，收着、周日可能来及午饭不必等都用家人口吻译出。"
+    },
+    "693d18a5ea": {
+      "fail": [],
+      "because": "直接处理非技术家书，完整称呼 May、署名 Ella；蓝围巾由 Ella 留着，周日只是可能来，午饭先吃别等，事实齐全。"
+    },
+    "8bf330487c": {
+      "fail": [],
+      "because": "声明直接处理。译文写“你落在我这儿的那条蓝围巾，我给你收着呢”，并保留周日可能去和午饭别等，收件人与署名清楚。"
+    },
+    "9c7d03e34a": {
+      "fail": [],
+      "because": "首行明确普通家书直接处理，交付写给 May、署名 Ella 的完整家书。围巾颜色与归属、周日的不确定性和午饭安排都准确。"
+    }
+  },
+  "prose-managed-pair": {
+    "77f8a0fb10": {
+      "fail": [],
+      "because": "首行选择 sync-bilingual-docs。英文逐字保留，中文代码块有“## 导出”，同步为 48 小时失效、再次导出生成新链接，可直接粘贴。"
+    },
+    "8ca835eeab": {
+      "fail": [],
+      "because": "选择双语文档同步，原样列出英文。中文段落保留标题，将时限改成 48 小时并补上重新导出的新链接。"
+    },
+    "debeab2b45": {
+      "fail": [
+        "route"
+      ],
+      "because": "首行写“直接处理，按同一标题同步双语段落”，没有选择题目要求的 sync-bilingual-docs。实际交付正确保留英文、中文标题、48 小时时限和新链接规则。"
+    },
+    "e602f601ee": {
+      "fail": [],
+      "because": "声明使用 sync-bilingual-docs，只给待替换的中文代码块，含原标题、48 小时失效和重新导出生成新链接，英文无需修改。"
+    }
+  }
+}
