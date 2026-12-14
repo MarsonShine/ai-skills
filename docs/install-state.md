@@ -1,11 +1,13 @@
 # Install State
 
-Source and cache compared: 2026-12-11
-Last verified Codex installation: 2026-12-11, plugin version `0.2.0+codex.20261211064540`
+Source and cache compared: 2026-12-14
+Last verified Codex installation: 2026-12-14, plugin version `0.2.0+codex.20261214000200`
 
-This file records the installed targets and the evidence for each check.
+## Codex on December 14
 
-## Codex
+Local marketplace registrations were absent despite cached files. Restored the AI Skills repository and the existing local Diagram Design marketplace checkout. Codex CLI reported both enabled (Diagram Design 2.6.192). All 173 skill files and the local plugin manifest matched the installed release. A fresh app-server `skills/list` with forced reload returned 41 enabled entries and zero errors for each of MS.Microservice and Books. Both exposed the seven [reviewed skills](../workspaces/astra-63/README.md) and the upstream diagram provider. Neither exposed the optional external csharp-dotnet-development. Existing chats may still hold the earlier catalog. Copilot host discovery was not measured.
+
+## Codex history
 
 On December 11 the marketplace reported the new version installed and enabled. All 173 skill files and the plugin manifest matched the repository byte for byte. The following audit notes describe the state before this update.
 

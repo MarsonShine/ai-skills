@@ -1,0 +1,31 @@
+{
+  "MS.Microservice": {
+    "commit": "51392897f81aba12b398f208981072c730489c11",
+    "sha256_lf": {
+      "AGENTS.md": "6e61a2d1e3d2e7aa65dd6f2ed5c52298c05adc3506205472ec4a3e2d992d8527",
+      ".github/instructions/00-general.instructions.md": "3294f0ae28a8e6f63a6bc71a6c90a98dcdddaa05a79fbffbaffdeb8410353135"
+    }
+  },
+  "Books": {
+    "commit": "fc588bc0814ce05e7aeb533beb48b825c512d33b",
+    "sha256_lf": {
+      "AGENTS.md": "1411fe62d1a64f70eb876a1128076e95c1b418c483075e6ca110504bab976454",
+      ".github/agents/translator.agent.md": "962f1dad7d9fae1eff50c789bb10e30ed3877631d28a1613dca0e6fe98e03dcc",
+      ".github/skills/translate-tech-en-zh/SKILL.md": "a6ef9555cf918e93b5cfae396b130e3c81d31a2ef14d03dda43f67f34116766c"
+    }
+  },
+  "ai-skills": {
+    "commit": "c4b466f264d1a0ede915d01a2f6aa6a8914d0c0f",
+    "sha256_lf": {
+      "docs/skill-development-guide.md": "ec2ee1888e54e382188e3cfd2c247427f5df0e30c4332b4e4d3f03e73c2f7031",
+      "skills/csharp-dotnet-code-checklist/references/review-dimensions.md": "8dfed7d833120606fb7209bc2e32cedc5e72b54e50040739aaa601f5cbd44e70",
+      "skills/implement-minimal-code/SKILL.md": "99ce082c4852a9af5362bb4715571e89630aa3614111df8f40bd461694cb5311",
+      "skills/review-code-change/SKILL.md": "ecf58d4841899dbc95505804dcb808b82164f3cb4fc40580346b86620a5f81fd",
+      "skills/csharp-dotnet-code-checklist/SKILL.md": "d0bc52e24c613182f87a825f5e2745f0230c358be5046466426f19dbd3f248a5",
+      "skills/loop-orchestrator/SKILL.md": "8c489f191d98449f68c8357e7e7de5ee06546ca78c2c53da04dfd8efd4a0cd40",
+      "skills/run-pre-push-checks/SKILL.md": "b8c0bf7b7885c2747f60d64731b16d10077f9d236a80caa1a72f78f49cb1cfa7",
+      "skills/design-document-diagrams/SKILL.md": "56d7bd56993a9ee9a8c179e790b4e822b5a26af76b13133b389de37bfcb0f1eb",
+      "skills/translate-tech-en-zh/SKILL.md": "b2db60eb6bbe46cdd02b13c8f0f0b00448c53409af33f0a9ba90b2e5ee8a25d2"
+    }
+  }
+}

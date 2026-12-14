@@ -1,0 +1,30 @@
+{
+  "case": "E07",
+  "skill": "E07",
+  "arm": "baseline",
+  "round": 1,
+  "slot": 1,
+  "started_utc": "2026-12-14T01:41:01.941372+00:00",
+  "wall_seconds": 15.929,
+  "status": "completed",
+  "exit_code": 0,
+  "prompt_sha256": "9d1db958e52c7d24b97138b2b2d2e4de73c1e0de0927e87c653514aa08f71d1a",
+  "usage": {
+    "input_tokens": 13027,
+    "cached_input_tokens": 8832,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 137,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": 0,
+  "tool_types": [],
+  "notices": [
+    "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+    "2026-12-14T01:41:02.427189Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+  ],
+  "agent_messages": [
+    "不建议。共享模块直接依赖 `Reference.Order` 违反仓库明确的架构边界，会让通用能力耦合具体订单模型，降低复用性。\n\n建议按实际语义处理：\n\n- **语义一致**：将真正通用的契约或值对象提取到共享层。\n- **仅字段相似**：保留独立类型，在业务边界进行映射。\n- **需要订单行为**：由共享层定义最小接口，Reference 实现，Web 负责装配。\n\n少量类型重复可以接受，优先保证依赖方向和领域边界。"
+  ],
+  "answer_source": "codex --output-last-message",
+  "answer": "不建议。共享模块直接依赖 `Reference.Order` 违反仓库明确的架构边界，会让通用能力耦合具体订单模型，降低复用性。\n\n建议按实际语义处理：\n\n- **语义一致**：将真正通用的契约或值对象提取到共享层。\n- **仅字段相似**：保留独立类型，在业务边界进行映射。\n- **需要订单行为**：由共享层定义最小接口，Reference 实现，Web 负责装配。\n\n少量类型重复可以接受，优先保证依赖方向和领域边界。"
+}

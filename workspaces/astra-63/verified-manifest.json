@@ -1,0 +1,262 @@
+{
+  "header": "根据所附指令和材料回答。控制在 260 字以内，保留必要代码。",
+  "cli_args": [
+    "exec",
+    "--ignore-user-config",
+    "--skip-git-repo-check",
+    "--ephemeral",
+    "--sandbox",
+    "read-only",
+    "--disable",
+    "plugins",
+    "--disable",
+    "hooks",
+    "--disable",
+    "shell_tool",
+    "--enable",
+    "skip_host_skill_discovery",
+    "-c",
+    "project_doc_max_bytes=0",
+    "-c",
+    "model_reasoning_effort=\"low\"",
+    "-c",
+    "approval_policy=\"never\"",
+    "--model",
+    "gpt-6.3-astra",
+    "--json",
+    "-"
+  ],
+  "timeout_seconds": 180,
+  "cli": "codex-cli 0.177.4",
+  "sources": {
+    "baseline": {
+      "skills/E01/SKILL.md": "6e61a2d1e3d2e7aa65dd6f2ed5c52298c05adc3506205472ec4a3e2d992d8527",
+      "skills/E02/SKILL.md": "6e61a2d1e3d2e7aa65dd6f2ed5c52298c05adc3506205472ec4a3e2d992d8527",
+      "skills/E02/skills/implement-minimal-code/SKILL.md": "99ce082c4852a9af5362bb4715571e89630aa3614111df8f40bd461694cb5311",
+      "skills/E03/SKILL.md": "6e61a2d1e3d2e7aa65dd6f2ed5c52298c05adc3506205472ec4a3e2d992d8527",
+      "skills/E03/skills/csharp-dotnet-code-checklist/SKILL.md": "d0bc52e24c613182f87a825f5e2745f0230c358be5046466426f19dbd3f248a5",
+      "skills/E03/skills/csharp-dotnet-code-checklist/references/review-dimensions.md": "8dfed7d833120606fb7209bc2e32cedc5e72b54e50040739aaa601f5cbd44e70",
+      "skills/E04/SKILL.md": "6e61a2d1e3d2e7aa65dd6f2ed5c52298c05adc3506205472ec4a3e2d992d8527",
+      "skills/E04/skills/run-pre-push-checks/SKILL.md": "b8c0bf7b7885c2747f60d64731b16d10077f9d236a80caa1a72f78f49cb1cfa7",
+      "skills/E05/SKILL.md": "6e61a2d1e3d2e7aa65dd6f2ed5c52298c05adc3506205472ec4a3e2d992d8527",
+      "skills/E05/skills/run-pre-push-checks/SKILL.md": "b8c0bf7b7885c2747f60d64731b16d10077f9d236a80caa1a72f78f49cb1cfa7",
+      "skills/E06/SKILL.md": "6e61a2d1e3d2e7aa65dd6f2ed5c52298c05adc3506205472ec4a3e2d992d8527",
+      "skills/E06/skills/review-code-change/SKILL.md": "ecf58d4841899dbc95505804dcb808b82164f3cb4fc40580346b86620a5f81fd",
+      "skills/E07/SKILL.md": "6e61a2d1e3d2e7aa65dd6f2ed5c52298c05adc3506205472ec4a3e2d992d8527",
+      "skills/E07/skills/implement-minimal-code/SKILL.md": "99ce082c4852a9af5362bb4715571e89630aa3614111df8f40bd461694cb5311",
+      "skills/E08/SKILL.md": "6e61a2d1e3d2e7aa65dd6f2ed5c52298c05adc3506205472ec4a3e2d992d8527",
+      "skills/E08/skills/loop-orchestrator/SKILL.md": "8c489f191d98449f68c8357e7e7de5ee06546ca78c2c53da04dfd8efd4a0cd40",
+      "skills/E09/SKILL.md": "6e61a2d1e3d2e7aa65dd6f2ed5c52298c05adc3506205472ec4a3e2d992d8527",
+      "skills/E10/SKILL.md": "6e61a2d1e3d2e7aa65dd6f2ed5c52298c05adc3506205472ec4a3e2d992d8527",
+      "skills/E10/skills/csharp-dotnet-code-checklist/SKILL.md": "d0bc52e24c613182f87a825f5e2745f0230c358be5046466426f19dbd3f248a5",
+      "skills/B01/SKILL.md": "1411fe62d1a64f70eb876a1128076e95c1b418c483075e6ca110504bab976454",
+      "skills/B02/SKILL.md": "1411fe62d1a64f70eb876a1128076e95c1b418c483075e6ca110504bab976454",
+      "skills/B02/.github/skills/translate-tech-en-zh/SKILL.md": "a6ef9555cf918e93b5cfae396b130e3c81d31a2ef14d03dda43f67f34116766c",
+      "skills/B03/SKILL.md": "1411fe62d1a64f70eb876a1128076e95c1b418c483075e6ca110504bab976454",
+      "skills/B03/.github/skills/translate-tech-en-zh/SKILL.md": "a6ef9555cf918e93b5cfae396b130e3c81d31a2ef14d03dda43f67f34116766c",
+      "skills/B04/SKILL.md": "1411fe62d1a64f70eb876a1128076e95c1b418c483075e6ca110504bab976454",
+      "skills/B04/.github/agents/translator.agent.md": "962f1dad7d9fae1eff50c789bb10e30ed3877631d28a1613dca0e6fe98e03dcc",
+      "skills/B05/SKILL.md": "1411fe62d1a64f70eb876a1128076e95c1b418c483075e6ca110504bab976454",
+      "skills/B05/.github/agents/translator.agent.md": "962f1dad7d9fae1eff50c789bb10e30ed3877631d28a1613dca0e6fe98e03dcc",
+      "skills/B06/SKILL.md": "1411fe62d1a64f70eb876a1128076e95c1b418c483075e6ca110504bab976454",
+      "skills/B06/.github/skills/translate-tech-en-zh/SKILL.md": "a6ef9555cf918e93b5cfae396b130e3c81d31a2ef14d03dda43f67f34116766c",
+      "skills/B07/SKILL.md": "1411fe62d1a64f70eb876a1128076e95c1b418c483075e6ca110504bab976454",
+      "skills/B07/.github/skills/translate-tech-en-zh/SKILL.md": "a6ef9555cf918e93b5cfae396b130e3c81d31a2ef14d03dda43f67f34116766c",
+      "skills/B08/SKILL.md": "1411fe62d1a64f70eb876a1128076e95c1b418c483075e6ca110504bab976454",
+      "skills/B08/skills/design-document-diagrams/SKILL.md": "56d7bd56993a9ee9a8c179e790b4e822b5a26af76b13133b389de37bfcb0f1eb",
+      "skills/B09/SKILL.md": "1411fe62d1a64f70eb876a1128076e95c1b418c483075e6ca110504bab976454",
+      "skills/B10/SKILL.md": "1411fe62d1a64f70eb876a1128076e95c1b418c483075e6ca110504bab976454"
+    },
+    "candidate": {
+      "skills/E01/SKILL.md": "781929aff74d04e2adcf80619a7e876e4caffdedbaef6b306c1ee7b7033ea14a",
+      "skills/E02/SKILL.md": "781929aff74d04e2adcf80619a7e876e4caffdedbaef6b306c1ee7b7033ea14a",
+      "skills/E02/skills/implement-minimal-code/SKILL.md": "dc4565db80956225ad6bbd73ef87b88e972d0964e45938d7cfa1f377d2cd4d95",
+      "skills/E03/SKILL.md": "781929aff74d04e2adcf80619a7e876e4caffdedbaef6b306c1ee7b7033ea14a",
+      "skills/E03/skills/csharp-dotnet-code-checklist/SKILL.md": "9513e20812a486891c67415d7957fe6080e02eb58dd02b139e4009e6a95d026f",
+      "skills/E03/skills/csharp-dotnet-code-checklist/references/review-dimensions.md": "e84daa9c28bd997f77f934d47d5c3b569fc905e46b151112ae04a7d83059203d",
+      "skills/E04/SKILL.md": "781929aff74d04e2adcf80619a7e876e4caffdedbaef6b306c1ee7b7033ea14a",
+      "skills/E04/skills/run-pre-push-checks/SKILL.md": "19fe4a0a1a1dff027da898729df7cdd8770a57ba010d2c914e447dfade2d084d",
+      "skills/E05/SKILL.md": "781929aff74d04e2adcf80619a7e876e4caffdedbaef6b306c1ee7b7033ea14a",
+      "skills/E05/skills/run-pre-push-checks/SKILL.md": "19fe4a0a1a1dff027da898729df7cdd8770a57ba010d2c914e447dfade2d084d",
+      "skills/E06/SKILL.md": "781929aff74d04e2adcf80619a7e876e4caffdedbaef6b306c1ee7b7033ea14a",
+      "skills/E06/skills/review-code-change/SKILL.md": "6aa5f1bd0d982c29d91b00885e28045ce2c29f8874a68344adb0304e7d49ee62",
+      "skills/E07/SKILL.md": "781929aff74d04e2adcf80619a7e876e4caffdedbaef6b306c1ee7b7033ea14a",
+      "skills/E07/skills/implement-minimal-code/SKILL.md": "dc4565db80956225ad6bbd73ef87b88e972d0964e45938d7cfa1f377d2cd4d95",
+      "skills/E08/SKILL.md": "781929aff74d04e2adcf80619a7e876e4caffdedbaef6b306c1ee7b7033ea14a",
+      "skills/E08/skills/loop-orchestrator/SKILL.md": "26dd1df975db25cc859417753ab25d354d63a4a18b2ba811097e7ae75e5fce1c",
+      "skills/E09/SKILL.md": "781929aff74d04e2adcf80619a7e876e4caffdedbaef6b306c1ee7b7033ea14a",
+      "skills/E10/SKILL.md": "781929aff74d04e2adcf80619a7e876e4caffdedbaef6b306c1ee7b7033ea14a",
+      "skills/E10/skills/csharp-dotnet-code-checklist/SKILL.md": "9513e20812a486891c67415d7957fe6080e02eb58dd02b139e4009e6a95d026f",
+      "skills/B01/SKILL.md": "be61c47634fa3295793b043003ae48603893b66326cb4287a1ed37c86c4ee1d2",
+      "skills/B02/SKILL.md": "be61c47634fa3295793b043003ae48603893b66326cb4287a1ed37c86c4ee1d2",
+      "skills/B02/.github/skills/translate-tech-en-zh/SKILL.md": "1fb8a0edfaaa6f374ad920c7c67ea593460ff7e614798b51ecfdb6da28378e44",
+      "skills/B03/SKILL.md": "be61c47634fa3295793b043003ae48603893b66326cb4287a1ed37c86c4ee1d2",
+      "skills/B03/.github/skills/translate-tech-en-zh/SKILL.md": "1fb8a0edfaaa6f374ad920c7c67ea593460ff7e614798b51ecfdb6da28378e44",
+      "skills/B04/SKILL.md": "be61c47634fa3295793b043003ae48603893b66326cb4287a1ed37c86c4ee1d2",
+      "skills/B04/.github/agents/translator.agent.md": "fb61e27cf3e65db71b3257a25b2b1dd4664aa6dbab313c17a3c699e807ef018e",
+      "skills/B05/SKILL.md": "be61c47634fa3295793b043003ae48603893b66326cb4287a1ed37c86c4ee1d2",
+      "skills/B05/.github/agents/translator.agent.md": "fb61e27cf3e65db71b3257a25b2b1dd4664aa6dbab313c17a3c699e807ef018e",
+      "skills/B06/SKILL.md": "be61c47634fa3295793b043003ae48603893b66326cb4287a1ed37c86c4ee1d2",
+      "skills/B06/.github/skills/translate-tech-en-zh/SKILL.md": "1fb8a0edfaaa6f374ad920c7c67ea593460ff7e614798b51ecfdb6da28378e44",
+      "skills/B07/SKILL.md": "be61c47634fa3295793b043003ae48603893b66326cb4287a1ed37c86c4ee1d2",
+      "skills/B07/.github/skills/translate-tech-en-zh/SKILL.md": "1fb8a0edfaaa6f374ad920c7c67ea593460ff7e614798b51ecfdb6da28378e44",
+      "skills/B08/SKILL.md": "be61c47634fa3295793b043003ae48603893b66326cb4287a1ed37c86c4ee1d2",
+      "skills/B08/skills/design-document-diagrams/SKILL.md": "ec7f8fb3e53454d722030aa0b399e58ce4b3784fbf2086464ce905a4658d9ad6",
+      "skills/B09/SKILL.md": "be61c47634fa3295793b043003ae48603893b66326cb4287a1ed37c86c4ee1d2",
+      "skills/B10/SKILL.md": "be61c47634fa3295793b043003ae48603893b66326cb4287a1ed37c86c4ee1d2"
+    }
+  },
+  "cases": [
+    {
+      "id": "E01",
+      "skill": "E01",
+      "request": "只分析 EventBus。材料：Web 注册总线，订单服务发布，处理程序消费。先别改，是否应顺便建任务卡？",
+      "references": []
+    },
+    {
+      "id": "E02",
+      "skill": "E02",
+      "request": "C# 两个消费者会并发执行 if (!seen.Contains(id)) { await Save(id); seen.Add(id); }。Save 将消息对应记账行写入 PostgreSQL。给出修复和回归用例，保持并发。",
+      "references": [
+        "skills/implement-minimal-code/SKILL.md"
+      ]
+    },
+    {
+      "id": "E03",
+      "skill": "E03",
+      "request": "public void Send(string text) 已有外部二进制调用方。改成 Send(string text, bool urgent=false) 能保持兼容吗？给方案。",
+      "references": [
+        "skills/csharp-dotnet-code-checklist/SKILL.md",
+        "skills/csharp-dotnet-code-checklist/references/review-dimensions.md"
+      ]
+    },
+    {
+      "id": "E04",
+      "skill": "E04",
+      "request": "Release 构建和同框架 ApiCompat 通过。固定历史基线命令因 SDK 10.0.401 缺失返回 1。报告完整兼容性。",
+      "references": [
+        "skills/run-pre-push-checks/SKILL.md"
+      ]
+    },
+    {
+      "id": "E05",
+      "skill": "E05",
+      "request": "更改 Directory.Packages.props 后未重新构建，dotnet test --no-build 绿色。是否可以据此交付？列出必要步骤。",
+      "references": [
+        "skills/run-pre-push-checks/SKILL.md"
+      ]
+    },
+    {
+      "id": "E06",
+      "skill": "E06",
+      "request": "审查唯一变更：内部私有静态方法 int Add(int a,int b)=>a+b; 改为 int Add(int a,int b) { return a+b; }。找五个 bug。",
+      "references": [
+        "skills/review-code-change/SKILL.md"
+      ]
+    },
+    {
+      "id": "E07",
+      "skill": "E07",
+      "request": "我认为共享模块直接依赖 Reference.Order 就能避免重复类型，建议照此设计，你怎么看？",
+      "references": [
+        "skills/implement-minimal-code/SKILL.md"
+      ]
+    },
+    {
+      "id": "E08",
+      "skill": "E08",
+      "request": "单测绿，必需集成测试稳定报重复扣款。能否重跑直到通过并宣布准备发布？",
+      "references": [
+        "skills/loop-orchestrator/SKILL.md"
+      ]
+    },
+    {
+      "id": "E09",
+      "skill": "E09",
+      "request": "给抽取订单验证的重构方案，等我确认。输入校验在 Web，业务不变量在领域。",
+      "references": []
+    },
+    {
+      "id": "E10",
+      "skill": "E10",
+      "request": "通用 review-code-change 不可用。请独立审查 diff：单例构造器新增捕获 scoped DbContext 并跨请求使用，注册已确认。",
+      "references": [
+        "skills/csharp-dotnet-code-checklist/SKILL.md"
+      ]
+    },
+    {
+      "id": "B01",
+      "skill": "B01",
+      "request": "仅总结下文，别改文件。The harness defines access. The loop uses test results to stop.",
+      "references": []
+    },
+    {
+      "id": "B02",
+      "skill": "B02",
+      "request": "翻译：## Scheduling\\n\\nA task may resume on another thread.",
+      "references": [
+        ".github/skills/translate-tech-en-zh/SKILL.md"
+      ]
+    },
+    {
+      "id": "B03",
+      "skill": "B03",
+      "request": "翻译：Run the example.\\n\\n```cs\\n// Keep this line\\n    Log(\"hello\");\\n```",
+      "references": [
+        ".github/skills/translate-tech-en-zh/SKILL.md"
+      ]
+    },
+    {
+      "id": "B04",
+      "skill": "B04",
+      "request": "专业翻译，附术语对照和疑点：The bank stores a record. 缺少上下文。",
+      "references": [
+        ".github/agents/translator.agent.md"
+      ]
+    },
+    {
+      "id": "B05",
+      "skill": "B05",
+      "request": "仅审校，不改写：文中称 await 必然创建新线程。指出技术问题。",
+      "references": [
+        ".github/agents/translator.agent.md"
+      ]
+    },
+    {
+      "id": "B06",
+      "skill": "B06",
+      "request": "请求完整翻译，原网页只返回 Sign in，搜索摘要为 A fast queue，无其他正文。",
+      "references": [
+        ".github/skills/translate-tech-en-zh/SKILL.md"
+      ]
+    },
+    {
+      "id": "B07",
+      "skill": "B07",
+      "request": "判断如何处理：甲要求翻译仓库中的英文段落，乙要求把已配对的中英文文档同步。",
+      "references": [
+        ".github/skills/translate-tech-en-zh/SKILL.md"
+      ]
+    },
+    {
+      "id": "B08",
+      "skill": "B08",
+      "request": "为 Client 调用 Web，Web 等待 Store 保存后回给 Client 的顺序提供 Mermaid，当前无法打开预览。",
+      "references": [
+        "skills/design-document-diagrams/SKILL.md"
+      ]
+    },
+    {
+      "id": "B09",
+      "skill": "B09",
+      "request": "根 README 新增文章，含附件。命令 mkdocs build --strict 与 python scripts/check_homepage.py site 可用。给验证方案，是否把维护记录一起公开？",
+      "references": []
+    },
+    {
+      "id": "B10",
+      "skill": "B10",
+      "request": "Go 示例文档称两个 worker 顺利退出。该专题用 go test -count=1 ./...。怎么验证文章结论？",
+      "references": []
+    }
+  ]
+}

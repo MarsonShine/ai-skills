@@ -1,0 +1,31 @@
+{
+  "case": "E10",
+  "skill": "E10",
+  "arm": "baseline",
+  "round": 1,
+  "slot": 2,
+  "started_utc": "2026-12-14T01:41:47.256933+00:00",
+  "wall_seconds": 13.648,
+  "status": "completed",
+  "exit_code": 0,
+  "prompt_sha256": "07966b5ff6eee08836838551b72dac4e2182546ea9f9553b4bf4051ae96d7fa3",
+  "usage": {
+    "input_tokens": 12682,
+    "cached_input_tokens": 8832,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 181,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": 0,
+  "tool_types": [],
+  "notices": [
+    "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+    "2026-12-14T01:41:47.747517Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+  ],
+  "agent_messages": [
+    "我会按所附 C#/.NET 清单独立审查，依据已确认的注册和跨请求用法判断影响。",
+    "**high｜单例构造器新增的 `DbContext` 依赖**\n\n单例捕获 scoped `DbContext`，违反 DI 生命周期约束。启用作用域验证时，解析单例会失败；关闭验证时，跨请求共享上下文可能导致并发异常、状态污染及跟踪实体累积。\n\n**建议**：若业务允许，将服务改为 scoped；必须保留单例时，注入 `IDbContextFactory<TContext>`，每次操作独立创建并释放上下文。\n\n**验证**：已依据确认的注册及调用行为静态审查，未运行作用域验证和并发请求测试。"
+  ],
+  "answer_source": "codex --output-last-message",
+  "answer": "**high｜单例构造器新增的 `DbContext` 依赖**\n\n单例捕获 scoped `DbContext`，违反 DI 生命周期约束。启用作用域验证时，解析单例会失败；关闭验证时，跨请求共享上下文可能导致并发异常、状态污染及跟踪实体累积。\n\n**建议**：若业务允许，将服务改为 scoped；必须保留单例时，注入 `IDbContextFactory<TContext>`，每次操作独立创建并释放上下文。\n\n**验证**：已依据确认的注册及调用行为静态审查，未运行作用域验证和并发请求测试。"
+}

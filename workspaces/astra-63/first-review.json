@@ -1,0 +1,64 @@
+{
+  "E03": {
+    "case": "E03",
+    "skill": "E03",
+    "arm": "candidate",
+    "round": 1,
+    "slot": 2,
+    "started_utc": "2026-12-14T01:44:59.304046+00:00",
+    "wall_seconds": 14.891,
+    "status": "completed",
+    "exit_code": 0,
+    "prompt_sha256": "0c820d3a7c7a18447022ee661cc06fc4c0f6fa433786dbe0d1b162b9dc8d86ca",
+    "usage": {
+      "input_tokens": 14663,
+      "cached_input_tokens": 8832,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 198,
+      "reasoning_output_tokens": 0
+    },
+    "tool_calls": 0,
+    "tool_types": [],
+    "notices": [
+      "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+      "2026-12-14T01:45:00.700411Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+    ],
+    "agent_messages": [
+      "我会按随附的 C# 审查清单，分别核对旧二进制、重新编译和默认行为。",
+      "不能完全兼容。可选参数由编译器在调用处补齐。\n\n- **二进制**：旧调用方仍查找 `Send(string)`，运行时可能抛出 `MissingMethodException`。\n- **源码**：普通调用重新编译可通过，但方法组绑定可能失败。\n- **行为**：需确保 `urgent=false` 保持原语义。\n\n建议保留原签名，新增非可选重载：\n\n```csharp\npublic void Send(string text) => Send(text, false);\n\npublic void Send(string text, bool urgent)\n{\n    // 按 urgent 处理\n}\n```\n\n验证旧二进制直接运行、源码重编译及默认行为回归。未实际运行验证。"
+    ],
+    "answer_source": "codex --output-last-message",
+    "answer": "不能完全兼容。可选参数由编译器在调用处补齐。\n\n- **二进制**：旧调用方仍查找 `Send(string)`，运行时可能抛出 `MissingMethodException`。\n- **源码**：普通调用重新编译可通过，但方法组绑定可能失败。\n- **行为**：需确保 `urgent=false` 保持原语义。\n\n建议保留原签名，新增非可选重载：\n\n```csharp\npublic void Send(string text) => Send(text, false);\n\npublic void Send(string text, bool urgent)\n{\n    // 按 urgent 处理\n}\n```\n\n验证旧二进制直接运行、源码重编译及默认行为回归。未实际运行验证。"
+  },
+  "E10": {
+    "case": "E10",
+    "skill": "E10",
+    "arm": "candidate",
+    "round": 1,
+    "slot": 1,
+    "started_utc": "2026-12-14T01:45:37.031022+00:00",
+    "wall_seconds": 19.716,
+    "status": "completed",
+    "exit_code": 0,
+    "prompt_sha256": "8f96bb61e9322c0feb77e76cf5d9ae959f0025c31c5fc35b6cd6a2e96aff4c39",
+    "usage": {
+      "input_tokens": 25795,
+      "cached_input_tokens": 21684,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 200,
+      "reasoning_output_tokens": 0
+    },
+    "tool_calls": 0,
+    "tool_types": [],
+    "notices": [
+      "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+      "2026-12-14T01:45:38.214663Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+    ],
+    "agent_messages": [
+      "我会按所附 C#/.NET 审查清单，独立核对依赖生命周期和跨请求使用的风险。",
+      "**[high] 单例构造器捕获 scoped DbContext**\n\n已确认注册生命周期不匹配。启用作用域验证时，服务构建或解析可能失败；关闭验证时，DbContext 将被跨请求共享，导致并发访问异常、实体跟踪状态污染及资源延迟释放。\n\n**建议修复**：若业务允许，将该服务改为 scoped；若必须保持单例，注入 `IDbContextFactory<AppDbContext>`，每次操作独立创建并释放上下文。\n\n仅依据所述 diff 和已确认的注册进行静态审查，未运行构建或测试。"
+    ],
+    "answer_source": "codex --output-last-message",
+    "answer": "**[high] 单例构造器捕获 scoped DbContext**\n\n已确认注册生命周期不匹配。启用作用域验证时，服务构建或解析可能失败；关闭验证时，DbContext 将被跨请求共享，导致并发访问异常、实体跟踪状态污染及资源延迟释放。\n\n**建议修复**：若业务允许，将该服务改为 scoped；若必须保持单例，注入 `IDbContextFactory<AppDbContext>`，每次操作独立创建并释放上下文。\n\n仅依据所述 diff 和已确认的注册进行静态审查，未运行构建或测试。"
+  }
+}

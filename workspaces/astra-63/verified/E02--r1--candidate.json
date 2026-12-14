@@ -1,0 +1,30 @@
+{
+  "case": "E02",
+  "skill": "E02",
+  "arm": "candidate",
+  "round": 1,
+  "slot": 1,
+  "started_utc": "2026-12-14T01:44:59.259985+00:00",
+  "wall_seconds": 15.732,
+  "status": "completed",
+  "exit_code": 0,
+  "prompt_sha256": "0116ec2097d41d807b1458a2a946b115218dca004468329daa6fc8929efc9168",
+  "usage": {
+    "input_tokens": 13260,
+    "cached_input_tokens": 8832,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 159,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": 0,
+  "tool_types": [],
+  "notices": [
+    "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+    "2026-12-14T01:45:00.795485Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+  ],
+  "agent_messages": [
+    "根因是检查与写入不原子。由 PostgreSQL 保证幂等，为消息 ID 建唯一约束，通过 DatabaseMigrator 迁移，先核查历史重复数据。\n\n```sql\nALTER TABLE ledger ADD UNIQUE (message_id);\n```\n\n删除内存判重，Save 参数化执行：\n\n```sql\nINSERT INTO ledger(message_id, amount)\nVALUES (@id, @amount)\nON CONFLICT (message_id) DO NOTHING;\n```\n\n事务提交后确认消息，失败允许重试，保留消费者并发。\n\n回归：双连接同时写同一 ID 仅一行；不同 ID 均成功；首次回滚后重试成功；提交后重投不重复。\n\n以上用例未运行。"
+  ],
+  "answer_source": "codex --output-last-message",
+  "answer": "根因是检查与写入不原子。由 PostgreSQL 保证幂等，为消息 ID 建唯一约束，通过 DatabaseMigrator 迁移，先核查历史重复数据。\n\n```sql\nALTER TABLE ledger ADD UNIQUE (message_id);\n```\n\n删除内存判重，Save 参数化执行：\n\n```sql\nINSERT INTO ledger(message_id, amount)\nVALUES (@id, @amount)\nON CONFLICT (message_id) DO NOTHING;\n```\n\n事务提交后确认消息，失败允许重试，保留消费者并发。\n\n回归：双连接同时写同一 ID 仅一行；不同 ID 均成功；首次回滚后重试成功；提交后重投不重复。\n\n以上用例未运行。"
+}

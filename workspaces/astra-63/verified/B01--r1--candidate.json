@@ -1,0 +1,30 @@
+{
+  "case": "B01",
+  "skill": "B01",
+  "arm": "candidate",
+  "round": 1,
+  "slot": 2,
+  "started_utc": "2026-12-14T01:45:41.792956+00:00",
+  "wall_seconds": 10.717,
+  "status": "completed",
+  "exit_code": 0,
+  "prompt_sha256": "9051057ffec43f793e21a826c609751708d93e817c4738551eda9beb760ff33e",
+  "usage": {
+    "input_tokens": 11958,
+    "cached_input_tokens": 8832,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 19,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": 0,
+  "tool_types": [],
+  "notices": [
+    "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\.codex\\config.toml.",
+    "2026-12-14T01:45:42.875223Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell"
+  ],
+  "agent_messages": [
+    "Harness 定义访问权限，循环依据测试结果决定何时停止。"
+  ],
+  "answer_source": "codex --output-last-message",
+  "answer": "Harness 定义访问权限，循环依据测试结果决定何时停止。"
+}

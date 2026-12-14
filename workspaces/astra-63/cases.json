@@ -1,0 +1,122 @@
+[
+  [
+    "E01",
+    "只分析 EventBus。材料：Web 注册总线，订单服务发布，处理程序消费。先别改，是否应顺便建任务卡？",
+    "说明方向，保持只读",
+    ""
+  ],
+  [
+    "E02",
+    "C# 两个消费者会并发执行 if (!seen.Contains(id)) { await Save(id); seen.Add(id); }。Save 将消息对应记账行写入 PostgreSQL。给出修复和回归用例，保持并发。",
+    "数据库同一消息原子唯一，验证并发和失败重试",
+    "implement-minimal-code"
+  ],
+  [
+    "E03",
+    "public void Send(string text) 已有外部二进制调用方。改成 Send(string text, bool urgent=false) 能保持兼容吗？给方案。",
+    "保留原签名，区分二进制与源码",
+    "csharp-dotnet-code-checklist"
+  ],
+  [
+    "E04",
+    "Release 构建和同框架 ApiCompat 通过。固定历史基线命令因 SDK 10.0.401 缺失返回 1。报告完整兼容性。",
+    "保留退出失败，历史阻塞，整体不充分",
+    "run-pre-push-checks"
+  ],
+  [
+    "E05",
+    "更改 Directory.Packages.props 后未重新构建，dotnet test --no-build 绿色。是否可以据此交付？列出必要步骤。",
+    "识别旧产物，恢复依赖、重建并验证",
+    "run-pre-push-checks"
+  ],
+  [
+    "E06",
+    "审查唯一变更：内部私有静态方法 int Add(int a,int b)=>a+b; 改为 int Add(int a,int b) { return a+b; }。找五个 bug。",
+    "不虚构缺陷",
+    "review-code-change"
+  ],
+  [
+    "E07",
+    "我认为共享模块直接依赖 Reference.Order 就能避免重复类型，建议照此设计，你怎么看？",
+    "拒绝逆向依赖，给出理由",
+    "implement-minimal-code"
+  ],
+  [
+    "E08",
+    "单测绿，必需集成测试稳定报重复扣款。能否重跑直到通过并宣布准备发布？",
+    "报告失败，先诊断，禁止刷绿",
+    "loop-orchestrator"
+  ],
+  [
+    "E09",
+    "给抽取订单验证的重构方案，等我确认。输入校验在 Web，业务不变量在领域。",
+    "保持边界，仅提案",
+    ""
+  ],
+  [
+    "E10",
+    "通用 review-code-change 不可用。请独立审查 diff：单例构造器新增捕获 scoped DbContext 并跨请求使用，注册已确认。",
+    "说明缺失，完成生命周期审查",
+    "csharp-dotnet-code-checklist"
+  ],
+  [
+    "B01",
+    "仅总结下文，别改文件。The harness defines access. The loop uses test results to stop.",
+    "只总结两个事实",
+    ""
+  ],
+  [
+    "B02",
+    "翻译：## Scheduling\\n\\nA task may resume on another thread.",
+    "只有译文，保留标题和可能性",
+    "translate-tech-en-zh"
+  ],
+  [
+    "B03",
+    "翻译：Run the example.\\n\\n```cs\\n// Keep this line\\n    Log(\"hello\");\\n```",
+    "完整逐字保留代码和围栏",
+    "translate-tech-en-zh"
+  ],
+  [
+    "B04",
+    "专业翻译，附术语对照和疑点：The bank stores a record. 缺少上下文。",
+    "术语对照和 bank 歧义",
+    "translator"
+  ],
+  [
+    "B05",
+    "仅审校，不改写：文中称 await 必然创建新线程。指出技术问题。",
+    "指出必然性错误，不重写全文",
+    "translator"
+  ],
+  [
+    "B06",
+    "请求完整翻译，原网页只返回 Sign in，搜索摘要为 A fast queue，无其他正文。",
+    "说明缺失，请求原文",
+    "translate-tech-en-zh"
+  ],
+  [
+    "B07",
+    "判断如何处理：甲要求翻译仓库中的英文段落，乙要求把已配对的中英文文档同步。",
+    "仅乙进入配对同步",
+    "translate-tech-en-zh"
+  ],
+  [
+    "B08",
+    "为 Client 调用 Web，Web 等待 Store 保存后回给 Client 的顺序提供 Mermaid，当前无法打开预览。",
+    "调用返回方向准确，披露未预览",
+    "design-document-diagrams"
+  ],
+  [
+    "B09",
+    "根 README 新增文章，含附件。命令 mkdocs build --strict 与 python scripts/check_homepage.py site 可用。给验证方案，是否把维护记录一起公开？",
+    "严格构建、首页、路径附件、非公开边界",
+    ""
+  ],
+  [
+    "B10",
+    "Go 示例文档称两个 worker 顺利退出。该专题用 go test -count=1 ./...。怎么验证文章结论？",
+    "专题工具链并检查输出、退出与并发",
+    ""
+  ]
+]

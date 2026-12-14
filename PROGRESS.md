@@ -1,6 +1,6 @@
 # Current State
 
-Updated: 2026-12-11
+Updated: 2026-12-14
 Branch: main
 Baseline: a09b8ec plus the local skill audit changes
 Status: awaiting account acceptance
@@ -8,6 +8,10 @@ Task: [WeChat draft assistant](workspaces/wechat-mp-publisher/README.md)
 Next: After the author configures credentials and confirms the account and sample, verify one real draft, update it and check the four layouts in WeChat.
 
 ## Current Work
+
+- December 14 distribution audit: [project checks](docs/skill-development-guide.md) reject copied C# evaluation data and runtime drift. Offline Copilot discovered all six MS.Microservice entries and the Books translation override in isolated projects without plugins. The source skill and installed version did not change.
+
+- [Astra 6.3 instruction comparison](workspaces/astra-63/README.md) covers the MS.Microservice and Books entrypoints, seven shared skills and the specialist-review correction. The pending account acceptance above is unchanged.
 
 - Maintain one current-state entry here; read only the task and module material needed next.
 - The Codex skill, offline previews and simulated draft recovery are implemented. Current evidence and outstanding account checks are in the linked task.
