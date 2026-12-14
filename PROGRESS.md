@@ -11,7 +11,7 @@ Next: After the author configures credentials and confirms the account and sampl
 
 - December 14 distribution audit: [project checks](docs/skill-development-guide.md) reject copied C# evaluation data and runtime drift. Offline Copilot discovered all six MS.Microservice entries and the Books translation override in isolated projects without plugins. The source skill and installed version did not change.
 
-- [Astra 6.3 instruction comparison](workspaces/astra-63/README.md) covers the MS.Microservice and Books entrypoints, seven shared skills and the specialist-review correction. The pending account acceptance above is unchanged.
+- [Astra 6.3 follow-up](workspaces/astra-63/README.md#三次提交复查) separates project rules from shared chart and translation guidance. The original comparison exercised six shared skills and the Books translation entrypoint. The follow-up records the historical revisions, coverage gaps and source checks.
 
 - Maintain one current-state entry here; read only the task and module material needed next.
 - The Codex skill, offline previews and simulated draft recovery are implemented. Current evidence and outstanding account checks are in the linked task.
