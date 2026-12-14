@@ -54,7 +54,8 @@ Do not add this template to bounded one-off tasks.
 
 ## Quality Rules
 
-- Prefer the simplest loop that can succeed.
+- Retry transient failures within budget. A deterministic failure needs a changed input, hypothesis or method. Repeated identical failures with no new evidence mean reassess the path. Stop at success, exhausted budget or a stall with no viable alternative.
+- Missing dependencies permit an authorized equivalent method. Permission denials and explicit prohibitions stop the affected operation. Complete independent work and identify any unresolved acceptance condition.
 - Never leave the stop condition implicit on repeated, scheduled, or ongoing work.
 - Set a finite attempt or cost limit for goal-based loops.
 - Prefer deterministic checks, tests, screenshots, logs, metrics, or real interaction over self-assessment.

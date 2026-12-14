@@ -14,7 +14,7 @@ Review the actual change against its repository, not against a generic style gui
 3. Inspect the changed lines plus enough callers, callees, schemas, configuration, and tests to understand the behavior.
 4. Follow the changed behavior to the caller-visible result. Include failure paths, resource lifetime, concurrent callers, or stored data where they can change that result.
 5. Verify claims with focused tests, static checks, logs, or reproducible reasoning from the code. Do not assume a green test suite proves semantic correctness.
-6. Report only actionable findings. Separate defects from optional improvements and disclose unverified areas.
+6. Trace each defect to a trigger, violated contract and consequence introduced or exposed by this change. Separate substantiated findings from risks. For a material unresolved assumption, say what evidence would settle it. Report zero findings when warranted.
 
 Read `references/review-dimensions.md` when the change touches concurrency, durable state, permissions, public APIs, generated output, or runtime integration.
 

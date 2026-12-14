@@ -13,7 +13,7 @@ Match evidence to the outgoing change. Avoid reflexively running the full reposi
 2. Inspect committed, staged, unstaged, and untracked changes against the verified base.
 3. Identify the required gates in repository instructions and the checks that cover the outgoing change. Consult CI, manifests, scripts, or tests where they define a check or its coverage.
 4. Map each affected behavior or artifact to the narrowest test, build, static gate, snapshot, documentation check, or real-entry smoke that would fail for its regression.
-5. Reuse passing results while relevant source, dependencies, configuration, and execution conditions remain valid; run each remaining selected check once. Add broader checks only when shared or cross-cutting impact makes narrower evidence unreliable.
+5. Match evidence to the outgoing diff and tested artifacts, including builds reused by no-build commands. Reuse results only while inputs, runtime and acceptance conditions remain valid; run each remaining selected check once. Add broader checks only when shared or cross-cutting impact makes narrower evidence unreliable.
 6. Stop on failure, diagnose it, and rerun only checks invalidated by the repair.
 7. Stop when affected behavior has sufficient evidence and required local gates pass. Report commands run, reused results, untested risks, and what CI still owns.
 
@@ -24,5 +24,5 @@ Use `references/evidence-selection.md` when coverage is unclear or rewritten his
 - Do not duplicate a passing check solely because a commit or push follows.
 - Do not lower thresholds, skip tests, or narrow coverage merely to make the change pass.
 - Do not claim an environment-specific failure without recording the command, mismatch, and non-platform evidence.
-- A successful rebase, stack sync, build, or typecheck does not prove the branch is ready by itself.
+- Separate local results, required CI, release readiness and actual publication. Each claim needs its own evidence. A narrower check covers only the behavior it observes.
 - This skill authorizes checks, not commits, pushes, force-pushes, or remote review changes.
