@@ -47,9 +47,77 @@ def catalog(names: list[str]) -> str:
     return "\n".join([START, *[f"- `{name}`" for name in names], END])
 
 
+def check_distribution(source: Path, distributions: dict[Path, dict[str, str]]) -> list[str]:
+    """Optional cross-check of the source catalog and explicit Copilot targets."""
+    from urllib.parse import unquote
+    import yaml
+
+    def tree(root):
+        files = {}
+        for path in root.rglob("*"):
+            if path.is_file():
+                data = path.read_bytes()
+                if path.suffix.lower() in {".md", ".json", ".ts", ".yaml", ".yml", ".py"}:
+                    data = data.replace(b"\r\n", b"\n")
+                files[path.relative_to(root)] = data
+        return files
+
+    errors, owners = [], {}
+    for host in (source, *distributions):
+        rules = distributions.get(host, {})
+        for entry in sorted(host.glob("*/SKILL.md")):
+            folder = entry.parent.name
+            text = entry.read_text(encoding="utf-8-sig")
+            match = re.match(r"(?ms)---[ \t]*\n(.*?)^---[ \t]*(?:\n|\Z)", text)
+            try:
+                meta = yaml.safe_load(match[1]) if match else None
+            except yaml.YAMLError:
+                meta = None
+            if not isinstance(meta, dict):
+                errors.append(f"{entry}: missing or invalid YAML frontmatter")
+                continue
+            name, desc = meta.get("name"), meta.get("description")
+            if name != folder:
+                errors.append(f"{entry}: name {name!r} does not match folder")
+            if not isinstance(desc, str) or not desc.strip():
+                errors.append(f"{entry}: invalid description")
+            if isinstance(name, str):
+                hosts = owners.setdefault(name, set())
+                if host in hosts or (hosts and name not in rules):
+                    errors.append(f"{entry}: unexpected duplicate {name}")
+                hosts.add(host)
+            if host != source and folder not in rules:
+                continue
+            body = re.sub(r"(?ms)^ *(```|~~~).*?^ *\1[ \t]*$", "", text[match.end():])
+            # Inline Markdown links and explicit sibling skill paths in code spans.
+            links = re.findall(r"\]\(([^)\s]+)", body)
+            links.extend(re.findall(r"`(\.\./[\w-]+/SKILL\.md)`", body))
+            for link in links:
+                path = re.split(r"[?#]", link, 1)[0]
+                if not path or re.search(r"^[a-zA-Z][\w+.-]*:|^//|[<>{}$]|\.\.\.", path):
+                    continue
+                if not (entry.parent / unquote(path)).exists():
+                    errors.append(f"{entry}: broken local link {path}")
+        for name, mode in rules.items():
+            missing = [h for h in (source, host) if not (h / name / "SKILL.md").is_file()]
+            for h in missing:
+                errors.append(f"{h}: missing declared skill {name}")
+            if mode in {"mirror", "runtime"} and not missing:
+                original, copy = tree(source / name), tree(host / name)
+                if mode == "runtime":
+                    # Filter only the source. A reintroduced project eval is an extra file.
+                    original = {p: data for p, data in original.items() if p.parts[0] != "evals"}
+                for rel in sorted(original.keys() | copy.keys()):
+                    if original.get(rel) != copy.get(rel):
+                        errors.append(f"{host / name / rel}: mirror mismatch")
+    return errors
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="rewrite the README catalog block")
+    parser.add_argument("--projects", nargs=2, type=Path, metavar=("MS", "BOOKS"),
+                        help="validate project distributions (requires PyYAML)")
     args = parser.parse_args()
 
     skills = find_skills()
@@ -67,6 +135,13 @@ def main() -> int:
             errors.append(f"{skill.name}: name is {fields.get('name')!r}")
         if not fields.get("description"):
             errors.append(f"{skill.name}: description is empty")
+
+    if args.projects:
+        ms, books = args.projects
+        errors.extend(check_distribution(SKILLS, {
+            ms / ".github/skills": {"csharp-dotnet-code-checklist": "runtime"},
+            books / ".github/skills": {"translate-tech-en-zh": "override"},
+        }))
 
     names = [skill.name for skill in skills]
     expected = catalog(names)
