@@ -21,7 +21,7 @@ Next: After the author configures credentials and confirms the account and sampl
 - The [five-skill prompt audit](workspaces/five-skill-prompt-audit/README.md) reviews the other five requested skills and records paired evaluations for the four revised instruction sets.
 - The earlier harness recovery pilot is complete: [evidence](workspaces/harness-evidence-pilot/README.md).
 - Technical documentation workflows now share [diagram selection and rendering](skills/design-document-diagrams/SKILL.md).
-- Install versions and host-specific drift have one owner: [install state](docs/install-state.md).
+- The [installation record](docs/install-state.md#december-14-sync) covers the latest Codex, dsh, WorkBuddy and Copilot sync and host discovery checks.
 
 ## Verification
 

@@ -1,11 +1,18 @@
 # Install State
 
 Source and cache compared: 2026-12-14
-Last verified Codex installation: 2026-12-14, plugin version `0.2.0+codex.20261214000200`
+Last verified Codex installation: 2026-12-14, plugin version `0.2.0+codex.20261214032659`
 
-## Codex on December 14
+## December 14 sync
 
-After the [chart and translation changes](../workspaces/astra-63/README.md#三次提交复查), 171 of 173 source skill files match the installed cache. Only `design-document-diagrams/SKILL.md` and `translate-tech-en-zh/SKILL.md` differ. The follow-up checked the source files directly. The installed plugin still contains the earlier project-specific wording.
+All four local installations match the 30 skills at `9458734`, including the [chart and translation changes](../workspaces/astra-63/README.md#三次提交复查). All 173 files matched by relative path and SHA-256 in each installation.
+
+| Host | Installation and discovery checks |
+| --- | --- |
+| Codex | Reinstalled from the local marketplace. The CLI reported the new version installed and enabled. The manifest matched byte for byte. A fresh app server with `skills/list` and `forceReload` found all 30 from this version with zero errors in ai-skills, Books and MS.Microservice. |
+| Copilot | All 30 personal skills in `~/.copilot/skills` link to this checkout. Offline `copilot skill list --json` found all 30 names enabled in each of the three repositories. Books selects its project translation skill and MS.Microservice selects its project C# checklist. |
+| dsh | `~/.dsh/skills` is a junction to `~/.copilot/skills`. All 30 paths resolve to this checkout. The CLI was unavailable, so discovery in a fresh session remains unverified. |
+| WorkBuddy | All 30 junctions in `~/.workbuddy/skills` resolve to this checkout. The local skill index lists all 30 as enabled user entries. Live session reload was not tested. |
 
 ### Earlier installation check
 
@@ -75,22 +82,6 @@ Last checked 2026-10-21, before the current closeout and packaging changes. At t
 
 The installed copies match the state recorded after the 2026-09-03 reinstall. The 2026-10-13 skill changes were committed but never installed, so the runtime executes older instructions.
 
-## DeepSeek Harness Update
+## Maintaining linked installations
 
-From an unrestricted shell, with a fresh agent session afterward:
-
-```powershell
-# Run from the repository root.
-$repo = (Get-Location).Path
-$dest = Join-Path $env:USERPROFILE ".dsh\skills"
-
-Get-ChildItem (Join-Path $repo "skills") -Directory |
-  Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") } |
-  ForEach-Object {
-    $link = Join-Path $dest $_.Name
-    if (Test-Path $link) { Remove-Item -Recurse -Force $link }
-    New-Item -ItemType Junction -Path $link -Target $_.FullName | Out-Null
-  }
-```
-
-Do not edit installed copies directly. Re-run this check after changing skills, and update the table above when the drift changes.
+Edits to existing skills reach dsh, Copilot and WorkBuddy through their junctions. For a new skill, check the resolved directories first. Add a missing junction once in the shared Copilot and dsh directory and once in WorkBuddy. Check any existing path before changing it to preserve unrelated skills and project overrides. Codex uses the [local plugin installation workflow](skill-development-guide.md#local-marketplace-workflow).
