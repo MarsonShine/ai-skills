@@ -27,7 +27,7 @@ If any check fails, downgrade the item to **conditional cleanup** or **do not de
 | User and Windows temp contents | Delete contents, not the temp root; skip locked files and reparse points | Windows Storage/Storage Sense first | Active files remain locked and must be skipped |
 | Old installer/update payload | Installed version is confirmed healthy and payload is not the repair source | Product updater or exact pending-download path | Re-download may be required for repair |
 
-Never add parent and child target sizes together. For example, do not sum an entire application cache with its already-counted subcaches.
+Treat `unparsed`, `inaccessible`, `error` and skipped entries as unknown. Report `partial` separately and exclude incomplete groups from cleanable totals. Verify actual volume for redirected paths and package stores before counting bytes or running commands. Never add parent and child target sizes together. For example, do not sum an entire application cache with its already-counted subcaches.
 
 ## Tier B: conditional cleanup
 

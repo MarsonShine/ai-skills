@@ -37,7 +37,7 @@ python -X utf8 scripts/article.py profile --answers 回答.json --save 文章目
 - 图说事还是文说事，先定；图注只写用户提供的信息。
 - 反复使用作者自己的词，不要为了避免重复换同义词。
 
-只使用用户提供的事实。缺少的细节可以留白，影响文章事实时再问作者。`profile.yaml` 里的 `taboo.private` 和 `family.ok_to_write` 是硬约束。
+这些写法按作者意图选用，保留其点名的原话、口头禅、开头和结尾。只使用作者提供的事实。缺少的细节可以留白，影响文章事实时再问作者。`profile.yaml` 里的 `taboo.private` 和 `family.ok_to_write` 是硬约束。脚本逐字段筛查登记过的词和昵称。另看照片、署名、图注和替代文本，检查能拼出身份的线索。报错只给位置。
 
 ## 2. 自检
 
@@ -45,13 +45,13 @@ python -X utf8 scripts/article.py profile --answers 回答.json --save 文章目
 python -X utf8 scripts/article.py check --blocks 文章.json --profile 文章目录/profile.yaml --out 文章目录/voice.json
 ```
 
-输出 `report`，其中包含 `scores`（`final`/`ai`/`human`/`band`）、`issues`、`clusters`、`keep`、`positive` 和 `targets`；`--out` 会把同一份报告写成文件。分档：85–100 人味足，70–84 可用，55–69 明显 AI 味，0–54 机器味重。`keep` 是“看着像问题但建议不动”的清单，改写前先读它。
+输出 `report`，其中包含 `scores`、`issues`、`clusters`、`keep`、`positive` 和 `targets`。`--out` 把同一份报告写成文件。分数只供定位，不能据此判断创作来源、强行改成第一人称或决定发表。`keep` 是建议保留的原句，改写前先读它。
 
 规则和评分见 [AI 味检测](references/voice.md)。不要为了让分数好看删掉作者的短句、口头禅或未解决的情绪。
 
 ## 3. 定点改写
 
-作者要求润色时，只改 `targets` 中确实影响表达的句子。每句附上前后文和 `issues`，可一次提交多个句子的决定。提示词示例和四道校验见 [定点改写](references/rewrite.md)。
+作者要求润色时，从 `targets` 里选确实影响表达的句子。作者另点名的句子可用 `check --target 3:text:1` 单独纳入审阅，多句重复传参。核对原句、前后文和作者保留要求，再决定保留或替换。提示词示例和四道校验见 [定点改写](references/rewrite.md)。
 
 ```json
 [
@@ -64,7 +64,7 @@ python -X utf8 scripts/article.py check --blocks 文章.json --profile 文章目
 python -X utf8 scripts/article.py rewrite --blocks 文章.json --report 文章目录/voice.json --rewrites 改写.json --out 文章目录/blocks.2.json --changes 文章目录/changes.json
 ```
 
-校验失败会进 `rejected`，原句保留。同一句只改一次；第二轮仍命中就冻结，写入理由。最多两轮，分数提升小于 2 就停。
+校验失败会进 `rejected`，原句保留。对照原稿复读事实、语气、引语归属、数字和否定词。表达问题解决即停，自动润色最多两轮，同一句不反复改。仍有疑问标给作者。
 
 ## 4. 排版预览
 
@@ -72,7 +72,7 @@ python -X utf8 scripts/article.py rewrite --blocks 文章.json --report 文章�
 python -X utf8 scripts/article.py preview --blocks 文章.json --workdir 文章目录 --quality balanced
 ```
 
-可直接给 `--text 原文.txt`，或用 `--blocks` 选原稿或已采用修改的稿件。生成 `preview.html`、`article.html` 和 `bundle.json`。在 430px 预览中查看横向溢出、图注和段落。场景可选 `family`、`travel`、`daily`、`anniversary`，`auto` 按日常处理。随预览产生的 `voice.json` 可供后续改稿使用。
+可直接给 `--text 原文.txt`，或用 `--blocks` 选原稿或已采用修改的稿件。生成 `preview.html`、`article.html` 和 `bundle.json`。复杂稿或改版实际打开 375px、430px 两档预览，检查图注与照片对应、图序、换行和溢出。简单校字只复核受影响段落。场景可选 `family`、`travel`、`daily`、`anniversary`，`auto` 按日常处理。随预览产生的 `voice.json` 可供后续改稿使用。
 
 ## 5. 图片
 
@@ -101,7 +101,7 @@ python -X utf8 scripts/article.py confirm --workdir 文章目录 --account 公�
 python -X utf8 scripts/article.py draft --workdir 文章目录 --account 公众号AppID --action draft --confirmed 确认码
 ```
 
-更新已有草稿加 `--media-id 草稿ID --action update`。凭据从 `WECHAT_APPID` / `WECHAT_APPSECRET` 或 `~/.config/workbuddy-wechat/config.json` 读取，不写进文章目录。最后如实报告 `media_id`、逐图 `lossless`、草稿回读结果和后台入口，提醒作者在微信里预览实际裁切后手动发表。接口与恢复见 [微信草稿接入](references/wechat.md)。
+更新只覆盖指定草稿的第一篇。生成确认码和写入时都加 `--media-id 草稿ID --action update`，向作者展示目标 ID 和篇序。凭据从 `WECHAT_APPID` / `WECHAT_APPSECRET` 或 `~/.config/workbuddy-wechat/config.json` 读取，不写进文章目录。交付 `media_id`、逐图结果、草稿回读结果和后台入口。`written:true` 且 `ok:false` 表示已写入但未核验通过，保留 ID 仅补读，勿重新创建。作者在微信里查看实际裁切后手动发表。接口与恢复见 [微信草稿接入](references/wechat.md)。
 
 ## 输出约定
 

@@ -81,7 +81,7 @@
 ## 正文容器尺寸
 
 - 正文区最大宽 **677px**，实际手机屏多在 375–430px。
-- 本地预览按 **430px** 验收，能覆盖绝大多数机型。
+- 改版或复杂稿用浏览器实际查看 375px 和 430px 两档，检查图序、图注、裁切、换行和遮挡。普通校字复查相关段落即可。
 - 段落文字左右各留 16px 左右比较舒服（微信本身有 padding，别叠太多）。
 
 ## 验收方法
@@ -95,7 +95,7 @@ python3 scripts/selftest.py --verbose
 再加一步人工：
 
 ```python
-# 430px 视口截图，量一下有没有横向溢出
+# 各视口检查横向溢出，并看实际画面
 document.documentElement.scrollWidth - document.documentElement.clientWidth  # 必须为 0
 ```
 

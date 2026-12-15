@@ -81,19 +81,19 @@ Inspect the working tree before editing. Treat pre-existing changes as user-owne
 
 ## Interpret User Overrides
 
-After the workflow is activated, explicit instructions may override the one-slice stop, for example:
+Honor explicit delivery and review instructions. Examples include the following requests.
 
 - "Do all slices in one pass."
 - "Continue through the whole plan without waiting for review."
 - "Do not use the atomic-slice workflow for this task."
 
-These phrases do not activate the workflow and do not override an already active one-slice stop:
+These phrases alone neither create nor cancel a human checkpoint.
 
 - "Implement the plan."
 - "Finish the feature."
 - "Keep going" when no slice has yet been delivered.
 
-After a slice report, a user reply such as "continue" authorizes the next slice, not every remaining slice. A request to finish the remaining slices in one pass and commit each separately authorizes that bounded multi-slice pass.
+At a required per-slice review, "continue" releases the next slice only. Without such a checkpoint, continue through the requested implementation scope. A request to finish the remaining slices in one pass and commit each separately authorizes that bounded multi-slice pass.
 
 ## Commit Authorization
 

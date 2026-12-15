@@ -155,7 +155,10 @@ def inspect_closeout(root, state, task=None, scopes=(), preserved=(), scratch=()
             for key in ("Status", "Task"):
                 if key in current and key in active and current[key] != active[key]:
                     error("state_conflict", task, key + " disagrees with the current-state entry")
-        changed = names("diff", "--name-only", "--no-renames", "-z", "HEAD", "--")
+        # A working-tree edit can cancel a staged change in the combined HEAD
+        # diff. Inspect both boundaries, including an index with no HEAD yet.
+        changed = names("diff", "--cached", "--name-only", "--no-renames", "-z", "--")
+        changed |= names("diff", "--name-only", "--no-renames", "-z", "--")
         changed |= names("ls-files", "--others", "--exclude-standard", "-z")
         if base:
             revision = git_output(root, "rev-parse", "--verify", "--end-of-options", base + "^{commit}").strip().decode("ascii")

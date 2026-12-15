@@ -87,6 +87,26 @@ class CloseoutTests(unittest.TestCase):
         self.assertIn("unexplained_change", self.codes(self.run_check("--base", base)))
         self.assertEqual(self.run_check("--base", base, "--scope", "other.txt")["result"], "passed")
 
+    def test_unstaged_restore_cannot_hide_an_index_change(self):
+        original = (self.root / "active.md").read_bytes()
+        self.write("active.md", "temporary")
+        self.git("add", "active.md")
+        (self.root / "active.md").write_bytes(original)
+        report = self.run_check()
+        self.assertIn("unexplained_change", self.codes(report))
+        self.assertEqual(report["changed_files"], ["active.md"])
+
+    def test_closeout_before_initial_commit(self):
+        self.root = self.root / "new-repo"
+        self.root.mkdir()
+        self.git("init", "-q")
+        for name in ("active.md", "PROGRESS.md"):
+            self.write(name, "Status: idle\nTask: none\nNext: Wait.\n")
+        self.git("add", "active.md")
+        report = self.run_check("--scope", "active.md", "--scope", "PROGRESS.md")
+        self.assertEqual(report["result"], "passed", report)
+        self.assertCountEqual(report["changed_files"], ["active.md", "PROGRESS.md"])
+
     def test_ignored_scratch_is_explicit_and_never_deleted(self):
         self.write(".scratch/owned.txt", "temporary")
         self.assertEqual(self.run_check()["result"], "passed")

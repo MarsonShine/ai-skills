@@ -68,6 +68,8 @@ function run(argv) {
       const srcRect = $.NSMakeRect(0, 0, srcW, srcH);
       const dstRect = $.NSMakeRect(fitted.x, fitted.y, fitted.w, fitted.h);
       img.drawInRectFromRectOperationFraction(dstRect, srcRect, $.NSCompositingOperationSourceOver, 1.0);
+    } else {
+      throw new Error('Failed to decode image: ' + files[i]);
     }
 
     const name = ObjC.unwrap($(files[i]).lastPathComponent);
@@ -75,6 +77,8 @@ function run(argv) {
   }
 
   const data = rep.representationUsingTypeProperties($.NSBitmapImageFileTypeJPEG, $({NSImageCompressionFactor: 0.78}));
-  data.writeToFileAtomically($(output), true);
+  if (!data || !data.length || !data.writeToFileAtomically($(output), true)) {
+    throw new Error('Failed to write contact sheet: ' + output);
+  }
   return output;
 }

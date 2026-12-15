@@ -5,11 +5,11 @@ description: "Generate and save images when the user explicitly chooses Qwen, Da
 
 # Qwen Image Generator
 
-Turn rough image requests into saved local files. Default to doing the work end to end: load preferences, ask only for still-missing settings, write one concrete English prompt, generate sequentially, save immediately, and report the file paths plus the final prompt used.
+Turn rough image requests into saved local files. Default to doing the work end to end: load preferences, ask only for still-missing settings, write one concrete English prompt, generate sequentially, save immediately, and report the verified results.
 
 ## Compatibility
 
-Works best with PowerShell, Node.js 22+, environment variables, and file tools. The PowerShell entry is thin; `scripts/generate_qwen_image.ts` owns the DashScope call, polling, downloads, and JSON output.
+Works best with PowerShell, Node.js 22+, environment variables, and file tools. Install Pillow from `requirements.txt` in the Python 3 environment selected by `QWEN_IMAGE_PYTHON` (default `python`). The script checks the decoder before submission. The PowerShell entry is thin; `scripts/generate_qwen_image.ts` owns the DashScope call, polling, downloads, and JSON output.
 
 ## Runtime layout
 
@@ -17,6 +17,7 @@ Works best with PowerShell, Node.js 22+, environment variables, and file tools. 
 | --- | --- |
 | `scripts/generate_qwen_image.ps1` | Windows entrypoint |
 | `scripts/generate_qwen_image.ts` | DashScope client, polling, downloads, JSON output |
+| `scripts/inspect_image.py` | offline decoding and dimensions |
 | `references/config/extend-schema.md` | `EXTEND.md` keys |
 | `references/config/first-time-setup.md` | optional saved-preference setup |
 | `references/prompting.md` | style presets, prompt shaping, flashcard rules |
@@ -57,9 +58,10 @@ Built-in defaults when neither the request nor `EXTEND.md` overrides them:
 1. Parse the request for subject, style, size, visible text, and output path.
 2. Fill missing values from `EXTEND.md`, then built-in defaults. Explicit request values take precedence.
 3. Ask only for still-missing values that materially change the result.
-4. Write the final prompt in English.
+4. Describe the scene in English. Keep requested visible text verbatim, including its original language.
 5. Prefer project batch wrappers when they already handle reruns or selective regeneration. Otherwise run `scripts/generate_qwen_image.ps1`.
 6. Generate sequentially by default. Only parallelize when the user explicitly asks.
-7. Save each successful result immediately and report the saved path, final prompt, and effective settings.
+7. Read the JSON even on partial failure. Compare `requested`, `returned`, `savedFiles` and `verified` (decodable at the requested dimensions). Review each saved image for the subject, composition and exact lettering. Count visually accepted images separately and flag uninspected items.
+8. Report usable files, gaps, effective settings and the submitted prompt with private material omitted. Omit signed URLs. Partial delivery can still incur charges. Keep successful files and do not submit additional paid generations beyond authorization.
 
 Load `references/prompting.md` when the request needs preset choice, educational-image rules, or prompt-shaping guidance.

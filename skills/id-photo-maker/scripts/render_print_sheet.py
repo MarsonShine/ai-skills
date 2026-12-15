@@ -50,10 +50,19 @@ def build_page_layout(size_spec: dict, page_spec: dict, requested_copies: int | 
 
     photo_width_mm = float(size_spec["width_mm"])
     photo_height_mm = float(size_spec["height_mm"])
-    columns = max(1, math.floor((usable_width_mm + gap_mm) / (photo_width_mm + gap_mm)))
-    rows = max(1, math.floor((usable_height_mm + gap_mm) / (photo_height_mm + gap_mm)))
+    if not all(math.isfinite(v) for v in (margin_mm, gap_mm, photo_width_mm, photo_height_mm)) or (
+        min(margin_mm, gap_mm) < 0 or min(photo_width_mm, photo_height_mm) <= 0
+    ):
+        raise ValueError("Use positive photo dimensions and non-negative margins and gaps.")
+    columns = math.floor((usable_width_mm + gap_mm) / (photo_width_mm + gap_mm))
+    rows = math.floor((usable_height_mm + gap_mm) / (photo_height_mm + gap_mm))
+    if columns < 1 or rows < 1:
+        raise ValueError(f"Photo does not fit {page_spec['label']} at 100% scale.")
     max_copies = columns * rows
-    copies = min(requested_copies, max_copies) if requested_copies else max_copies
+    if requested_copies is not None and not 1 <= requested_copies <= max_copies:
+        raise ValueError(f"{page_spec['label']} fits 1 to {max_copies} copies per sheet, requested "
+                         f"{requested_copies}, shortfall {max(0, requested_copies - max_copies)}.")
+    copies = requested_copies if requested_copies is not None else max_copies
 
     return {
         "columns": columns,
@@ -198,7 +207,10 @@ def main() -> int:
         if args.gap_mm is not None:
             page_spec["gap_mm"] = args.gap_mm
 
-        layout = build_page_layout(size_spec, page_spec, args.copies)
+        try:
+            layout = build_page_layout(size_spec, page_spec, args.copies)
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from exc
         html_payload = render_page_html(
             page_spec=page_spec,
             size_spec=size_spec,

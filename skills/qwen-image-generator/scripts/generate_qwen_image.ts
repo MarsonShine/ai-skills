@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const path = require("node:path");
+const { spawnSync } = require("node:child_process");
 
 type Payload = {
   prompt: string;
@@ -49,7 +50,7 @@ function getBaseUrl(): string {
 }
 
 function normalizeSize(size: string): string {
-  return /^\d+x\d+$/i.test(size) ? size.replace("x", "*") : size;
+  return /^\d+x\d+$/i.test(size) ? size.replace(/x/i, "*") : size;
 }
 
 function newSlug(value: string): string {
@@ -164,19 +165,11 @@ function extractErrorMessage(response: unknown): string {
 
   for (const candidate of candidates) {
     if (typeof candidate === "string" && candidate.trim()) {
-      return candidate.trim();
+      return candidate.trim().replace(/https?:\/\/\S+/gi, "[redacted URL]");
     }
   }
 
-  return safeStringify(response);
-}
-
-function safeStringify(value: unknown): string {
-  try {
-    return JSON.stringify(value);
-  } catch {
-    return String(value);
-  }
+  return "No provider error message.";
 }
 
 async function fetchJson(url: string, init: RequestInit): Promise<unknown> {
@@ -211,11 +204,9 @@ async function pollTask(
   pollIntervalSeconds: number,
 ): Promise<unknown> {
   const deadline = Date.now() + timeoutSeconds * 1000;
-  let lastResponse: unknown = null;
 
   while (Date.now() <= deadline) {
     const response = await fetchJson(`${baseUrl}/tasks/${encodeURIComponent(taskId)}`, { headers });
-    lastResponse = response;
 
     const imageUrls = getImageUrls(response);
     if (imageUrls.length > 0) {
@@ -234,7 +225,7 @@ async function pollTask(
     await sleep(pollIntervalSeconds * 1000);
   }
 
-  throw new Error(`Timed out waiting for DashScope task ${taskId}. Last payload=${safeStringify(lastResponse)}`);
+  throw new Error(`Timed out waiting for DashScope task ${taskId}. Check the existing job before resubmitting.`);
 }
 
 function resolveOutputTargets(baseOutputPath: string, imageCount: number, promptText: string): string[] {
@@ -267,15 +258,29 @@ function resolveOutputTargets(baseOutputPath: string, imageCount: number, prompt
   });
 }
 
-async function downloadFile(url: string, targetPath: string): Promise<void> {
+function inspectImage(input?: Buffer): string {
+  const python = process.env.QWEN_IMAGE_PYTHON || "python";
+  const script = path.join(__dirname, "inspect_image.py");
+  const result = spawnSync(python, ["-B", script, ...(input ? [] : ["--check"])], {
+    input, encoding: "utf8",
+  });
+  if (result.status !== 0) {
+    throw new Error(input ? "Image could not be decoded." : "Set QWEN_IMAGE_PYTHON to Python 3 with Pillow installed.");
+  }
+  return result.stdout.trim();
+}
+
+async function downloadFile(url: string, targetPath: string): Promise<string> {
   const response = await fetch(url);
   if (!response.ok) {
-    throw new Error(`Failed to download generated image (${response.status}): ${url}`);
+    throw new Error(`Download failed (HTTP ${response.status}).`);
   }
 
   const buffer = Buffer.from(await response.arrayBuffer());
+  const dimensions = inspectImage(buffer);
   await fs.mkdir(path.dirname(targetPath), { recursive: true });
-  await fs.writeFile(targetPath, buffer);
+  await fs.writeFile(targetPath, buffer, { flag: "wx" });
+  return dimensions;
 }
 
 function normalizePayload(input: Payload): Required<Payload> {
@@ -316,6 +321,7 @@ function normalizePayload(input: Payload): Required<Payload> {
 async function run(): Promise<void> {
   const payload = normalizePayload(parsePayload());
   const apiKey = getApiKey();
+  inspectImage(); // Check the local decoder before making a billable request.
   const baseUrl = getBaseUrl();
   const normalizedSize = normalizeSize(payload.size);
   const headers = {
@@ -354,17 +360,28 @@ async function run(): Promise<void> {
     imageUrls = getImageUrls(finalResponse);
   }
 
-  if (imageUrls.length === 0) {
-    throw new Error(`DashScope did not return an image URL. Payload=${safeStringify(finalResponse)}`);
-  }
-
   const targets = resolveOutputTargets(payload.outputPath, imageUrls.length, payload.prompt);
   const savedFiles: string[] = [];
+  const issues: string[] = [];
+  let verified = 0;
+  if (imageUrls.length !== payload.count) {
+    issues.push(`Requested ${payload.count} images, returned ${imageUrls.length}.`);
+  }
 
   for (let index = 0; index < imageUrls.length; index += 1) {
     const target = path.resolve(targets[index]);
-    await downloadFile(imageUrls[index], target);
-    savedFiles.push(target);
+    try {
+      const actual = await downloadFile(imageUrls[index], target);
+      savedFiles.push(target);
+      if (actual === normalizedSize) {
+        verified++;
+      } else {
+        issues.push(`Image ${index + 1}: expected ${normalizedSize}, saved ${actual}.`);
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Download failed.";
+      issues.push(`Image ${index + 1}: ${message.replace(/https?:\/\/\S+/gi, "[redacted URL]")}`);
+    }
   }
 
   console.log(
@@ -373,13 +390,17 @@ async function run(): Promise<void> {
         model: payload.model,
         size: normalizedSize,
         taskId,
-        imageUrls,
+        requested: payload.count,
+        returned: imageUrls.length,
         savedFiles,
+        verified,
+        issues,
       },
       null,
       2,
     ),
   );
+  if (issues.length) process.exitCode = 1;
 }
 
 async function main(): Promise<void> {

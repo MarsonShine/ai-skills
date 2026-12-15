@@ -1,7 +1,17 @@
 # Install State
 
-Source and cache compared: 2026-12-14
-Last verified Codex installation: 2026-12-14, plugin version `0.2.0+codex.20261214032659`
+Source and cache compared: 2026-12-15
+Last verified Codex installation: 2026-12-15, plugin version `0.2.0+codex.20261215033128`
+
+## December 15 installation
+
+The [workflow review](../workspaces/five-repo-review/README.md) changed 24 skill directories, including one evaluation-only change to the C# checklist. The updated Codex package was installed from a local release snapshot of the working tree on main at `7e1e389` plus the pending changes. The installation used a temporary marketplace source override to exclude Git history and scratch files. The registered source still points to this checkout.
+
+The CLI reported the installed version enabled. All 175 files under `skills/` and the plugin manifest matched the local source by SHA-256. A new app server with `skills/list` and `forceReload` returned all 30 enabled skill names and their current package paths in each of five checkouts, with zero discovery errors. Start a new chat to pick up the latest instructions. The Qwen workflow checks for Python and Pillow before making a request.
+
+The user Harness installation now matches the eight v3 engine and template files. Four project-root `AGENTS.md` files use the generated v3 block. Project-owned bytes and line endings were preserved. The existing Copilot adapters remain at v2, so `check` warns about those adapters. The v3 `status`, `check` and `tasks` commands were verified on all four projects.
+
+The 30 project skill paths in each of Copilot, dsh and WorkBuddy still resolve to this checkout. Resolution on disk does not demonstrate an active session reload.
 
 ## December 14 sync
 
@@ -53,7 +63,7 @@ Verified 2026-12-02: all 29 repository skills resolve through directory junction
 
 DeepSeek Harness loads user skills from `%USERPROFILE%\.dsh\skills`. Other hosts may use the plugin entry, junctions, or their own skill directory.
 
-## Harness Kit
+## Harness Kit history
 
 Installed 2026-10-21 from the `bootstrap-harness` templates and script at `main` `01e10ac`:
 

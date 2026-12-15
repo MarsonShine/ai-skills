@@ -30,8 +30,8 @@ Works best on Windows with PowerShell, Node.js 22+, Pandoc, and Microsoft Edge o
    - `compact` for one-page handouts or summaries
    - `default` for general reports and notes
 3. If the user wants repeatability, copy the script, wrapper, CSS preset, and example config into the workspace.
-4. Fill the config and run `scripts/export_markdown_pdf.ps1`.
-5. Verify the PDF opens, then render or preview the affected pages to check clipping, page breaks, fonts, and images. A non-empty file alone does not prove a usable export; report when visual inspection is unavailable.
+4. Fill the config and run `scripts/export_markdown_pdf.ps1`. Use `-WorkDir` for the directory containing relative config, document, CSS and resource paths. It defaults to the current directory.
+5. Verify the PDF opens, then render or preview the affected pages to check clipping, page breaks, fonts, and images. Check the first and last text, table headers, image details and requested page count at the intended reading scale. Report any limits on visual inspection.
 
 ## Config shape
 
@@ -52,5 +52,5 @@ Use `preset` for built-in styles. Use `css` when a preset cannot express the req
 ## Output rules
 
 - Prefer PDFs next to the source files unless the user asked for another location.
-- Keep styles print-safe and boring.
+- Preserve the wording during export. Adjust layout first. If the page limit conflicts with legibility, keep all content and explain the trade-off. Only shorten text when the user authorized editing.
 - Surface Pandoc, browser, or missing-file errors directly.

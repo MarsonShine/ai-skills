@@ -81,19 +81,15 @@ def read_prompt(args: argparse.Namespace) -> str:
 def resolve_credentials(args: argparse.Namespace) -> tuple[str, str, Path]:
     env_file = Path(args.env_file).expanduser().resolve() if args.env_file else default_env_file()
 
-    access_key = args.access_key or os.environ.get("LIBLIB_ACCESS_KEY")
-    secret_key = args.secret_key or os.environ.get("LIBLIB_SECRET_KEY")
-
-    if not (access_key and secret_key):
-        saved_access_key, saved_secret_key = read_credentials(env_file)
-        access_key = access_key or saved_access_key
-        secret_key = secret_key or saved_secret_key
+    access_key, secret_key = read_credentials(
+        env_file, access_key=args.access_key, secret_key=args.secret_key
+    )
 
     prompted = False
     if not (access_key and secret_key):
         if not sys.stdin.isatty():
             raise SystemExit(
-                f"Liblib credentials are missing. Ask the user for AccessKey/SecretKey or save them in {env_file}."
+                f"Liblib credentials are missing. Configure both keys locally in the environment or {env_file}."
             )
         access_key, secret_key = prompt_for_credentials()
         prompted = True

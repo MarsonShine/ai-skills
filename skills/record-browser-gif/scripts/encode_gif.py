@@ -194,10 +194,8 @@ def main() -> None:
         abort(f"all frames must have identical dimensions, got {sorted(dimensions)}")
 
     output.parent.mkdir(parents=True, exist_ok=True)
-    if output.exists() and args.force:
-        output.unlink()
-
-    with tempfile.TemporaryDirectory(prefix="browser-gif-") as temp_dir:
+    with tempfile.TemporaryDirectory(prefix=".browser-gif-", dir=output.parent) as temp_dir:
+        candidate = Path(temp_dir) / "candidate.gif"
         manifest = Path(temp_dir) / "frames.ffconcat"
         write_manifest(manifest, frames, holds)
         filters = (
@@ -224,13 +222,23 @@ def main() -> None:
             "-t",
             f"{expected_duration:.6f}",
             "-n",
-            str(output),
+            str(candidate),
         ]
         try:
             subprocess.run(command, check=True)
         except subprocess.CalledProcessError as error:
             abort(f"ffmpeg exited with status {error.returncode}")
 
+        summary = verify(candidate, ffprobe, args, expected_duration)
+        if args.force:
+            candidate.replace(output)
+        else:
+            with output.open("xb") as destination, candidate.open("rb") as source:
+                shutil.copyfileobj(source, destination)
+    print(json.dumps({**summary, "output": str(output), "sourceFrames": len(frames)}, indent=2, sort_keys=True))
+
+
+def verify(output: Path, ffprobe: str, args: argparse.Namespace, expected_duration: float) -> dict:
     report = probe(ffprobe, output, count_frames=True)
     stream = first_stream(report, output)
     width = integer_field(stream, "width", output)
@@ -253,22 +261,10 @@ def main() -> None:
     if byte_size > args.max_bytes:
         abort(f"output is {byte_size} bytes, above --max-bytes {args.max_bytes}")
 
-    print(
-        json.dumps(
-            {
-                "bytes": byte_size,
-                "durationSeconds": actual_duration,
-                "encodedFrames": encoded_frames,
-                "fps": args.fps,
-                "height": height,
-                "output": str(output),
-                "sourceFrames": len(frames),
-                "width": width,
-            },
-            indent=2,
-            sort_keys=True,
-        )
-    )
+    return {
+        "bytes": byte_size, "durationSeconds": actual_duration, "encodedFrames": encoded_frames,
+        "fps": args.fps, "height": height, "width": width,
+    }
 
 
 if __name__ == "__main__":

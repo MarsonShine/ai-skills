@@ -7,13 +7,15 @@ description: "Verify or land dependent GitHub pull requests in one repository, w
 
 Let GitHub's stack object own ordering, checks, retargeting, and merge state. Do not imitate stack semantics by merging and manually retargeting individual pull requests.
 
+Identify the requested scope first. Verification is read-only. Linking, synchronization, landing and branch cleanup each require authority covering that action. A verification request ends with the preflight report.
+
 ## Preflight
 
-1. Require official `gh stack` support. If unavailable, stop rather than falling back to per-PR merges.
+1. Check official `gh stack` support. If unavailable, use accessible read-only metadata to report the dependency chain and checks. Mark official stack state unverified and stop before any mutation.
 2. Fetch live metadata for every candidate: repository, author, state, draft status, base, exact head, review decision, mergeability, and checks.
 3. Confirm every head branch is in the same repository and establish the bottom-to-top dependency chain from live bases.
 4. Query GitHub's stack object and verify one stack number, trunk, membership, order, and positions. Paginate entries when necessary.
-5. If the live chain and official stack conflict, or multiple stack objects are involved, ask the user before changing anything.
+5. Report gaps or conflicts. For an authorized change, resolve ambiguous membership, conflicting order or multiple stacks with the user before proceeding. Refresh heads and relevant gates before each mutation. Reassess if they changed.
 
 ## Link and Synchronize
 
@@ -33,6 +35,6 @@ Immediately before merging, re-query the stack and require every selected PR to 
 
 ## Verify
 
-Wait until every selected PR reports merged; queued is not complete. For a partial landing, verify remaining layers still form the expected stack and recheck their heads and CI. Delete branches only in a separate pass after confirming no open PR still uses each branch as a base.
+Monitor within the agreed time or available execution budget. Count only PRs confirmed merged. If still queued at the limit, report the pending PRs and the next read-only check without resubmitting. For a partial landing, verify remaining layers still form the expected stack and recheck their heads and CI. Delete branches only with separate cleanup authorization after confirming no open PR still uses each branch as a base.
 
 Report the verified order, exact heads before mutation, synchronization performed, checks rerun, merged PRs, remaining stack, and any branches intentionally retained.

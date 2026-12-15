@@ -23,7 +23,10 @@ jobs:
           python-version: "3.12"
 
       - name: Validate catalog and frontmatter
-        run: python scripts/check_skill_catalog.py
+        run: |
+          python scripts/check_skill_catalog.py
+          python -m pip install PyYAML
+          python -B scripts/test_skill_catalog.py
 
       - name: Validate installable package contents
         run: python scripts/check_skill_package.py
@@ -63,3 +66,12 @@ jobs:
 
       - name: Smoke local image tools
         run: python -B scripts/smoke_image_tools.py
+
+      - name: Check offline media workflows and disk accounting
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          python -B scripts/test_media_tools.py
+          pwsh -NoProfile -File scripts/test_windows_disk.ps1

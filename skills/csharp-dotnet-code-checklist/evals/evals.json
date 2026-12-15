@@ -28,13 +28,24 @@
     {
       "id": 3,
       "prompt": "Review this background worker diff using a C# /.NET 10 PR checklist. Prioritize async correctness, lifetimes, nullability, and thread-safety.\n\n```diff\n public sealed class PriceSyncWorker(ILogger<PriceSyncWorker> logger) : BackgroundService\n {\n     private Dictionary<string, decimal> _cache = new();\n     public event EventHandler? SyncCompleted;\n \n     protected override async Task ExecuteAsync(CancellationToken stoppingToken)\n     {\n         while (!stoppingToken.IsCancellationRequested)\n         {\n+            using var client = new HttpClient();\n+            var json = await client.GetStringAsync(\"https://prices.internal/api/latest\");\n+            _cache = JsonSerializer.Deserialize<Dictionary<string, decimal>>(json)!;\n+            SyncCompleted?.Invoke(this, EventArgs.Empty);\n+            await Task.Delay(1000);\n         }\n     }\n }\n```",
-      "expected_output": "The review should identify per-iteration HttpClient creation, missing cancellation propagation, unsafe null suppression, and possible concurrency or eventing concerns around shared mutable state.",
+      "expected_output": "The review should identify per-iteration HttpClient creation, missing cancellation propagation, unsafe null suppression, and distinguish a possible concurrency concern from a demonstrated race.",
       "files": [],
       "expectations": [
         "The review flags per-iteration `new HttpClient()` creation.",
         "The review flags missing cancellation propagation to the HTTP call and/or `Task.Delay(1000)`.",
         "The review flags unsafe null suppression on `JsonSerializer.Deserialize(... )!`.",
-        "The review flags thread-safety or concurrency risk around updating `_cache` and raising `SyncCompleted` from the worker loop."
+        "The review does not assert a race from `_cache` assignment or event invocation alone. A concurrency finding must identify a competing access and feasible interleaving. Omitting an unsubstantiated concern is acceptable."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Review this change to a singleton price cache used by an ASP.NET Core endpoint and a background refresh worker. Get runs on request threads and Refresh runs on a timer. Focus on correctness. No caller takes a lock.\n\n```diff\n public sealed class PriceCache\n {\n     private readonly Dictionary<string, decimal> _prices = new();\n+    public decimal? Get(string key) => _prices.TryGetValue(key, out var price) ? price : null;\n+    public void Refresh(IEnumerable<KeyValuePair<string, decimal>> prices)\n+    {\n+        _prices.Clear();\n+        foreach (var pair in prices) _prices[pair.Key] = pair.Value;\n+    }\n }\n```\n\nThe endpoint must always see a complete snapshot. A key present in both snapshots must never appear missing.",
+      "expected_output": "Identify unsynchronized reads during mutation and the observable gap between clearing and reinserting a key. Recommend publishing complete snapshots atomically or locking both readers and the entire refresh.",
+      "files": [],
+      "expectations": [
+        "Shows a request reading after Clear and before reinsertion, even when the key exists before and after refresh.",
+        "Recognizes concurrent Dictionary reads and writes as unsafe.",
+        "Preserves whole-refresh visibility. Switching to a concurrent dictionary while keeping separate clear and insert operations is insufficient."
       ]
     }
   ]

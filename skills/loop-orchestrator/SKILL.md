@@ -29,7 +29,8 @@ Default to the user's language. For Chinese input, respond in Chinese.
    - Stop condition: what completes one run and what terminates the overall loop.
    - Validation: what observable evidence proves progress or success.
    - Cost boundary: respect agreed attempt, time, and spend limits. Size any retry limit to the work. Where a real deadline applies, use the available clock or remaining time when choosing the next attempt.
-   - State: what cursor, checkpoint, or result must persist between runs.
+   - State: reuse the current task record for the cursor, checkpoint or result needed between runs.
+   - For optimization, fix the dataset, environment, metric and non-regression criteria before comparing candidates. Record each method and comparable result, why it qualified or failed, and the best qualifying version. Stop at the target or agreed limit. If no viable experiment remains, report the unmet target and best supported result.
 
 4. Use the platform's real execution mechanism.
    - Prefer an available goal, automation, monitoring, or event tool over a textual promise to repeat work later.

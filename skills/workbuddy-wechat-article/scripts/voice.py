@@ -624,6 +624,8 @@ def analyze(
     document: dict[str, Any],
     profile: dict[str, Any] | None = None,
     scene: str | None = None,
+    *,
+    requested: list[str] | None = None,
 ) -> dict[str, Any]:
     blocks_list = document["blocks"]
     units = blocks.iter_units(blocks_list)
@@ -664,13 +666,25 @@ def analyze(
     short_ratio = rhythm_stats.get("short_ratio", 0.0)
     cv = rhythm_stats.get("cv", 0.0)
     sensory = next(item["value"] for item in positives if item["code"] == "sensory_per100")
-    human_score = round(
-        35 * min(1.0, detail / 2.0)
-        + 20 * min(1.0, first_person / 0.30)
-        + 20 * min(1.0, short_ratio / 0.35)
-        + 15 * min(1.0, cv / 0.55)
-        + 10 * min(1.0, sensory / 1.5)
-    )
+    preferences = (profile or {}).get("voice") or {}
+    factors = {
+        "detail_density": (35, detail / 2.0),
+        "first_person_ratio": (20, first_person / 0.30),
+        "short_sentence_ratio": (20, short_ratio / 0.35),
+        "sentence_cv": (15, cv / 0.55),
+        "sensory_per100": (10, sensory / 1.5),
+    }
+    skipped = set()
+    if preferences.get("person") == "persona_third":
+        skipped.add("first_person_ratio")
+    if preferences.get("sentence_len") == "long":
+        skipped.add("short_sentence_ratio")
+    for metric in positives:
+        if metric["code"] in skipped:
+            metric.update(level="skip", baseline=None, message="按作者偏好仅记录，不参与评分")
+    active = [pair for code, pair in factors.items() if code not in skipped]
+    human_score = round(sum(weight * min(1.0, value) for weight, value in active)
+                        * 100 / sum(weight for weight, _ in active))
     final = round(0.6 * ai_score + 0.4 * human_score)
     index = 0
     for candidate, threshold in enumerate((85, 70, 55)):
@@ -744,7 +758,7 @@ def analyze(
         for cluster in clusters
     ]
 
-    targets = _targets(units, signals)
+    targets = _targets(units, signals, requested or [])
     sentence_count = len(blocks.sentences_of(units))
     paragraph_count = len([unit for unit in units if unit.block_type in {"p", "lead"}])
     return {
@@ -771,7 +785,7 @@ def analyze(
     }
 
 
-def _targets(units: list[blocks.Unit], signals: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _targets(units: list[blocks.Unit], signals: list[dict[str, Any]], requested: list[str]) -> list[dict[str, Any]]:
     sentences = {sentence.sentence_id: sentence for sentence in blocks.sentences_of(units)}
     sentence_codes = {
         "hard_word", "soft_word", "em_dash", "neg_parallel", "triple_parallel", "empty_ending",
@@ -780,6 +794,12 @@ def _targets(units: list[blocks.Unit], signals: list[dict[str, Any]]) -> list[di
     for signal in signals:
         if signal.get("penalized") and signal["sentence_id"] and signal["code"] in sentence_codes:
             grouped.setdefault(signal["sentence_id"], []).append(signal)
+    for sentence_id in requested:
+        if sentence_id not in sentences:
+            raise ValueError("作者点名的句子不存在，请按当前稿件核对句子 ID。")
+        if sentences[sentence_id].quoted:
+            raise ValueError("点名句为引语，请核对原话，勿自动改写。")
+        grouped.setdefault(sentence_id, [])
     result = []
     for sentence_id, items in grouped.items():
         sentence = sentences.get(sentence_id)
@@ -800,6 +820,7 @@ def _targets(units: list[blocks.Unit], signals: list[dict[str, Any]]) -> list[di
         result.append(
             {
                 "sentence_id": sentence_id,
+                "author_requested": sentence_id in requested,
                 "block_index": sentence.block_index,
                 "field": sentence.field,
                 "sentence_index": sentence.index,

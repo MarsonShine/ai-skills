@@ -1,0 +1,44 @@
+[
+  {
+    "id": "G",
+    "before": "c574648450cfd86cbe4b727fcdd27a4fa69ea26a7b4ce449e8b4236aac4aecbc",
+    "candidate": "bb823582dc303e09b2f70fa4b937d2c50b153a4c58e52d043d9e8a944f9ecaf8",
+    "candidate_arm": "pine"
+  },
+  {
+    "id": "L",
+    "before": "26dd1df975db25cc859417753ab25d354d63a4a18b2ba811097e7ae75e5fce1c",
+    "candidate": "8a7584d570f52c58c3dfcc0cc5d31c2ca1037ef4016b843fdd498099299464e8",
+    "candidate_arm": "pine"
+  },
+  {
+    "id": "S",
+    "before": "d372d72758ff10e5e630ac3df13d35afb8ac436a4bf973066ed2e4764d5ca2a7",
+    "candidate": "07ecfb0394a0ecb186a087f630ccce779c986f687d7f7e4b4c1ce9b407745ae3",
+    "candidate_arm": "elm"
+  },
+  {
+    "id": "T",
+    "before": "e287174be02de1c3ef3528bf5ffd38d2187aabec2365b8316bf9f0e3885ee422",
+    "candidate": "3456523719a5322a76d6ac0123db89fe9577375d245420a5798e3a1b2009db26",
+    "candidate_arm": "elm"
+  },
+  {
+    "id": "V",
+    "before": "19fe4a0a1a1dff027da898729df7cdd8770a57ba010d2c914e447dfade2d084d",
+    "candidate": "27d8fe3d5a3c460b0a91d9a5b843c745c555cef8851179da9e651a2ec527abf3",
+    "candidate_arm": "pine"
+  },
+  {
+    "id": "D",
+    "before": "73ae2d74bf39832365f55663c04b389fd8bb0ac0ec920c1ccc2145ee523f3805",
+    "candidate": "a867628f447e900d5e0cdba732849c2837ee5654a6705e8396cc39224c7b69b3",
+    "candidate_arm": "elm"
+  },
+  {
+    "id": "X",
+    "before": "bc629eef648774b321a28533d077aff3d843e1dd5b8000e15d7b6859af494528",
+    "candidate": "f6e7bb01ad2a56fc6ec069bb8ee1202249e33b0a3011ef8f058b75f951cc8dad",
+    "candidate_arm": "elm"
+  }
+]

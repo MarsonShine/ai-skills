@@ -56,6 +56,11 @@ function Invoke-NativeText {
     }
 }
 
+function Test-TargetDrive {
+    param([string]$Path)
+    return [IO.Path]::GetPathRoot([IO.Path]::GetFullPath($Path)) -eq $driveRoot
+}
+
 function Measure-PathUsage {
     param(
         [Parameter(Mandatory)]
@@ -69,7 +74,10 @@ function Measure-PathUsage {
     $fullPath = [System.IO.Path]::GetFullPath($expanded)
 
     try {
-        if (-not (Test-Path -LiteralPath $fullPath)) {
+        if (-not (Test-TargetDrive $fullPath)) {
+            return [pscustomobject]@{ id = $Id; path = $fullPath; bytes = $null; status = 'other-drive' }
+        }
+        if (-not (Test-Path -LiteralPath $fullPath -ErrorAction Stop)) {
             return [pscustomobject]@{
                 id = $Id
                 path = $fullPath
@@ -84,6 +92,19 @@ function Measure-PathUsage {
         }
 
         $item = Get-Item -LiteralPath $fullPath -Force
+        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            return [pscustomobject]@{
+                id = $Id
+                path = $fullPath
+                exists = $true
+                kind = 'reparse-point'
+                bytes = $null
+                files = $null
+                directories = $null
+                status = 'skipped-reparse-point'
+                exitCode = 0
+            }
+        }
         if (-not $item.PSIsContainer) {
             return [pscustomobject]@{
                 id = $Id
@@ -98,30 +119,16 @@ function Measure-PathUsage {
             }
         }
 
-        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
-            return [pscustomobject]@{
-                id = $Id
-                path = $fullPath
-                exists = $true
-                kind = 'reparse-point'
-                bytes = [int64]0
-                files = [int64]0
-                directories = [int64]0
-                status = 'skipped-reparse-point'
-                exitCode = 0
-            }
-        }
-
         $auditTarget = Join-Path ([System.IO.Path]::GetPathRoot($fullPath)) '__windows_disk_audit_target__'
         $raw = & robocopy.exe $fullPath $auditTarget /L /S /BYTES /XJ /R:0 /W:0 /NFL /NDL /NJH /NP 2>&1
         $exitCode = $LASTEXITCODE
         $text = $raw -join "`n"
-        $bytesMatch = [regex]::Match($text, '(?m)^\s*Bytes\s*:\s*(\d+)')
-        $filesMatch = [regex]::Match($text, '(?m)^\s*Files\s*:\s*(\d+)')
-        $dirsMatch = [regex]::Match($text, '(?m)^\s*Dirs\s*:\s*(\d+)')
+        $bytesMatch = [regex]::Match($text, '(?m)^\s*(?:Bytes|字节)\s*[:：]\s*(\d+)(?=\s|$)')
+        $filesMatch = [regex]::Match($text, '(?m)^\s*(?:Files|文件)\s*[:：]\s*(\d+)(?=\s|$)')
+        $dirsMatch = [regex]::Match($text, '(?m)^\s*(?:Dirs|目录)\s*[:：]\s*(\d+)(?=\s|$)')
 
         $status = if (-not $bytesMatch.Success) {
-            'inaccessible'
+            if ($exitCode -ge 8) { 'inaccessible' } else { 'unparsed' }
         }
         elseif ($exitCode -ge 8) {
             'partial'
@@ -135,24 +142,25 @@ function Measure-PathUsage {
             path = $fullPath
             exists = $true
             kind = 'directory'
-            bytes = if ($bytesMatch.Success) { [int64]$bytesMatch.Groups[1].Value } else { [int64]0 }
-            files = if ($filesMatch.Success) { [int64]$filesMatch.Groups[1].Value } else { [int64]0 }
-            directories = if ($dirsMatch.Success) { [int64]$dirsMatch.Groups[1].Value } else { [int64]0 }
+            bytes = if ($bytesMatch.Success) { [int64]$bytesMatch.Groups[1].Value } else { $null }
+            files = if ($filesMatch.Success) { [int64]$filesMatch.Groups[1].Value } else { $null }
+            directories = if ($dirsMatch.Success) { [int64]$dirsMatch.Groups[1].Value } else { $null }
             status = $status
             exitCode = $exitCode
         }
     }
     catch {
+        $failureStatus = if ($_.Exception -is [UnauthorizedAccessException]) { 'inaccessible' } else { 'error' }
         $scanWarnings.Add("Failed to inspect ${fullPath}: $($_.Exception.Message)")
         return [pscustomobject]@{
             id = $Id
             path = $fullPath
             exists = $null
             kind = 'unknown'
-            bytes = [int64]0
-            files = [int64]0
-            directories = [int64]0
-            status = 'error'
+            bytes = $null
+            files = $null
+            directories = $null
+            status = $failureStatus
             exitCode = -1
         }
     }
@@ -172,7 +180,7 @@ function Get-TopChildDirectoryUsage {
             return @()
         }
 
-        $rows = foreach ($child in Get-ChildItem -LiteralPath $ParentPath -Directory -Force -ErrorAction SilentlyContinue) {
+        $rows = foreach ($child in Get-ChildItem -LiteralPath $ParentPath -Directory -Force -ErrorAction Stop) {
             if ($child.Attributes -band [IO.FileAttributes]::ReparsePoint) {
                 continue
             }
@@ -189,6 +197,9 @@ function Get-TopChildDirectoryUsage {
 }
 
 function Get-VscodeObsoleteExtensions {
+    if (-not (Test-TargetDrive $profileRoot)) {
+        return [pscustomobject]@{ totalBytes = $null; folders = @(); status = 'other-drive' }
+    }
     $extensionRoot = Join-Path $profileRoot '.vscode-insiders\extensions'
     $obsoleteFile = Join-Path $extensionRoot '.obsolete'
     if (-not (Test-Path -LiteralPath $obsoleteFile)) {
@@ -197,19 +208,26 @@ function Get-VscodeObsoleteExtensions {
 
     try {
         $obsolete = Get-Content -LiteralPath $obsoleteFile -Raw | ConvertFrom-Json
-        $folders = foreach ($property in $obsolete.PSObject.Properties) {
+        $folders = @(foreach ($property in $obsolete.PSObject.Properties) {
             $candidate = Join-Path $extensionRoot $property.Name
             if (Test-Path -LiteralPath $candidate) {
                 Measure-PathUsage -Id "vscode-obsolete:$($property.Name)" -Path $candidate
             }
-        }
+        })
 
-        $total = [int64](($folders | Measure-Object bytes -Sum).Sum)
-        return [pscustomobject]@{ totalBytes = $total; folders = @($folders); status = 'complete' }
+        $measured = @($folders | Where-Object { $_.status -eq 'complete' })
+        $partial = @($folders | Where-Object { $_.status -ne 'complete' }).Count -gt 0
+        $total = if ($measured.Count) { [int64](($measured | Measure-Object bytes -Sum).Sum) }
+                 elseif (-not $partial) { [int64]0 }
+        return [pscustomobject]@{
+            totalBytes = $total
+            folders = @($folders)
+            status = if ($partial) { 'partial' } else { 'complete' }
+        }
     }
     catch {
         $scanWarnings.Add("Failed to read VS Code obsolete extensions: $($_.Exception.Message)")
-        return [pscustomobject]@{ totalBytes = [int64]0; folders = @(); status = 'error' }
+        return [pscustomobject]@{ totalBytes = $null; folders = @(); status = 'error' }
     }
 }
 
@@ -305,7 +323,9 @@ $knownTargetDefinitions = @(
 )
 
 $knownTargets = foreach ($definition in $knownTargetDefinitions) {
-    Measure-PathUsage -Id $definition.id -Path $definition.path
+    if (Test-TargetDrive $definition.path) {
+        Measure-PathUsage -Id $definition.id -Path $definition.path
+    }
 }
 
 $rootFiles = @(Get-ChildItem -LiteralPath $driveRoot -File -Force -ErrorAction SilentlyContinue |
@@ -331,6 +351,7 @@ if ($Mode -eq 'Full') {
     )
 
     $fullDirectoryGroups = foreach ($parent in $parents) {
+        if (-not (Test-TargetDrive $parent)) { continue }
         [pscustomobject]@{
             parent = $parent
             children = @(Get-TopChildDirectoryUsage -ParentPath $parent -Limit $Top)
@@ -353,7 +374,7 @@ $nativeEvidence = [pscustomobject]@{
 }
 
 $result = [pscustomobject]@{
-    schemaVersion = 1
+    schemaVersion = 2
     generatedAtUtc = [DateTime]::UtcNow.ToString('o')
     computerName = $env:COMPUTERNAME
     mode = $Mode

@@ -469,7 +469,7 @@ def style_contract(profile: dict[str, Any]) -> str:
         f"{member['nickname']}（{member['relation']}"
         + (f"，{member['age']}岁" if "age" in member else "")
         + "）"
-        for member in profile["family"]["members"]
+        for member in profile["family"]["members"] if profile["family"]["ok_to_write"]
     ]
     lines = [
         f"署名：{profile['identity']['name']}"
@@ -496,7 +496,7 @@ def style_contract(profile: dict[str, Any]) -> str:
     if taboo["avoid_tone"]:
         lines.append("避免语气： " + "、".join(taboo["avoid_tone"]))
     if taboo["private"]:
-        lines.append("不写进文章： " + "、".join(taboo["private"]))
+        lines.append("隐私用词由本机档案筛查，交付前检查公开字段。")
     if voice["signature"] or voice["signoff"]:
         lines.append("落款：" + voice["signature"] + (" / " + voice["signoff"] if voice["signoff"] else ""))
     return "\n".join(lines)

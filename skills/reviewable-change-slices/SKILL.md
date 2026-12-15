@@ -20,22 +20,20 @@ Apply this workflow only when at least one activation signal is present:
 
 A migration can require a staged rollout for compatibility. Use the ordinary implementation workflow when the request specifies deployment phases alone.
 
-Once activated, default to one validated slice per turn. If the user explicitly requests multiple slices in one pass, keep the slice and commit boundaries but continue through the authorized set before reporting.
+For planning alone, return the ledger and first ready slice without editing. For implementation, identify the authorized set, any human checkpoints and whether commits were requested. A ledger alone creates no checkpoint. Stop at each requested review or after a requested single slice. Otherwise validate and continue through the authorized set.
 
 ## Workflow
 
 1. Read the repository instructions and inspect the relevant code, tests, current diff, and user-provided plan.
 2. Separate the work by responsibility, observable behavior, dependency order, and rollback boundary. Keep code and its necessary validation evidence in the same slice, including any test changes needed to establish that evidence.
-3. Present a compact slice ledger for the overall request. For every slice, state its purpose, proposed commit title, acceptance check, and dependencies. Expand only the next slice unless the user authorized a multi-slice pass.
+3. Present a compact slice ledger for the overall request. For every slice, state its purpose, proposed commit title, acceptance check, and dependencies. Detail the next ready slice.
 4. Select exactly one ready slice. State its included scope, explicit exclusions, validation, and review budget before editing.
 5. Implement only that slice. Do not absorb adjacent cleanup, formatting, renames, dependency upgrades, or another backlog item.
-6. Run the smallest sufficient deterministic validation. Repair failures caused by the active slice, but do not switch to a different slice when blocked.
+6. Run the smallest sufficient deterministic validation. Repair failures caused by this slice. Mark a blocked slice and its dependents pending. Continue independent authorized work within the current checkpoint.
 7. Create a commit only when the user explicitly authorized committing. Generic requests to fix, implement, or continue do not grant commit permission.
    - With authorization: stage only the slice, inspect the staged diff, create one commit, and report its hash.
    - Without authorization: leave the validated slice uncommitted and provide the proposed commit title. Do not stage files merely for presentation.
-8. Deliver the slice report and end the turn unless the user explicitly authorized multiple slices in the current pass. With that authorization, repeat steps 4–7 for each ready slice and provide one final ledger showing every completed commit and validation result.
-
-For a plan-only request that includes an activation signal, produce the compact slice ledger, identify the first ready slice, and stop without changing files.
+8. Repeat steps 4–7 up to the agreed checkpoint or end of scope. Report each result and any commits in one ledger.
 
 Read [references/slicing-rules.md](references/slicing-rules.md) when the boundary is ambiguous, the change crosses layers, the plan has more than three responsibilities, or a candidate slice exceeds the default review budget.
 

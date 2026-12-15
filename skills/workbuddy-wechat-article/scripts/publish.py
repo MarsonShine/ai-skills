@@ -9,6 +9,7 @@ says ``lossless: false`` whenever pixels changed.
 from __future__ import annotations
 
 import hashlib
+from html.parser import HTMLParser
 import json
 import os
 from pathlib import Path
@@ -159,8 +160,15 @@ def download(url: str, target: Path) -> None:
     target.write_bytes(data)
 
 
-def confirm_code(account: str, action: str, version: str) -> str:
-    return hashlib.sha256(f"{account}|{action}|{version}".encode("utf-8")).hexdigest()[:12]
+def confirm_code(account: str, action: str, version: str, media_id: str | None = None) -> str:
+    if action == "update" and media_id and media_id.strip():
+        # This publisher updates the first article only. Bind the same index as draft/update.
+        target = json.dumps([account, action, version, media_id, 0])
+    elif action == "draft" and media_id is None:
+        target = f"{account}|{action}|{version}"
+    else:
+        raise ConfigError("更新草稿需提供 --media-id，新建草稿请移除该参数。")
+    return hashlib.sha256(target.encode("utf-8")).hexdigest()[:12]
 
 
 def bundle_payload(bundle: dict[str, Any]) -> dict[str, Any]:
@@ -239,6 +247,69 @@ def _render_final(bundle: dict[str, Any], mapping: dict[str, str]) -> tuple[str,
     return article, warnings
 
 
+class _Content(HTMLParser):
+    def __init__(self, html: str):
+        super().__init__()
+        self.images = []
+        self.text = [[]]
+        self.feed(html)
+        self.close()
+        self.segments = [" ".join("".join(chunk).split()) for chunk in self.text]
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "img":
+            values = dict(attrs)
+            self.images.append(values.get("data-src") or values.get("src") or "")
+            self.text.append([])
+
+    def handle_data(self, data):
+        if data.strip():
+            self.text[-1].append(data)
+
+
+def _evidence(article: dict[str, Any]) -> dict[str, str]:
+    content = _Content(article["content"])
+    values = {
+        "title_matches": article.get("title"),
+        "author_matches": article.get("author") or "",
+        "digest_matches": article.get("digest") or "",
+        "thumb_matches": article.get("thumb_media_id"),
+        "text_matches": content.segments,
+        "images_match": content.images,
+    }
+    return {key: hashlib.sha256(json.dumps(value).encode()).hexdigest() for key, value in values.items()}
+
+
+def _readback(token: str, media_id: str, expected: dict[str, str]) -> dict[str, Any]:
+    try:
+        news = _request_json("draft/get", {"media_id": media_id}, token).get("news_item")
+    except WechatError:
+        return {"ok": False, "error": "草稿回读失败，请按原编号补读。"}
+    if not isinstance(news, list) or not news or not isinstance(news[0], dict):
+        return {"ok": False, "error": "草稿回读缺少首篇图文。"}
+    item = news[0]
+    if not isinstance(item.get("content"), str):
+        return {"ok": False, "error": "草稿回读缺少正文。"}
+    checks = {key: expected.get(key) == digest for key, digest in _evidence(item).items()}
+    return {"ok": all(checks.values()), **checks, "content_chars": len(item["content"])}
+
+
+def status(receipt: str | Path, account: str, *, appid: str | None = None,
+           secret: str | None = None) -> dict[str, Any]:
+    """Retry only draft/get. The receipt describes the original write even after a new preview."""
+    saved = json.loads(Path(receipt).read_text(encoding="utf-8-sig"))
+    if (not isinstance(saved, dict) or saved.get("account") != account or not saved.get("media_id")
+            or not isinstance(saved.get("expected"), dict) or not saved.get("version")):
+        raise ConfigError("回读记录无效或与目标账号不匹配。")
+    chosen_appid, chosen_secret = credentials(appid, secret)
+    if chosen_appid != account:
+        raise ConfigError("目标账号与本机凭据不一致。")
+    readback = _readback(stable_token(chosen_appid, chosen_secret), saved["media_id"], saved["expected"])
+    return {"ok": readback["ok"], "media_id": saved["media_id"], "version": saved["version"],
+            "account": account, "draft_readback": readback,
+            **({} if readback["ok"] else {"code": 8, "error": "原草稿未核验通过，请在后台核对。"})}
+
+
 def draft(
     workdir: str | Path,
     account: str,
@@ -255,9 +326,9 @@ def draft(
     if action == "update" and not media_id:
         raise ConfigError("更新草稿需要 --media-id")
     bundle, root = load_bundle(workdir)
-    expected = confirm_code(account, action, bundle["version"])
+    expected = confirm_code(account, action, bundle["version"], media_id)
     if confirmed != expected:
-        raise ConfigError("确认码与当前预览、账号或操作不匹配，请重新确认。")
+        raise ConfigError("确认码与当前预览、账号、操作或目标草稿不匹配，请重新确认。")
     chosen_appid, chosen_secret = credentials(appid, secret)
     if chosen_appid != account:
         raise ConfigError("目标账号与本机凭据不一致。")
@@ -289,7 +360,7 @@ def draft(
                         "cdn_px": checked.get("remote_px"),
                         "cdn_bytes": checked.get("remote_bytes"),
                         "lossless": bool(checked.get("lossless"))
-                        and item["measurement"].get("quality") == "lossless",
+                        and item["measurement"].get("lossless") is True,
                         "reason": checked.get("reason") or item["measurement"].get("reason"),
                     }
                 )
@@ -319,7 +390,7 @@ def draft(
                     "cdn_px": checked.get("remote_px"),
                     "cdn_bytes": checked.get("remote_bytes"),
                     "lossless": bool(checked.get("lossless"))
-                    and cover_item.get("measurement", {}).get("quality") == "lossless",
+                    and cover_item.get("measurement", {}).get("lossless") is True,
                     "reason": checked.get("reason") or cover_item.get("measurement", {}).get("reason"),
                 }
             )
@@ -349,25 +420,25 @@ def draft(
             if result.get("errcode") not in (0, None):
                 raise WechatError("微信未确认草稿更新", None, True)
 
-        readback: dict[str, Any] = {"ok": False}
-        try:
-            stored = _request_json("draft/get", {"media_id": created_id}, token)
-            news = stored.get("news_item")
-            if isinstance(news, list) and news and isinstance(news[0], dict):
-                item = news[0]
-                readback = {
-                    "ok": True,
-                    "title": item.get("title"),
-                    "title_matches": item.get("title") == article["title"],
-                    "content_chars": len(str(item.get("content", ""))),
-                    "thumb_media_id": item.get("thumb_media_id"),
-                    "thumb_matches": item.get("thumb_media_id") == cover_id,
-                }
-        except WechatError as error:
-            readback = {"ok": False, "error": str(error)}
-
+        evidence = _evidence(article)
+        readback = _readback(token, created_id, evidence)
+        receipt = None
+        if not readback["ok"]:
+            # Keep only hashes and delivery identifiers, never credentials or a second copy of the article.
+            recovery = {"account": account, "media_id": created_id,
+                        "version": bundle["version"], "expected": evidence}
+            path = root / f"readback-{uuid.uuid4().hex}.json"
+            try:
+                path.write_text(json.dumps(recovery), encoding="utf-8")
+                receipt = str(path)
+            except OSError:
+                warnings.append("无法保存补读记录，请在微信后台按原草稿编号核对。")
         return {
-            "ok": True,
+            "ok": readback["ok"],
+            "written": True,
+            "receipt": receipt,
+            "version": bundle["version"],
+            **({} if readback["ok"] else {"code": 8, "error": "草稿已写入但未核验通过，请按原编号补读，勿重复写入。"}),
             "action": action,
             "media_id": created_id,
             "account": account,

@@ -588,11 +588,12 @@ def _image_rows(images: list[dict[str, Any]] | None) -> str:
     if not images:
         return '<p class="muted">本版没有正文图片。</p>'
     rows = []
-    for image in images:
+    for index, image in enumerate(images, start=1):
         status = "无损" if image.get("lossless") else "有损"
+        label = "封面" if image.get("role") == "cover" else f"正文图 {index}"
         detail = image.get("reason") or ""
         rows.append(
-            f'<tr><td>{esc(Path(str(image.get("src", ""))).name)}</td>'
+            f'<tr><td>{label}</td>'
             f'<td>{esc(image.get("src_px", ""))} → {esc(image.get("output_px", ""))}</td>'
             f'<td>{image.get("output_bytes", 0):,} B</td>'
             f'<td>{esc(status)}{"：" + esc(detail) if detail else ""}</td></tr>'

@@ -8,7 +8,7 @@ Use the description to distinguish neighboring tasks. Select only sections that 
 
 Keep genuine constraints, rewrite vague expectations as observable checks, and enforce deterministic rules through existing checks where possible. Compare removal candidates on the same tasks before dropping them. Follow the [paired evaluation guide](skill-performance-testing.md).
 
-For local distribution checks with PyYAML installed, run `python -B -X utf8 scripts/check_skill_catalog.py --projects ../MS.Microservice ../Books`. The MS.Microservice C# checklist ships its entrypoint, references and collector for collaborators without the plugin. Keep the top-level `evals/` only in the source skill. The project check rejects extra files, missing runtime files and content drift. Books keeps its own translation entrypoint to preserve all comments verbatim. Review pairing is optional. Actual plugin discovery requires a fresh host catalog check.
+For local distribution checks with PyYAML installed, run `python -B -X utf8 scripts/check_skill_catalog.py --projects ../MS.Microservice ../Books`. The MS.Microservice C# checklist ships its entrypoint, references and collector for collaborators without the plugin. Keep the top-level `evals/` only in the source skill. The project check requires distinct resolved skill directories and a nonempty instruction body for each declared entry. It rejects extra files, missing runtime files and content drift in the C# runtime copy. Run `python -B scripts/test_skill_catalog.py` to exercise the distribution checks with temporary fixtures. Books keeps its own translation entrypoint to preserve all comments verbatim. Review pairing is optional. Actual plugin discovery requires a fresh host catalog check.
 
 ## Repository Layout
 

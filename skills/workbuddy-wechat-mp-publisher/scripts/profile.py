@@ -435,8 +435,32 @@ taboo:
 
 
 # ------------------------------------------------------------------ 文风合同
+def contains_private(profile: dict, value) -> bool:
+    """Local only. Inspect article text, including nested captions, without copying private words into prompts."""
+    if isinstance(value, dict):
+        return any(contains_private(profile, v) for key, v in value.items()
+                   if key not in {"type", "src", "srcs", "a", "b"})
+    if isinstance(value, list):
+        return any(contains_private(profile, v) for v in value)
+    if value is None:
+        return False
+    return any(word and word in str(value) for word in (profile.get("taboo") or {}).get("private") or [])
+
+
+def external_contract(profile: dict, scene: str | None = None) -> str:
+    """Only resolved style options leave the device. Free-form profile details stay local."""
+    voice = profile.get("voice") or {}
+    ts = profile.get("typesetting") or {}
+    options = [
+        ("语气", TONES, voice.get("tone")), ("人称", PERSONS, voice.get("person")),
+        ("句子节奏", SENTENCE_LENS, voice.get("sentence_len")), ("emoji", EMOJIS, voice.get("emoji")),
+        ("场景", SCENES, scene or ts.get("scene")), ("留白", WHITESPACE, ts.get("whitespace")),
+    ]
+    return "\n".join(f"- {label}：{choices[key]}" for label, choices, key in options if key in choices)
+
+
 def contract(profile: dict, scene: str | None = None) -> str:
-    """把人格拼成可执行的写作指令。给 llm 与 rewrite 共用。"""
+    """完整档案只供本地核对。"""
     p = profile or {}
     ident = p.get("identity") or {}
     voice = p.get("voice") or {}
@@ -500,9 +524,9 @@ def contract_rules(profile: dict) -> str:
     hard = (profile.get("taboo") or {}).get("hard_words") or []
     rules = [
         "1. 只写用户给出的事实。只使用作者提供的细节；缺失处可以留白，影响事实时请作者确认。",
-        "2. 不总结、不升华、不写「这就是生活的意义」这类收尾。",
-        "3. 不平铺三段排比，不用「不是……而是……」，不用破折号制造停顿。",
-        "4. 保留口语的毛边：允许一句话只有四五个字，允许句子之间不衔接。",
+        "2. 保留原有结尾，不额外添加概括或感悟。",
+        "3. 保留有意的排比、停顿和引语，避免改成套话。",
+        "4. 沿用原稿人称与节奏，保留作者的口头表达。",
         "5. 数字、时间、地点、原话照抄，不要「大约」「左右」化。",
     ]
     if avoid:

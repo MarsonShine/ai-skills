@@ -40,6 +40,10 @@ class CompletionTruncated(RuntimeError):
     """模型达到输出长度上限，返回内容不完整。"""
 
 
+class ModelSettingsError(ValueError):
+    """A local configuration error with a safe, actionable message."""
+
+
 def config() -> dict:
     return {
         "base": (os.environ.get("LLM_BASE_URL") or "https://api.openai.com/v1").rstrip("/"),
@@ -74,7 +78,7 @@ def complete(prompt: str, system: str | None = None, temperature: float = 0.3,
         timeout=timeout,
     )
     if r.status_code >= 400:
-        raise RuntimeError(f"LLM {r.status_code}: {r.text[:300]}")
+        raise RuntimeError(f"LLM {r.status_code}")
     data = r.json()
     choice = (data.get("choices") or [{}])[0]
     if choice.get("finish_reason") == "length":
@@ -113,7 +117,9 @@ def expand(raw_text: str, images: list[str], profile: dict | None = None,
             return out
         except Exception as e:  # 网络/解析失败都降级，别让整条链断在文案上
             failure = e
-            warnings.append(f"模型改写失败，已退回保真模式：{e}")
+            safe = isinstance(e, (CompletionTruncated, ModelSettingsError)) or re.fullmatch(r"LLM \d{3}", str(e))
+            detail = str(e) if safe else type(e).__name__
+            warnings.append(f"模型改写失败，已退回保真模式：{detail}")
 
     blocks = heuristic(raw_text, images, scene)
     return {
@@ -142,17 +148,17 @@ def _scene(scene: str | None, text: str) -> str:
 
 def _expand_llm(raw_text: str, images: list[str], profile: dict, scene: str) -> dict:
     allowed = COMMON_BLOCKS + SCENE_BLOCKS.get(scene, [])
-    img_lines = "\n".join(f"  {i + 1}. {p}" for i, p in enumerate(images)) or "  （无）"
+    img_lines = "\n".join(f"  image-{i + 1}" for i in range(len(images))) or "  （无）"
     prompt = f"""把用户的原始文案整理成微信公众号图文的结构化数据。
 
 ## 写作者的声音（决定用词与句子节奏）
-{profile_mod.contract(profile, scene)}
+{profile_mod.external_contract(profile, scene)}
 
 ## 必须遵守
-{profile_mod.contract_rules(profile)}
+{profile_mod.contract_rules({})}
 - 只能使用这些块型：{", ".join(allowed)}
 - 每个块的字段必须符合块型定义；不确定就不要用。
-- 图片只能引用下面给出的路径，不要编造路径，也不要重复使用同一张。
+- 图片按顺序使用下方编号，不要生成路径，也不要重复使用同一张。
 - 只在必要处分节，一节 2–4 段。分节标题要短（≤12 字），不要写成「关于……的思考」。
 - 原文里的原话、数字、时间、地点一律照抄。
 
@@ -179,9 +185,11 @@ compare_pair {{a,b,cap_a,cap_b}}；memory_band {{items:[{{year,text}}]}}"""
     try:
         max_tokens = int(os.environ.get("LLM_EXPAND_MAX_TOKENS", "2000"))
     except ValueError as error:
-        raise ValueError("LLM_EXPAND_MAX_TOKENS 必须是正整数") from error
+        raise ModelSettingsError("LLM_EXPAND_MAX_TOKENS 必须是正整数") from error
     if max_tokens < 1:
-        raise ValueError("LLM_EXPAND_MAX_TOKENS 必须大于零")
+        raise ModelSettingsError("LLM_EXPAND_MAX_TOKENS 必须大于零")
+    if profile_mod.contains_private(profile, prompt):
+        raise ValueError("提示包含隐私，已阻止外发")
     raw = complete(prompt, temperature=0.35, max_tokens=max_tokens)
     data = _extract_json(raw)
     if not isinstance(data, dict) or not isinstance(data.get("blocks"), list):
@@ -203,16 +211,20 @@ compare_pair {{a,b,cap_a,cap_b}}；memory_band {{items:[{{year,text}}]}}"""
                 used_imgs += 1
             else:
                 continue
-        if t == "images":
+        if t in ("images", "compare_pair"):
             take = images[used_imgs : used_imgs + 2]
             if len(take) < 2:
                 continue
-            b["srcs"] = take
+            if t == "images":
+                b["srcs"] = take
+            else:
+                b["a"], b["b"] = take
             used_imgs += 2
         blocks.append(b)
 
     if not blocks:
         raise ValueError("模型返回的 blocks 全部不可用")
+    blocks.extend({"type": "image", "src": src} for src in images[used_imgs:])
 
     return {
         "blocks": blocks,

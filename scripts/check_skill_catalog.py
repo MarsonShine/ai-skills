@@ -22,17 +22,17 @@ def find_skills() -> list[Path]:
     )
 
 
-def read_frontmatter(path: Path) -> dict[str, str] | None:
-    lines = path.read_text(encoding="utf-8").splitlines()
-    if not lines or lines[0].strip() != "---":
-        return None
-    try:
-        end = next(index for index, line in enumerate(lines[1:], start=1) if line.strip() == "---")
-    except StopIteration:
-        return None
+def read_skill(path: Path) -> tuple[str, str]:
+    text = path.read_text(encoding="utf-8-sig")
+    match = re.match(r"(?ms)---[ \t]*\n(.*?)^---[ \t]*(?:\n|\Z)", text)
+    if not match:
+        return "", ""
+    return match[1], re.sub(r"(?s)<!--.*?-->", "", text[match.end():]).strip()
 
+
+def read_frontmatter(header: str) -> dict[str, str]:
     fields: dict[str, str] = {}
-    for line in lines[1:end]:
+    for line in header.splitlines():
         match = re.match(r"^([A-Za-z0-9_-]+):\s*(.*)$", line)
         if not match:
             continue
@@ -67,10 +67,9 @@ def check_distribution(source: Path, distributions: dict[Path, dict[str, str]]) 
         rules = distributions.get(host, {})
         for entry in sorted(host.glob("*/SKILL.md")):
             folder = entry.parent.name
-            text = entry.read_text(encoding="utf-8-sig")
-            match = re.match(r"(?ms)---[ \t]*\n(.*?)^---[ \t]*(?:\n|\Z)", text)
+            header, instructions = read_skill(entry)
             try:
-                meta = yaml.safe_load(match[1]) if match else None
+                meta = yaml.safe_load(header)
             except yaml.YAMLError:
                 meta = None
             if not isinstance(meta, dict):
@@ -88,7 +87,9 @@ def check_distribution(source: Path, distributions: dict[Path, dict[str, str]]) 
                 hosts.add(host)
             if host != source and folder not in rules:
                 continue
-            body = re.sub(r"(?ms)^ *(```|~~~).*?^ *\1[ \t]*$", "", text[match.end():])
+            if not instructions:
+                errors.append(f"{entry}: empty body")
+            body = re.sub(r"(?ms)^ *(```|~~~).*?^ *\1[ \t]*$", "", instructions)
             # Inline Markdown links and explicit sibling skill paths in code spans.
             links = re.findall(r"\]\(([^)\s]+)", body)
             links.extend(re.findall(r"`(\.\./[\w-]+/SKILL\.md)`", body))
@@ -119,6 +120,10 @@ def main() -> int:
     parser.add_argument("--projects", nargs=2, type=Path, metavar=("MS", "BOOKS"),
                         help="validate project distributions (requires PyYAML)")
     args = parser.parse_args()
+    if args.projects:
+        ms, books = [(root / ".github/skills").resolve() for root in args.projects]
+        if ms == books:
+            parser.error("--projects requires distinct MS and Books skill directories")
 
     skills = find_skills()
     if not skills:
@@ -127,20 +132,22 @@ def main() -> int:
 
     errors: list[str] = []
     for skill in skills:
-        fields = read_frontmatter(skill / "SKILL.md")
-        if fields is None:
+        header, instructions = read_skill(skill / "SKILL.md")
+        if not header:
             errors.append(f"{skill.name}: missing frontmatter")
             continue
+        fields = read_frontmatter(header)
+        if not instructions:
+            errors.append(f"{skill.name}: empty body")
         if fields.get("name") != skill.name:
             errors.append(f"{skill.name}: name is {fields.get('name')!r}")
         if not fields.get("description"):
             errors.append(f"{skill.name}: description is empty")
 
     if args.projects:
-        ms, books = args.projects
         errors.extend(check_distribution(SKILLS, {
-            ms / ".github/skills": {"csharp-dotnet-code-checklist": "runtime"},
-            books / ".github/skills": {"translate-tech-en-zh": "override"},
+            ms: {"csharp-dotnet-code-checklist": "runtime"},
+            books: {"translate-tech-en-zh": "override"},
         }))
 
     names = [skill.name for skill in skills]

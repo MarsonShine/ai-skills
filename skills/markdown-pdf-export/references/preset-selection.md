@@ -42,9 +42,9 @@ Characteristics:
 
 Typical tweaks:
 
-- shorten headings
-- trim repeated explanatory text
-- keep bullet lists short and decisive
+- reduce extra paragraph spacing, adjust page margins and check wide tables visually
+- keep the source content intact unless the user asked for editing
+- when editing is in scope, shorten headings or repeated explanations without losing key facts
 
 ## `default`
 

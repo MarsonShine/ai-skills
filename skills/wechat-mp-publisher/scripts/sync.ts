@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { assertCurrent, type Bundle } from './preview.ts';
+import { assertCurrent, currentVersion, type Bundle } from './preview.ts';
 import { WxError, type WechatClient, type WxArticle } from './wechat.ts';
 
 type Action = 'draft' | 'update' | 'status';
@@ -210,7 +210,7 @@ async function synchronize(action: Action, bundleDir: string, bundle: Bundle, ap
       media_id: state.id, ...difference, remote_title: remote.title, local_title: bundle.title, overwrite, ...safeLink(remote),
     }) };
   }
-  function verified(remote: WxArticle, expected: WxArticle, version: string, reused: boolean) {
+  async function verified(remote: WxArticle, expected: WxArticle, version: string, reused: boolean) {
     const diff = differences(expected, remote);
     if (diff.changed.length) return failure('verification_mismatch', '草稿已写入，回读与预览不同。', {
       media_id: state.id, ...diff, version, ...safeLink(remote),
@@ -219,8 +219,17 @@ async function synchronize(action: Action, bundleDir: string, bundle: Bundle, ap
     state.version = version;
     delete state.intent;
     save();
-    return { ok: true, status: 'verified', media_id: state.id, version, matches_preview: version === bundle.version,
-      reused, checks: diff.checks, ...safeLink(remote) };
+    // Recovery may use an older revision directory. Compare with the article's current pointer.
+    const current = await currentVersion(bundleDir, bundle.articleId).catch(() => null);
+    const evidence = { media_id: state.id, version, preview_version: current, remote_title: remote.title,
+      matches_preview: current === null ? null : version === current, reused, checks: diff.checks, ...safeLink(remote) };
+    if (current === null) {
+      return failure('preview_unknown', '线上草稿已核验，无法确定当前预览版本。请核对文章目录。', evidence);
+    }
+    if (!evidence.matches_preview) {
+      return failure('preview_not_applied', '线上草稿已按上次写入版本核验。当前预览尚未同步，请确认后再更新。', evidence);
+    }
+    return { ok: true, status: 'verified', ...evidence };
   }
   async function readKnown() {
     try { return { remote: await client.get(state.id!) }; }
@@ -263,7 +272,7 @@ async function synchronize(action: Action, bundleDir: string, bundle: Bundle, ap
     if (state.intent) {
       const intent = state.intent;
       if (!differences(intent.article, remote).changed.length) {
-        const completed = verified(remote, intent.article, intent.version, true);
+        const completed = await verified(remote, intent.article, intent.version, true);
         if (action === 'status' || intent.version === bundle.version) return completed;
       } else {
         const retryUpdate = intent.action === 'update' && intent.previous === remoteHash(remote);

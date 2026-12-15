@@ -9,13 +9,13 @@ Install one working agreement across repositories without copying rules by hand.
 
 ## Workflow
 
-1. Run `python scripts/harness.py status` to see missing, outdated, or hand-edited blocks.
-2. New or empty repository: `python scripts/harness.py init --write`.
-3. Existing repository: `python scripts/harness.py adopt --write`, then fill `## Project` with the real stack, commands, and boundaries.
-4. After a baseline change: `python scripts/harness.py sync --write`.
-5. Run `python scripts/harness.py check`; report created, updated, skipped, version, and hash state.
+1. Resolve the bundled `scripts/harness.py` or installed engine and the target repository separately. Run `python "<engine>" status --root "<repository>"`. Verify the reported root. For a drift check or review, run `check` and stay read-only.
+2. Choose the operation by the target's `AGENTS.md`. For a missing or empty file use `init`. Automatic setup uses `init --auto` only in a verified clean Git worktree. Skip vendored repositories, submodules, merges, rebases and `.harness-ignore` targets.
+3. For existing project text without a block, propose `adopt` and respect any required confirmation. Preserve project content. Fill project facts only when requested.
+4. Use `sync` for a known older baseline or to restore missing support documents. Stop on a newer, malformed, edited or divergent block and report the affected file. Never downgrade with an older engine.
+5. Preview with `python "<engine>" <operation> --root "<repository>"`. When authorized, append `--write`. Inspect the diff and run `python "<engine>" check --root "<repository>"`. Report actual changes, skipped files and any unresolved checks.
 
-All write commands are dry runs without `--write`. Review the diff; do not commit or push.
+Use the same explicit target throughout. Do not commit or push.
 
 Read `references/harness-layout.md` when choosing adapters, explaining the layers, or recovering without the CLI.
 
@@ -28,4 +28,3 @@ For ordinary closeout, use the project's existing state entry. For concurrent ta
 - Do not overwrite a non-empty `AGENTS.md`; use `adopt`.
 - Do not touch `README.md` or project-owned sections; the block links to them.
 - Do not copy project commands into the managed block.
-- Do not run `init` in a merge, rebase, submodule, or dirty tree; auto mode requires a clean tree.

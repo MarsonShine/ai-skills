@@ -25,14 +25,11 @@
 ## 命令
 
 ```powershell
-python ~/.agents/harness/harness.py status
-python ~/.agents/harness/harness.py init --write
-python ~/.agents/harness/harness.py adopt --write
-python ~/.agents/harness/harness.py sync --write
-python ~/.agents/harness/harness.py check
+python "$HOME/.agents/harness/harness.py" status --root .
+python "$HOME/.agents/harness/harness.py" check --root .
 ```
 
-`init` 只用于新仓库或空 `AGENTS.md`；已有内容用 `adopt`。所有写操作先看 diff，不自动提交。
+在目标仓库根目录运行并核对输出路径。按需选择一个操作替换上述 `status`。缺少或空白的 `AGENTS.md` 用 `init`，自动接入干净 Git 工作树用 `init --auto`。已有项目内容且无托管块时，先按项目规则确认 `adopt`。升级已知旧版或补齐辅助文件用 `sync`。先预览，获得授权后追加 `--write`，随后检查差异和 `check` 结果，不自动提交。
 
 `check` 还会检查任务卡、状态页、本恢复指南和 PR 模板是否存在且非空。`sync --write` 只为缺失或空白的辅助文件补建模板，保留已有非空文件的原始内容。补建不能恢复丢失的任务结果，历史内容应从 Git 或备份恢复。
 
@@ -52,7 +49,7 @@ python "$HOME/.agents/harness/harness.py" closeout --root . --worktree-task --sc
 ## 没有 AI 工具时
 
 1. 打开 `AGENTS.md`，保留 `## Working Agreement` 到 `<!-- /harness:managed -->` 的内容；不要手改托管块。
-2. 托管块丢失时，从下方“基线快照”复制正文；标记和哈希可以在下次运行 `sync --write` 时补上。
+2. 托管块丢失或损坏时，先从版本库或可靠备份恢复完整标记与正文。下方快照仅供查阅，可能早于当前版本。没有可靠备份时，保留现状并报告缺口。
 3. 确认 `CLAUDE.md` 含 `@AGENTS.md`。
 4. 确认 `.github/copilot-instructions.md` 顶部有同一段托管块。
 5. 在 `docs/status.md` 写当前分支、验证、阻塞、下一步。
@@ -68,4 +65,4 @@ python "$HOME/.agents/harness/harness.py" closeout --root . --worktree-task --sc
 - README 是项目事实，托管块只链接，不复制命令。
 - 已有 `AGENTS.md` 只 `adopt`，不自动合并。
 - 自动初始化只在新/空仓库、干净工作区执行，且不自动提交。
-- 哈希不一致时 `check` 失败；版本落后只警告。
+- 新于引擎、标记异常、哈希不符或正文偏离发布基线时停止写入。已知旧版只警告。先核实目标和引擎版本，避免旧引擎降级。

@@ -1,13 +1,16 @@
 # Current State
 
-Updated: 2026-12-14
+Updated: 2026-12-15
 Branch: main
-Baseline: a09b8ec plus the local skill audit changes
-Status: awaiting account acceptance
+Baseline: 7e1e389 plus the local workflow and verification changes
+Status: blocked
 Task: [WeChat draft assistant](workspaces/wechat-mp-publisher/README.md)
+Blocker: Real account acceptance awaits local credentials and the author's confirmation of the account and sample.
 Next: After the author configures credentials and confirms the account and sample, verify one real draft, update it and check the four layouts in WeChat.
 
 ## Current Work
+
+- December 15 [workflow and verification review](workspaces/five-repo-review/README.md) covers source changes, offline regressions and paired scenarios. The [installation record](docs/install-state.md#december-15-installation) documents Harness v3 and the updated Codex plugin verified in five checkouts. Real WeChat draft acceptance remains pending.
 
 - December 14 distribution audit: [project checks](docs/skill-development-guide.md) reject copied C# evaluation data and runtime drift. Offline Copilot discovered all six MS.Microservice entries and the Books translation override in isolated projects without plugins. The source skill and installed version did not change.
 

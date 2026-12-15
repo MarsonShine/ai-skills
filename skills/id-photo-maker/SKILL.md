@@ -32,12 +32,12 @@ python "{baseDir}/scripts/render_print_sheet.py" --photo "<processed-dir>/id-pho
 
 ## 凭证
 
-只在调用 Liblib 时检查凭证是否配置，不输出密钥值。生成脚本依次使用显式参数、`--env-file` 指定的文件（默认当前技能根目录 `.env.local`）、环境变量 `LIBLIB_ACCESS_KEY` / `LIBLIB_SECRET_KEY`。
+只在调用 Liblib 时检查凭证是否配置，不输出密钥值。生成脚本依次使用显式参数、`--env-file` 指定的文件（默认当前技能根目录 `.env.local`）、环境变量 `LIBLIB_ACCESS_KEY` / `LIBLIB_SECRET_KEY`。预检与生成均按此顺序从同一来源取一整对。发现缺项时说明来源与缺少的键，请用户在本地补齐。保存和清除仅修改这两项。
 
 缺失时请用户通过本地环境或凭证配置入口补齐；不要把密钥写入示例、日志或报告。仅在用户要求保存凭证时使用 `scripts/credential_store.py` 的保存功能或 `--save-credentials`；已存在的保存授权无需再次询问。只有排查签名或请求问题才读取 `references/liblib-auth.md`。
 
 ## 交付与验证
 
-检查成片尺寸、底色、裁切，以及打印页的物理尺寸与排版。标准产物为 `id-photo.png`、`metadata.json`，以及所选打印页 `print-a4.html`、`print-6inch.html` 和 `index.html`；报告实际生成的文件。打印时使用 100% 比例，关闭浏览器缩放适配。
+检查成片尺寸、底色、裁切，以及打印页的物理尺寸与排版。标准产物为 `id-photo.png`、`metadata.json`，以及所选打印页 `print-a4.html`、`print-6inch.html` 和 `index.html`；报告实际生成的文件。打印时使用 100% 比例，关闭浏览器缩放适配。超出单页容量时报告所需份数、每页容量和缺口。按要求安排多张打印或分批出页，保留指定的物理尺寸。
 
 保留源照片；不声称通用预设已满足某个报名系统的专门要求。无法完成时说明实际失败步骤与缺失条件，保留已完成的结果。

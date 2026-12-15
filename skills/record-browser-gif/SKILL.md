@@ -18,7 +18,7 @@ Produce a truthful UI demonstration from one coherent run. Keep local recording 
 
 Use the available browser-control capability or the repository's existing browser automation. Do not install another browser driver without authorization.
 
-1. Capture the states needed to demonstrate the requested change. A toggle can take two frames. Include a pending, error, or recovery state when it is part of the behavior being demonstrated.
+1. Capture the states needed to demonstrate the requested change. A toggle can take two frames. When motion matters, establish the intended path, speed and transition. Capture intermediate states from the same run to expose jumps and clipping. Include a pending, error, or recovery state when it is part of the behavior being demonstrated.
 2. Keep viewport, crop, theme, and zoom stable.
 3. Wait for a concrete UI predicate before each frame: exact text, unique label, enabled control, changed title, stable status, or a specific DOM attribute. A fixed delay alone is not evidence.
 4. Match completion against a unique result element, not a body-wide substring that the user's own input could satisfy.
@@ -41,12 +41,12 @@ python "{baseDir}/scripts/encode_gif.py" `
   --colors 128
 ```
 
-One duration applies to all source frames; otherwise provide one duration per frame. Hold the final state longest. Reduce width before colors or frame rate when the file is too large.
+One duration applies to all source frames; otherwise provide one duration per frame. Hold the final state longest. Reduce width before colors or frame rate when the file is too large. Only use `--force` for authorized replacement. The encoder stages and validates the new file before replacing the old one.
 
 ## Verify and Report
 
 1. Check the encoder's JSON summary for source frames, encoded frames, dimensions, duration, and bytes.
-2. Inspect the encoded GIF itself. Confirm order, legibility, final-state hold, crop consistency, and absence of sensitive content.
+2. Watch a full loop including the seam. Confirm order, legibility, final-state hold, crop consistency and absence of sensitive content. Check any requested motion against its path and speed. Disclose when discrete snapshots cannot demonstrate real timing.
 3. Confirm frames and output exist only in intended scratch or deliverable paths.
 4. Return the GIF path and provenance: commit or tree, origin, run mode, backend, and real versus fixture data.
 

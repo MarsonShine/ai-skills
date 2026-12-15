@@ -121,10 +121,15 @@ function metadata(input: PreviewInput) {
   return { title, digest, author, layout, whitespace };
 }
 
-export async function assertCurrent(bundleDir: string, bundle: Pick<Bundle, "articleId" | "version">) {
+export async function currentVersion(bundleDir: string, articleId: string): Promise<string | null> {
   const workdir = dirname(dirname(resolve(bundleDir)));
   const current = JSON.parse(await readFile(join(workdir, "current.json"), "utf8"));
-  if (current.articleId !== bundle.articleId || current.version !== bundle.version) {
+  return current.articleId === articleId && typeof current.version === "string" && current.version
+    ? current.version : null;
+}
+
+export async function assertCurrent(bundleDir: string, bundle: Pick<Bundle, "articleId" | "version">) {
+  if (await currentVersion(bundleDir, bundle.articleId) !== bundle.version) {
     throw new Error("这份预览已有新版，请重新打开并确认当前版本。");
   }
 }

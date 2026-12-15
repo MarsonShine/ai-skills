@@ -1,25 +1,9 @@
-"""图片预处理：四档质量 + 无损判定 + 远端回读核验。
-
-先说清楚一件事：微信会在入库时重新编码，任何客户端都无法绕过。
-所谓「无损上传」不是骗服务端，而是把输入送进它不做有损处理的区间：
-
-  PNG（高 ≤29999px）→ 尺寸与画质保留，透明通道不会被转 JPEG，实测无损
-  JPEG（宽 ≤1280）  → 尺寸不变，但仍有二次质量压缩，有损
-  JPEG（超尺寸）    → 等比缩小
-  高 >29999px       → 上传直接失败
-
-所以截图、图表、设计稿用 PNG 是「真无损」；摄影照片做不到。
-真正的瓶颈是正文图 1MB 上限，不是压缩算法。
-
-顺序铁律：**先定尺寸 → 再定格式 → 最后才谈质量**。
-顺序错了，细节在第一步就丢了，这是「压完还是糊」的最常见原因。
-"""
+"""Compare decoded pixels at both boundaries, independently of file size and encoding."""
 
 from __future__ import annotations
 
 import hashlib
 import io
-import shutil
 from pathlib import Path
 
 from PIL import Image
@@ -62,44 +46,44 @@ def _encode(im: Image.Image, fmt: str, quality: int | None) -> bytes:
     return buf.getvalue()
 
 
+def pixel_digest(im: Image.Image) -> str | None:
+    """Hash decoded, single-frame RGBA pixels, including geometry and transparency."""
+    if getattr(im, "is_animated", False) or im.mode not in ("1", "L", "LA", "P", "RGB", "RGBA"):
+        return None
+    digest = hashlib.sha256(f"{im.width}x{im.height}:".encode())
+    digest.update(im.convert("RGBA").tobytes())
+    return digest.hexdigest()
+
+
 def _png_lossless_shrink(data: bytes) -> tuple[bytes, str] | None:
-    """PNG 无损瘦身：优先 pngquant（若装了），否则只在调色板 ≤256 色时量化。"""
-    if shutil.which("pngquant"):
-        import subprocess
-        import tempfile
-
-        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
-            f.write(data)
-            src = f.name
-        dst = src.replace(".png", "-q.png")
-        try:
-            subprocess.run(
-                ["pngquant", "--force", "--quality", "100", "--speed", "1", src, "--output", dst],
-                check=True, capture_output=True, timeout=60,
-            )
-            return Path(dst).read_bytes(), "pngquant 无损量化"
-        except Exception:
+    with Image.open(io.BytesIO(data)) as im:
+        if getattr(im, "is_animated", False) or not pixel_digest(im):
             return None
-        finally:
-            Path(src).unlink(missing_ok=True)
-            Path(dst).unlink(missing_ok=True)
-
-    im = Image.open(io.BytesIO(data))
-    colors = im.convert("RGBA").getcolors(maxcolors=257)
-    if colors and len(colors) <= 256:
-        shrunk = _encode(im.convert("P", palette=Image.ADAPTIVE, colors=256), "PNG", None)
-        if len(shrunk) < len(data):
-            return shrunk, "调色板量化（≤256 色，无损）"
+        shrunk = _encode(im, "PNG", None)
+    if len(shrunk) < len(data):
+        return shrunk, "PNG 重新压缩"
     return None
 
 
 def prepare(path: str | Path, quality: str = "balanced", out_dir: str | Path | None = None,
             limit: int = BODY_LIMIT) -> dict:
-    """按档位产出可上传的图片。不写文件时返回 plan；超限且不允许降质则 ok=False。
+    result = _prepare(path, quality, out_dir, limit)
+    if result["ok"]:
+        with Image.open(path) as source:
+            before = pixel_digest(source)
+        if Path(path) == Path(result["out"]):
+            after = before
+        else:
+            with Image.open(result["out"]) as prepared:
+                after = pixel_digest(prepared)
+        equal = before == after if before and after else None
+        result.update(local_pixel_equal=equal, prepared_digest=after, lossless=equal)
+        if quality == "lossless" and result["action"] != "keep" and equal is not True:
+            result.update(ok=False, action="blocked", reason="无法证明预处理后像素一致，请换图或确认改档。")
+    return result
 
-    返回字段里的 lossless 是「本地这一步有没有损」，不代表服务端结果；
-    服务端结果由 verify_remote 回读判定。
-    """
+
+def _prepare(path: str | Path, quality: str, out_dir: str | Path | None, limit: int) -> dict:
     quality = quality if quality in QUALITIES else "balanced"
     info = inspect(path)
     src = Path(info["src"])
@@ -144,7 +128,7 @@ def prepare(path: str | Path, quality: str = "balanced", out_dir: str | Path | N
             result.update(
                 ok=False, action="blocked", lossless=False,
                 reason=(
-                    f"PNG 原图 {_fmt_bytes(info['bytes'])} 超过 1MB，且无进一步无损压缩空间。"
+                    f"PNG 原图 {_fmt_bytes(info['bytes'])} 未能无损压到 {_fmt_bytes(limit)} 以内。"
                     "请从三选一：①缩到 1280 宽（会降尺寸）②改 high 档（会重编码）③换小图"
                 ),
             )
@@ -153,7 +137,7 @@ def prepare(path: str | Path, quality: str = "balanced", out_dir: str | Path | N
         result.update(
             ok=False, action="blocked", lossless=False,
             reason=(
-                f"JPEG 原图 {_fmt_bytes(info['bytes'])} 超过 1MB，无损不可能再变小。"
+                f"{fmt} 原图 {_fmt_bytes(info['bytes'])} 超过 {_fmt_bytes(limit)}，本档不降质。"
                 "请在「缩尺寸 / 换 high 档 / 换图」中选一个"
             ),
         )
@@ -165,7 +149,7 @@ def prepare(path: str | Path, quality: str = "balanced", out_dir: str | Path | N
     # 已经够小就别动它。把一张 200KB 的图重编码一遍不会让读者看得更清楚，
     # 只会让文字边缘和线条变脏。判据是 1MB 硬上限，不是某个宽度阈值。
     if info["bytes"] <= limit and quality != "small":
-        result["reason"] = f"原图 {_fmt_bytes(info['bytes'])} 已在 1MB 以内，保持原样不重编码"
+        result["reason"] = f"原图 {_fmt_bytes(info['bytes'])} 已在 {_fmt_bytes(limit)} 以内，保留原文件"
         return result
 
     # PNG 优先走无损瘦身：图表、截图、设计稿的价值全在文字和线条上，
@@ -176,12 +160,6 @@ def prepare(path: str | Path, quality: str = "balanced", out_dir: str | Path | N
             out = out_dir / f"{_stem(src)}.png"
             out.write_bytes(shrunk[0])
             return _finish(result, out, shrunk[1], lossless=True)
-        if quality == "lossless":
-            result.update(
-                ok=False, action="blocked", lossless=False,
-                reason="PNG 无损压缩后仍超过 1MB，请改用 high 档或换图",
-            )
-            return result
 
     with Image.open(src) as im:
         im = im.convert("RGBA") if info["has_alpha"] else im.convert("RGB")
@@ -220,7 +198,7 @@ def prepare(path: str | Path, quality: str = "balanced", out_dir: str | Path | N
                         break
             if best is None:
                 result.update(ok=False, action="blocked", lossless=False,
-                              reason="缩到 600px 宽仍超过 1MB，请换图")
+                              reason=f"缩小后仍超过 {_fmt_bytes(limit)}，请换图")
                 return result
             q, data = best
         else:
@@ -232,7 +210,7 @@ def prepare(path: str | Path, quality: str = "balanced", out_dir: str | Path | N
                 data = _encode(im, "JPEG", q)
             if len(data) > limit:
                 result.update(ok=False, action="blocked", lossless=False,
-                              reason=f"{quality} 档压到质量 {q} 仍超过 1MB，请换图或改 small 档")
+                              reason=f"{quality} 档压到质量 {q} 仍超过 {_fmt_bytes(limit)}，请换图或改档")
                 return result
 
     out = out_dir / f"{_stem(src)}-{quality}.jpg"
@@ -242,7 +220,7 @@ def prepare(path: str | Path, quality: str = "balanced", out_dir: str | Path | N
                   out_px=f"{im.size[0]}x{im.size[1]}",
                   lossless=False,
                   action="resize+reencode" if target_w < w else "reencode")
-    why = "small 档强制压缩" if quality == "small" else "原图超 1MB"
+    why = "small 档强制压缩" if quality == "small" else f"原图超过 {_fmt_bytes(limit)}"
     result["reason"] = (
         f"缩到 {im.size[0]}x{im.size[1]}、质量 {q}，转 JPEG（{why}）"
         if target_w < w
@@ -268,17 +246,15 @@ def _stem(p: Path) -> str:
     return hashlib.md5(str(p).encode()).hexdigest()[:10]
 
 
-def verify_remote(url: str, src_px: str, src_bytes: int, timeout: int = 30) -> dict:
-    """把图从 CDN 拉回来量尺寸，用证据代替承诺。
-
-    微信以后改规则，这里会立刻暴露，而不是等读者说「图糊了」。
-    """
+def verify_remote(url: str, src_px: str, src_bytes: int, timeout: int = 30, *,
+                  prepared_digest: str | None = None) -> dict:
+    """Compare a retrieved image to the prepared pixels. Unknown evidence stays unknown."""
     out = {
         "src_px": src_px,
         "cdn_px": "",
         "src_bytes": src_bytes,
         "cdn_bytes": 0,
-        "lossless": False,
+        "lossless": None,
         "reason": "",
     }
     try:
@@ -290,15 +266,15 @@ def verify_remote(url: str, src_px: str, src_bytes: int, timeout: int = 30) -> d
         with Image.open(io.BytesIO(r.content)) as im:
             cdn_px = f"{im.size[0]}x{im.size[1]}"
             out["cdn_px"] = cdn_px
-        same_px = cdn_px == src_px
-        # 尺寸一致且字节没明显缩水 → 视为服务端未做有损处理
-        out["lossless"] = bool(same_px and out["cdn_bytes"] >= src_bytes * 0.9)
-        if not same_px:
-            out["reason"] = f"服务端改了尺寸：{src_px} → {cdn_px}"
-        elif not out["lossless"]:
-            out["reason"] = "尺寸未变但字节明显缩小，服务端做过重压缩"
+            remote_digest = pixel_digest(im)
+        if prepared_digest and remote_digest:
+            out["lossless"] = remote_digest == prepared_digest
+            if not out["lossless"]:
+                out["reason"] = "上传前后解码像素或尺寸不同"
+        else:
+            out["reason"] = "缺少可比较的像素摘要，远端结果未知"
     except Exception as e:
-        out["reason"] = f"回读失败：{e}"
+        out["reason"] = f"回读失败（{type(e).__name__}），远端结果未知"
     return out
 
 
@@ -317,5 +293,5 @@ def qc(paths: list[str], quality: str = "balanced", limit: int = BODY_LIMIT) -> 
         "count": len(items),
         "items": items,
         "blocked": len(blocked),
-        "note": "这是本地预演，不含服务端压缩；最终以 draft 后的 cdn_px 为准",
+        "note": "这是本地预演。上传后分别核对本地与远端像素，未知不能认定无损。",
     }

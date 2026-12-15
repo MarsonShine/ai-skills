@@ -86,6 +86,9 @@ function Invoke-Python {
     )
 
     & $Command.Exe @($Command.Args + $Arguments)
+    if ($LASTEXITCODE -ne 0) {
+        throw "Contact-sheet backend exited with status $LASTEXITCODE. See the preceding error."
+    }
 }
 
 $ScriptDir = Split-Path -Parent $PSCommandPath
@@ -99,6 +102,9 @@ if (-not (Test-Path -LiteralPath $PythonScript -PathType Leaf)) {
     throw "Missing Python backend: $PythonScript"
 }
 
+if ($Cols -le 0 -or $Rows -le 0 -or $CellWidth -le 0 -or $CellHeight -le 0) {
+    throw "Grid and cell dimensions must be positive."
+}
 $Python = Get-PythonCommand
 Invoke-Python -Command $Python -Arguments @($PythonScript, "--check-deps") | Out-Null
 
@@ -154,12 +160,20 @@ for ($i = 0; $i -lt $Files.Count; $i += $PageSize) {
     $PageFiles = @($Files[$i..$SliceEnd])
     $OutputFile = Join-Path $OutputDir ("sheet_{0}.jpg" -f $PageNumber.ToString("00"))
 
+    if ($Files -contains [System.IO.Path]::GetFullPath($OutputFile)) {
+        throw "Sheet output conflicts with a source image: $OutputFile"
+    }
     Invoke-Python -Command $Python -Arguments (@($PythonScript, $OutputFile, $Cols, $Rows, $CellWidth, $CellHeight) + $PageFiles) | Out-Null
 
+    if (-not (Test-Path -LiteralPath $OutputFile -PathType Leaf) -or
+        (Get-Item -LiteralPath $OutputFile).Length -eq 0) {
+        throw "Sheet was not written: $OutputFile"
+    }
     $FirstName = [System.IO.Path]::GetFileName($PageFiles[0])
     $LastName = [System.IO.Path]::GetFileName($PageFiles[$PageFiles.Count - 1])
     Add-Content -LiteralPath $IndexFile -Value ("sheet_{0}: {1} - {2}" -f $PageNumber.ToString("00"), $FirstName, $LastName)
 
+    Add-Content -LiteralPath $IndexFile -Value ($PageFiles | ForEach-Object { "  $_" })
     $PageNumber++
 }
 

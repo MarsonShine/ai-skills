@@ -18,7 +18,7 @@ Audit first and default to reporting only. Execute only within the exact cleanup
 
    Use `-Mode Full` when the quick scan cannot explain the used space. Full mode scans top-level and common Windows directories and can take several minutes.
 3. Read `references/cleanup-policy.md` before classifying targets or proposing deletion. Convert every candidate into one of its required risk tiers.
-4. Sort candidates by confirmed bytes, keep partial or inaccessible scans visibly marked, and produce the report shape below.
+4. Count only confirmed targets on the requested volume. Separate partial measurements, unparsed totals and access failures from measured zero. Treat application estimates and system-wide inventories as context only. Use the report shape below.
 5. If execution is authorized, close or skip relevant applications, prefer official cleanup commands or uninstallers, execute one bounded batch, and re-measure free space. Never force-close applications with possible unsaved work.
 6. Stop when the agreed free-space target is reached or only conditional/forbidden items remain.
 

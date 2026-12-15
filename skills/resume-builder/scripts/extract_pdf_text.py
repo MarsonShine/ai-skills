@@ -26,7 +26,11 @@ def extract_text(pdf_path: Path) -> str:
     for index, page in enumerate(reader.pages, start=1):
         text = page.extract_text() or ""
         chunks.append(f"--- PAGE {index} ---")
-        chunks.append(text.strip())
+        if text.strip():
+            chunks.append(text.strip())
+        else:
+            chunks.append("[No text extracted. Check the original page.]")
+            print(f"{pdf_path.name}, page {index}: no text extracted.", file=sys.stderr)
     return "\n".join(chunks).strip() + "\n"
 
 

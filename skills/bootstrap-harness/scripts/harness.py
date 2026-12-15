@@ -11,7 +11,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = 2
+VERSION = 3
+# Released bodies from 01e10ac and 0bd4556. A locally recomputed marker
+# alone cannot establish which old content is safe to replace.
+PREVIOUS_BASELINES = {
+    1: "4748970e5308f31520e3ca033395a1248dd88a993327b29cc9a56f36b9784f50",
+    2: "42d3afbf18f5cd42f5eccda2780d359e6e568c3437aaa64259a87b2c2ed8d03f",
+}
 END_MARKER = "<!-- /harness:managed -->"
 START_RE = re.compile(r"<!--\s*harness:managed\s+v(\d+)\s+sha256:([0-9a-f]{64})\s*-->")
 AGENTS = Path("AGENTS.md")
@@ -48,7 +54,8 @@ def template(name: str) -> str:
 
 
 def read(path: Path) -> str:
-    return path.read_text(encoding="utf-8")
+    # Keep project-owned bytes, including the line endings outside the block.
+    return path.read_bytes().decode("utf-8")
 
 
 def write(path: Path, text: str) -> None:
@@ -93,7 +100,10 @@ def replace_block(text: str, body: str) -> str | None:
     parsed = parse(text)
     if parsed is None:
         return None
-    return text[: int(parsed["start"])] + render(body).rstrip("\n") + text[int(parsed["end"]) :]
+    start, end = int(parsed["start"]), int(parsed["end"])
+    newline = "\r\n" if "\r\n" in text[start:end] else "\n"
+    block = render(body).rstrip("\n").replace("\n", newline)
+    return text[:start] + block + text[end:]
 
 
 def insert_block(text: str, block: str) -> str:
@@ -108,21 +118,30 @@ def insert_block(text: str, block: str) -> str:
 def state(path: Path) -> str:
     if not path.is_file():
         return "missing"
-    parsed = parse(read(path))
-    if parsed is None:
+    text = read(path)
+    markers = re.findall(r"<!--\s*/?harness:managed\b", text)
+    if not markers:
         return "no-block"
+    parsed = parse(text)
+    if len(markers) != 2 or parsed is None:
+        return "malformed"
     if digest(str(parsed["body"])) != parsed["hash"]:
         return "tampered"
-    if int(parsed["version"]) != VERSION:
-        return "outdated"
-    return "ok"
+    version = int(parsed["version"])
+    if version > VERSION:
+        return "newer"
+    expected = digest(template("AGENTS.managed.md")) if version == VERSION else PREVIOUS_BASELINES.get(version)
+    if parsed["hash"] != expected:
+        return "divergent"
+    return "outdated" if version < VERSION else "ok"
 
 
 def git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        ["git", "-C", str(root), *args],
+        ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", str(root), *args],
         capture_output=True,
-        text=True,
+        encoding="utf-8",
+        errors="replace",
         check=False,
     )
 
@@ -136,18 +155,23 @@ def repo_root(value: str | None) -> Path:
     return Path.cwd().resolve()
 
 
-def in_merge(root: Path) -> bool:
-    dot_git = root / ".git"
-    if dot_git.is_file():
-        return False
-    return any(
-        (dot_git / name).exists()
-        for name in ("MERGE_HEAD", "rebase-merge", "rebase-apply", "CHERRY_PICK_HEAD")
-    )
-
-
-def is_dirty(root: Path) -> bool:
-    return bool(git(root, "status", "--porcelain").stdout.strip())
+def guard_git(root: Path, auto: bool) -> None:
+    # Manual setup also supports a standalone directory before git init.
+    if not auto and not any((p / ".git").exists() for p in (root, *root.parents)):
+        return
+    info = git(root, "rev-parse", "--show-toplevel", "--absolute-git-dir", "--show-superproject-working-tree")
+    lines = info.stdout.splitlines()
+    if info.returncode or len(lines) < 2 or Path(lines[0]).resolve() != root:
+        raise SystemExit("error: cannot verify the target Git worktree root")
+    if len(lines) > 2:
+        raise SystemExit("error: skip submodules")
+    git_dir = Path(lines[1])
+    if any((git_dir / name).exists() for name in ("MERGE_HEAD", "rebase-merge", "rebase-apply", "CHERRY_PICK_HEAD")):
+        raise SystemExit("error: merge or rebase in progress")
+    if auto:
+        status = git(root, "status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none")
+        if status.returncode or status.stdout:
+            raise SystemExit("error: auto init requires a verified clean working tree")
 
 
 def harness_doc() -> str:
@@ -211,16 +235,25 @@ def ensure_support_files(root: Path) -> list[str]:
 
 
 def guard(root: Path, auto: bool) -> None:
+    print(f"repository: {root}")
+    if not root.is_dir():
+        raise SystemExit("error: target directory does not exist")
     if (root / IGNORE).exists():
         raise SystemExit("error: .harness-ignore exists")
-    if in_merge(root):
-        raise SystemExit("error: merge or rebase in progress")
-    if auto and is_dirty(root):
-        raise SystemExit("error: auto init requires a clean working tree")
+    guard_git(root, auto)
+    for relative in (AGENTS, COPILOT, CLAUDE, *SUPPORT_TEMPLATES):
+        path = root / relative
+        if path.resolve() != path or (path.exists() and not path.is_file()):
+            raise SystemExit(f"error: expected a project-owned file: {relative}")
+    for relative in (AGENTS, COPILOT):
+        current = state(root / relative)
+        if current not in {"ok", "outdated", "missing", "no-block"}:
+            raise SystemExit(f"error: {relative} managed block is {current}; review before changing anything")
 
 
 def cmd_status(root: Path) -> int:
     print(f"repository: {root}")
+    print(f"engine: v{VERSION}")
     print(f"AGENTS.md: {state(root / AGENTS)}")
     print(f"copilot:   {state(root / COPILOT)}")
     claude = root / CLAUDE
@@ -237,17 +270,14 @@ def cmd_check(root: Path) -> int:
     errors: list[str] = []
     warnings: list[str] = []
 
-    agents_state = state(root / AGENTS)
-    if agents_state in {"missing", "no-block", "tampered"}:
-        errors.append(f"AGENTS.md: {agents_state}")
-    elif agents_state == "outdated":
-        warnings.append("AGENTS.md: baseline version is older than this engine")
-
-    copilot_state = state(root / COPILOT)
-    if copilot_state == "tampered":
-        errors.append("copilot: hash mismatch")
-    elif copilot_state in {"missing", "no-block"}:
-        warnings.append(f"copilot: {copilot_state}")
+    for relative in (AGENTS, COPILOT):
+        current = state(root / relative)
+        if current == "outdated":
+            warnings.append(f"{relative}: baseline version is older than this engine")
+        elif relative == COPILOT and current in {"missing", "no-block"}:
+            warnings.append(f"copilot: {current}")
+        elif current != "ok":
+            errors.append(f"{relative}: {current}")
 
     claude = root / CLAUDE
     if not claude.is_file():

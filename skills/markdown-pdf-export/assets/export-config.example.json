@@ -1,6 +1,5 @@
 {
   "defaults": {
-    "workDir": ".",
     "resourcePath": ".",
     "preset": "default",
     "virtualTimeBudget": 5000

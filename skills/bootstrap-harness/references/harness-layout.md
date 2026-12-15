@@ -18,7 +18,7 @@ The engine and its templates must work without the skill and without the ai-skil
 - `.github/copilot-instructions.md` embeds the same block because Copilot does not reliably follow file pointers.
 - Add another adapter only when a host demonstrably ignores `AGENTS.md`.
 
-Every embedded block carries `<!-- harness:managed vN sha256:... -->`. The hash covers the body between the markers, not the marker. `check` fails on a hash mismatch and only warns when the version is older.
+Every embedded block carries `<!-- harness:managed vN sha256:... -->`. The hash covers the normalized body between the markers. `check` warns on a recognized older baseline. A newer version, duplicate or broken markers, an edited body or a locally recomputed hash for a different body blocks writes. Inspect both adapters before any recovery. Use the matching engine to review divergence and preserve project-owned edits.
 
 ## Support Documents
 
@@ -30,7 +30,7 @@ Template changes do not migrate existing project documents. Add any new fields d
 
 - `init` requires a missing or empty `AGENTS.md`; `adopt` inserts the block after the first heading and preserves existing text.
 - No command commits, pushes, or overwrites `README.md`.
-- Auto mode (`init --auto`) refuses dirty trees, merge/rebase, `.harness-ignore`, and submodules.
+- Auto mode (`init --auto`) requires a verified clean Git worktree root. Git errors, untracked files, submodules and in-progress merges or rebases stop initialization, including in linked worktrees. Manual setup with an explicit directory also works before `git init`. Skip vendored projects by context or `.harness-ignore`.
 - The managed block is generated. Edits belong in `templates/AGENTS.managed.md`, followed by `sync`.
 - Project commands belong in `README.md` and `## Project`; duplicating them in the block creates drift.
 
@@ -39,4 +39,4 @@ Template changes do not migrate existing project documents. Add any new fields d
 1. Keep the managed block in `AGENTS.md` and the same block at the top of `.github/copilot-instructions.md`.
 2. Keep `CLAUDE.md` containing `@AGENTS.md`.
 3. The integrator maintains `docs/status.md` and `docs/tasks/active.md`. For concurrent tasks, use `git worktree list` and read each worktree's root `HANDOFF.md` to locate its next action. Keep unfinished cards available for resumption. [Worktree task format and commands](session-closeout.md)
-4. When the engine is available again, run `sync --write` to restore markers and hashes.
+4. When the engine is available again, run `status --root <repository>` and `check --root <repository>`. Restore damaged markers from a verified backup before syncing. For a missing block, follow the adoption workflow.

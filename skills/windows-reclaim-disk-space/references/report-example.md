@@ -22,7 +22,6 @@ This example is based on a real system-drive cleanup but uses environment-relati
 
 | Candidate | Observed size | Prerequisite |
 | --- | ---: | --- |
-| `%USERPROFILE%\.cache\codex-runtimes` | 1.68 GiB | Fully exit Codex; allow runtime redownload |
 | Logitech Options+ cache | 0.81 GiB | Exit Logitech services/application |
 | Copilot SDK obsolete CLI versions | 0.77 GiB | Keep the newest active version; close Copilot clients |
 | VS Code obsolete extensions | 0.62 GiB | Close VS Code and confirm newer active versions |
@@ -33,6 +32,8 @@ This example is based on a real system-drive cleanup but uses environment-relati
 | Bun install cache | 0.35 GiB | No package installation running |
 
 ## Conditional cleanup
+
+- `%USERPROFILE%\.cache\codex-runtimes` (1.68 GiB) requires separate authorization for runtime removal and redownload. Close Codex and related hosts, confirm connectivity and use the supported recovery procedure. Skip active runtimes.
 
 - Old Windows Store application versions: use Store or app maintenance; never delete WindowsApps manually.
 - Restore points: retain until the system is known stable, then remove only if rollback loss is acceptable.

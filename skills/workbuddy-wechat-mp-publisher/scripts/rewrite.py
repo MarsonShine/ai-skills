@@ -12,6 +12,7 @@ import copy
 import re
 
 from llm import CompletionTruncated
+import profile as profile_mod
 import voice
 
 CHANGE_RATIO = (0.6, 1.45)   # 长度护栏
@@ -98,14 +99,12 @@ def verify(orig_doc: dict, new_doc: dict, sid: str, old: str, new: str) -> tuple
 
 # ------------------------------------------------------------------ 提示词
 def build_prompt(profile: dict, target: str, issues: list[dict], prev: str, nxt: str) -> str:
-    import profile as profile_mod
-
     kinds = sorted({i["kind"] for i in issues})
     detail = "\n".join(f"- {i['why']}" for i in issues)
     return f"""你在做一句话的局部改写，不是重写文章。
 
 ## 写作者的声音
-{profile_mod.contract(profile)}
+{profile_mod.external_contract(profile)}
 
 ## 这一句的问题
 原文：{target}
@@ -120,8 +119,7 @@ def build_prompt(profile: dict, target: str, issues: list[dict], prev: str, nxt:
 2. 不新增原文没有的事实，不补充场景细节。宁可不改，也不要编。
 3. 数字、时间、地点、人名原样保留。
 4. 长度与原文接近（0.6–1.45 倍）。
-5. 仍然是一句话，不要拆成两句，不要加破折号。
-6. 不要写成三个并列短语的排比。
+5. 仍然是一句话，不要拆成两句。保留作者有意使用的停顿或排比。
 
 ## 允许不改
 如果这句本身没问题，是在自然语境里的正常表达，直接输出：
@@ -190,11 +188,18 @@ def run(
 
             rounds = rnd
             try:
-                reply = complete(build_prompt(profile, old, item["issues"], prev, nxt))
+                prompt = build_prompt(profile, old, item["issues"], prev, nxt)
+                if profile_mod.contains_private(profile, prompt):
+                    frozen[sid] = "提示包含隐私，已阻止外发"
+                    changes.append(_change(sid, old, old, item["issues"], "kept", frozen[sid]))
+                    continue
+                reply = complete(prompt)
             except CompletionTruncated as error:
                 new, reason = None, str(error)
             else:
                 new, reason = _parse_reply(reply)
+                if profile_mod.contains_private(profile, reply):
+                    new, reason = None, "模型返回涉及隐私，已保留原句"
             if not new:
                 frozen[sid] = reason or "模型选择保留"
                 changes.append(

@@ -6,6 +6,8 @@ rewrite verification, image tiers and rendering.  Network calls are never made.
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
@@ -27,6 +29,7 @@ SCRIPTS = SKILL / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 import blocks  # noqa: E402
+import article  # noqa: E402
 import images  # noqa: E402
 import profile as profile_module  # noqa: E402
 import publish  # noqa: E402
@@ -120,6 +123,24 @@ class VoiceTests(unittest.TestCase):
         first = json.dumps(voice.analyze_text(self.AI_TEXT), ensure_ascii=False, sort_keys=True)
         second = json.dumps(voice.analyze_text(self.AI_TEXT), ensure_ascii=False, sort_keys=True)
         self.assertEqual(first, second)
+
+    def test_author_can_request_an_unflagged_sentence_without_changing_scores(self):
+        doc = {"blocks": [{"type": "p", "text": "我去公园。下雨了。"}]}
+        plain = voice.analyze(doc)
+        self.assertEqual(plain["targets"], [])
+        requested = voice.analyze(doc, requested=["0:text:0"])
+        self.assertEqual(requested["scores"], plain["scores"])
+        self.assertEqual(requested["targets"][0]["after"], "下雨了。")
+        self.assertTrue(requested["targets"][0]["author_requested"])
+        with self.assertRaises(ValueError):
+            voice.analyze(doc, requested=["0:text:2"])
+        with self.assertRaises(ValueError):
+            voice.analyze({"blocks": [{"type": "quote", "text": "不能改。"}]}, requested=["0:text:0"])
+
+    def test_voice_preferences_disable_inapplicable_guidance(self):
+        report = voice.analyze_text("她在门口等车。", {"voice": {"person": "persona_third", "sentence_len": "long"}})
+        skipped = {entry["code"] for entry in report["positive"] if entry["level"] == "skip"}
+        self.assertEqual(skipped, {"first_person_ratio", "short_sentence_ratio"})
 
     def test_quoted_hard_word_is_kept(self):
         document = {
@@ -397,6 +418,83 @@ class CliTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 2)
         self.assertIn("不写家人", json.loads(result.stdout)["error"])
+        self.assertNotIn("豆豆", result.stdout)
+
+    def test_public_fields_are_guarded_without_inspecting_image_paths(self):
+        secret = "仅限本人"
+        selected = {"family": {"ok_to_write": True}, "taboo": {"private": [secret], "topics": []}}
+        for field in ("title", "digest", "author", "caption", "cap_a", "nickname", "alt", "text", "who"):
+            doc = {"blocks": [{"type": "image", "src": secret + ".jpg"}]}
+            if field in ("title", "digest", "author"):
+                doc[field] = secret
+            else:
+                doc["blocks"][0][field] = secret
+            with self.subTest(field=field):
+                with self.assertRaises(ValueError) as failure:
+                    article._guard(doc, selected)
+                self.assertNotIn(secret, str(failure.exception))
+                self.assertIn(field, str(failure.exception))
+        self.assertEqual(article._guard({"blocks": [{"type": "image", "src": secret}]}, selected), [])
+
+    def test_update_switching_drafts_is_rejected_before_any_api_call(self):
+        workdir = self.root / "article"
+        result = run_cli("preview", "--blocks", str(self.blocks), "--workdir", str(workdir),
+                         "--account", "wx-test", "--action", "update", "--media-id", "A")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        code = json.loads(result.stdout)["confirmation"]
+        with mock.patch.object(publish, "stable_token") as token:
+            with self.assertRaises(publish.ConfigError):
+                publish.draft(workdir, "wx-test", "update", code, media_id="B", appid="wx-test", secret="mock")
+            token.assert_not_called()
+
+    def test_readback_mismatch_and_timeout_keep_id_and_fail_closed(self):
+        workdir = self.root / "article"
+        result = run_cli("preview", "--blocks", str(self.blocks), "--workdir", str(workdir), "--account", "wx-test")
+        code = json.loads(result.stdout)["confirmation"]
+        for mode in ("text", "timeout", "image", "digest"):
+            def request(path, payload, token):
+                if path == "draft/add":
+                    stored.update(payload["articles"][0])
+                    return {"media_id": "DRAFT"}
+                self.assertEqual(path, "draft/get")
+                if mode == "timeout":
+                    raise publish.WechatError("access_token=private-token")
+                if mode == "text":
+                    stored["content"] = stored["content"].replace("蚂蚁", "大象")
+                elif mode == "image":
+                    stored["content"] = stored["content"].replace("https://cdn/a", "https://cdn/b")
+                else:
+                    stored["digest"] = "新摘要"
+                return {"news_item": [stored]}
+
+            stored = {}
+            with self.subTest(mode=mode), mock.patch.object(publish, "stable_token", return_value="test"), \
+                 mock.patch.object(publish, "upload_body", return_value="https://cdn/a"), \
+                 mock.patch.object(publish, "upload_cover", return_value=("cover", None)), \
+                 mock.patch.object(publish, "_request_json", side_effect=request) as api:
+                with contextlib.redirect_stdout(io.StringIO()) as output:
+                    exit_code = article.main(["draft", "--workdir", str(workdir), "--account", "wx-test",
+                                              "--confirmed", code, "--appid", "wx-test",
+                                              "--secret", "mock", "--no-verify"])
+                answer = json.loads(output.getvalue())
+                self.assertEqual(exit_code, 8)
+                self.assertFalse(answer["ok"])
+                self.assertEqual(answer["code"], 8)
+                self.assertTrue(answer["written"])
+                self.assertEqual(answer["media_id"], "DRAFT")
+                self.assertEqual(api.call_count, 2)
+                self.assertNotIn("private-token", str(answer))
+                if mode == "timeout":
+                    receipt = answer["receipt"]
+                    saved = json.loads(Path(receipt).read_text(encoding="utf-8"))
+                    self.assertNotIn("蚂蚁", json.dumps(saved, ensure_ascii=False))
+                    api.side_effect = None
+                    api.reset_mock()
+                    api.return_value = {"news_item": [stored]}
+                    recovered = publish.status(receipt, "wx-test", appid="wx-test", secret="mock")
+                    self.assertTrue(recovered["ok"])
+                    self.assertEqual(recovered["version"], answer["version"])
+                    api.assert_called_once_with("draft/get", {"media_id": "DRAFT"}, "test")
 
 
 class PublishTests(unittest.TestCase):
@@ -451,18 +549,15 @@ class PublishTests(unittest.TestCase):
                     return self.Response({"media_id": "COVER", "url": "https://cdn.example/cover.png"})
                 if path.endswith("/draft/add"):
                     body = json.loads(request.data.decode("utf-8"))
-                    stored["title"] = body["articles"][0]["title"]
-                    stored["thumb"] = body["articles"][0]["thumb_media_id"]
-                    stored["content"] = body["articles"][0]["content"]
+                    stored.update(body["articles"][0])
                     return self.Response({"media_id": "DRAFT"})
                 if path.endswith("/draft/get"):
                     return self.Response(
                         {
                             "news_item": [
                                 {
-                                    "title": stored.get("title", ""),
-                                    "content": "<section>ok</section>",
-                                    "thumb_media_id": stored.get("thumb", ""),
+                                    **stored,
+                                    "content": stored["content"].replace("<img src=", "<img data-src="),
                                 }
                             ]
                         }

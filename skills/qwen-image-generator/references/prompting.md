@@ -42,7 +42,7 @@ Keep each field short and concrete. Do not over-design the scene.
 
 ### Pass 2: write the final prompt
 
-- Write the final prompt in English, even if the user asked in Chinese.
+- Write scene directions in English and quote required on-image lettering exactly as supplied. Check it on the delivered image.
 - Prefer clear nouns, visible actions, composition guidance, and concise style language.
 - Avoid vague filler such as "high quality masterpiece" unless the user explicitly wants that aesthetic.
 - If `render_text` is `avoid`, do not ask the model to render long text. Leave clean space for later overlay instead.

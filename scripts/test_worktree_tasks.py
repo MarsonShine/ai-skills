@@ -96,6 +96,16 @@ class WorktreeTaskTests(unittest.TestCase):
         self.assertCountEqual([(t["task"], t["status"]) for t in self.invoke("tasks", self.a)["tasks"]],
                               [("T-A", "in_progress"), ("T-B", "blocked")])
 
+    def test_auto_init_recognizes_rebase_in_a_linked_worktree(self):
+        metadata = subprocess.run(["git", "-C", str(self.a), "rev-parse", "--absolute-git-dir"],
+                                  env=self.env, check=True, capture_output=True, text=True)
+        (Path(metadata.stdout.strip()) / "rebase-merge").mkdir()
+        result = subprocess.run([sys.executable, "-B", str(ENGINE), "init", "--auto", "--write",
+                                 "--root", str(self.a)], env=self.env, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("rebase", result.stderr)
+        self.assertFalse((self.a / "AGENTS.md").exists())
+
     def test_scoping_a_force_added_handoff_does_not_make_it_local(self):
         self.card(self.a, "T-A")
         subprocess.run(["git", "-C", str(self.a), "add", "--force", "--", "HANDOFF.md"],

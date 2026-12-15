@@ -69,7 +69,7 @@ rm -f ~/.cache/wagent/token.json
 
 **原因**：草稿箱有数量上限，满了。
 
-**修复**：删旧草稿，或复用已有的（同内容重跑会自动 `update`）。
+先在后台核对容量和目标。相同账号、相同已确认版本可补读已有 ID。更新须从预览起明确指定 `--media-id` 并获作者确认。旧账本出现 `legacy_candidate` 只说明正文和标题命中，不能自动覆盖或删除。
 
 ### 提交成功但草稿里图片空白
 
@@ -99,7 +99,7 @@ python3 scripts/wx_publish.py status --media-id <id>
 
 ### exit 7 + `blocked`
 
-**原因**：图片超 1MB 且不能在不降质的前提下处理。
+正文图或封面超出相应预算且当前档位无法处理。正文图查 `quality`，封面查 `cover_quality`。
 
 JSON 的 `reason` 里已经给了三个选项：
 
@@ -113,13 +113,13 @@ JSON 的 `reason` 里已经给了三个选项：
 
 **原因**：`qc` 只是本地预演，不含服务端压缩。
 
-**修复**：看 `draft` 返回的 `quality[]` 里的 `cdn_px` 和 `cdn_bytes`——那才是真相。`lossless: false` 时会带 `loss_reason`。
+核对正文图和封面的 `local_pixel_equal`、`remote_pixel_equal` 和 `loss_reason`。相同尺寸、相近体积仍可能换色或丢失透明度。缺下载地址、回读失败或旧账本缺摘要时报告未知。另在微信里放大检查。
 
 ### PNG 传不上去
 
 **原因**：>1MB。3000×2000 的照片存 PNG 常 8–15MB。
 
-**修复**：照片本来就不该用 `lossless`。用默认的 `balanced`。
+按用途决定。文字与透明图优先换合适的源图。照片可以建议 `balanced`，作者同意后重新预览。
 
 ---
 

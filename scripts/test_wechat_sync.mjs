@@ -53,6 +53,35 @@ test('confirmations are bound to action, account, article and version; duplicate
   assert.equal(calls.add,1);
 });
 
+test('status identifies a verified older draft without writing a pending preview', async t => {
+  const {bundle,run,point,calls}=await setup(t);
+  const created=await run('draft');
+  const pending={...bundle,version:'second',title:'我的郊游'};
+  await point(pending);
+  const status=await run('status',pending);
+  assert.equal(status.status,'preview_not_applied');
+  assert.equal(status.version,bundle.version);
+  assert.equal(status.preview_version,pending.version);
+  assert.equal(status.matches_preview,false);
+  assert.equal(status.media_id,created.media_id);
+  const oldDirectory=await run('status',bundle);
+  assert.equal(oldDirectory.status,'preview_not_applied');
+  assert.equal(oldDirectory.version,bundle.version);
+  assert.equal(oldDirectory.preview_version,pending.version);
+  assert.equal(oldDirectory.matches_preview,false);
+  await point({...bundle,articleId:'different'});
+  const unknown=await run('status',bundle);
+  assert.equal(unknown.status,'preview_unknown');
+  assert.equal(unknown.matches_preview,null);
+  assert.equal(unknown.media_id,created.media_id);
+  await point(pending);
+  assert.equal(calls.add,1);
+  assert.equal(calls.update,0);
+  assert.equal(calls.uploads.length,3);
+  assert.equal((await run('update',pending)).status,'verified');
+  assert.equal((await run('status',pending)).matches_preview,true);
+});
+
 test('an accepted add whose reply is lost reconciles by exact content and never adds a second time', async t => {
   const {client,db,run,calls}=await setup(t);
   const add=client.add.bind(client);

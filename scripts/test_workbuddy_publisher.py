@@ -142,13 +142,63 @@ class PublisherTests(unittest.TestCase):
             pipeline.draft(**args, confirmed=current, client=self.client)
         self.client.upload_body_image.assert_not_called()
 
-    def test_legacy_arguments_use_an_existing_unique_preview(self):
+    def test_legacy_preview_requires_rebinding_before_upload(self):
         with self.assertRaises(pipeline.PipelineError):
             pipeline.draft(**self.args, client=self.client)
-        pipeline.preview(**self.args)
-        result = pipeline.draft(**self.args, client=self.client)
+        unbound = pipeline.preview(**self.args)
+        for params in ({}, {"account": self.account}, {"confirmed": unbound["fingerprint"]},
+                       {"account": self.account, "confirmed": unbound["fingerprint"]}):
+            with self.subTest(params=params), self.assertRaises(pipeline.PipelineError):
+                pipeline.draft(**self.args, client=self.client, **params)
+        self.client.upload_body_image.assert_not_called()
+        version = pipeline.preview(**self.args, account=self.account)["fingerprint"]
+        result = pipeline.draft(**self.args, client=self.client, account=self.account, confirmed=version)
         self.assertTrue(result["checks"]["title_match"])
         self.assertEqual(result["media_id"], "draft")
+
+    def test_external_prompts_keep_paths_family_and_private_terms_local(self):
+        profile = {"identity": {"name": "姓名乙", "city": "城市甲", "bio": "个人简介"},
+                   "family": {"members": [{"nickname": "家庭昵称", "age": 9}]},
+                   "taboo": {"private": ["秘密地址"]}, "voice": {"habits": ["私人习惯"]}}
+        reply = json.dumps({"blocks": [{"type": "image", "src": "image-1"}]})
+        with mock.patch.object(pipeline.llm, "complete", return_value=reply) as complete:
+            generated = pipeline.llm._expand_llm("周末。", [str(self.image)], profile, "daily")
+        prompt = complete.call_args.args[0]
+        self.assertEqual(generated["blocks"][0]["src"], str(self.image))
+        self.assertIn("image-1", prompt)
+        short = pipeline.rewrite_mod.build_prompt(profile, "周末。", [], "", "")
+        for term in (self.image.name, "姓名乙", "城市甲", "个人简介", "家庭昵称", "秘密地址", "私人习惯"):
+            self.assertNotIn(term, prompt + short)
+        with mock.patch.object(pipeline.llm, "available", return_value=True), \
+             mock.patch.object(pipeline.llm, "complete") as complete:
+            args = {**self.args, "rewrite": True, "text": "我到了秘密地址。", "profile": profile}
+            with self.assertRaises(pipeline.PipelineError) as failure:
+                pipeline.preview(**args)
+            self.assertNotIn("秘密地址", str(failure.exception))
+            complete.assert_not_called()
+
+    def test_strict_cover_cannot_be_reencoded_behind_the_authors_back(self):
+        args = {**self.args, "account": self.account, "quality": "lossless"}
+        version = pipeline.preview(**args)["fingerprint"]
+        with mock.patch.object(pipeline.images_mod, "COVER_LIMIT", 1), \
+             mock.patch.object(pipeline.images_mod, "prepare", wraps=pipeline.images_mod.prepare) as prepare:
+            with self.assertRaises(pipeline.PipelineError):
+                pipeline.draft(**args, client=self.client, confirmed=version)
+            self.assertEqual(prepare.call_args.args[1], "lossless")
+        self.client.upload_body_image.assert_not_called()
+        self.client.upload_cover.assert_not_called()
+
+    def test_remote_match_never_overwrites_changed_local_pixels_or_unknown_cover(self):
+        args = {**self.args, "account": self.account, "quality": "small"}
+        version = pipeline.preview(**args)["fingerprint"]
+        with mock.patch.object(pipeline.images_mod, "verify_remote", return_value={
+                "cdn_px": "20x20", "cdn_bytes": 123, "lossless": True, "reason": ""}):
+            result = pipeline.draft(**args, client=self.client, confirmed=version)
+        body = result["quality"][0]
+        self.assertFalse(body["lossless"])
+        self.assertFalse(body["local_pixel_equal"])
+        self.assertTrue(body["remote_pixel_equal"])
+        self.assertIsNone(result["cover_quality"]["remote_pixel_equal"])
 
     def test_text_article_with_a_separate_cover(self):
         args = {**self.args, "image_paths": [], "cover": str(self.image), "account": self.account}
@@ -157,6 +207,25 @@ class PublisherTests(unittest.TestCase):
         self.assertTrue(result["checks"]["text_match"])
         self.client.upload_body_image.assert_not_called()
         self.client.upload_cover.assert_called_once()
+
+    def test_revised_quality_requires_an_explicit_target_and_retries_only_read(self):
+        args = {**self.args, "account": self.account}
+        first = pipeline.preview(**args)
+        pipeline.draft(**args, client=self.client, confirmed=first["fingerprint"])
+        args["quality"] = "high"
+        pending = pipeline.preview(**args)
+        with self.assertRaises(pipeline.PipelineError):
+            pipeline.draft(**args, client=self.client, confirmed=pending["fingerprint"])
+        self.client.update_draft.assert_not_called()
+        self.client.upload_body_image.assert_called_once()
+        args["media_id"] = "draft"
+        version = pipeline.preview(**args)["fingerprint"]
+        for _ in range(2):
+            result = pipeline.draft(**args, client=self.client, confirmed=version)
+            self.assertEqual(result["media_id"], "draft")
+        self.client.update_draft.assert_called_once()
+        self.assertTrue(result["reused"])
+        self.assertEqual(self.client.upload_body_image.call_count, 2)
 
     def test_truncated_generation_preserves_fallback_in_preview_and_voice(self):
         fallback = pipeline.llm.expand(self.args["text"], [])
@@ -188,7 +257,12 @@ class PublisherTests(unittest.TestCase):
         ]}
         result = pipeline.draft(**args, confirmed=pv["fingerprint"], client=self.client)
         self.assertEqual(result["media_id"], "old-id")
+        self.assertEqual(result["status"], "legacy_candidate")
+        self.assertFalse(result["ok"])
+        self.assertFalse(result["written"])
         self.assertTrue(result["reused"])
+        self.client.update_draft.assert_not_called()
+        self.client.upload_body_image.assert_not_called()
         self.client.add_draft.assert_not_called()
 
     def test_failed_full_generation_does_not_submit_its_fallback_for_rewriting(self):
@@ -268,6 +342,26 @@ class PublisherTests(unittest.TestCase):
         self.assertEqual(result["media_id"], "draft")
         self.assertNotIn("private-token", output.getvalue())
         self.client.add_draft.assert_called_once()
+
+
+class ImageEvidenceTests(unittest.TestCase):
+    def test_pixel_evidence_includes_alpha_and_does_not_infer_from_size(self):
+        def png(color, compression=0):
+            data = io.BytesIO()
+            Image.new("RGBA", (20, 20), color).save(data, "PNG", compress_level=compression)
+            return data.getvalue()
+        original = png((255, 0, 0, 128))
+        for data, expected in ((png((0, 0, 255, 128)), False), (png((255, 0, 0, 127)), False),
+                               (png((255, 0, 0, 128), 9), True)):
+            self.assertEqual(len(original) == len(data), not expected)
+            with mock.patch("requests.get", return_value=mock.Mock(content=data)):
+                no_reference = pipeline.images_mod.verify_remote("test", "20x20", len(original))
+                self.assertIsNone(no_reference["lossless"])
+                with Image.open(io.BytesIO(original)) as image:
+                    digest = pipeline.images_mod.pixel_digest(image)
+                verified = pipeline.images_mod.verify_remote("test", "20x20", len(original),
+                                                             prepared_digest=digest)
+                self.assertIs(verified["lossless"], expected)
 
 
 if __name__ == "__main__":

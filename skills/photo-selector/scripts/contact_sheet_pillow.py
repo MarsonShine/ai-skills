@@ -130,8 +130,11 @@ def render_sheet(
 
         draw.text((cell_x + 10, cell_y + 4), file_path.name, fill=label_color, font=font)
 
-    output.parent.mkdir(parents=True, exist_ok=True)
-    sheet.save(output, format="JPEG", quality=82)
+    try:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        sheet.save(output, format="JPEG", quality=82)
+    except OSError as exc:
+        raise SystemExit(f"Failed to write contact sheet '{output}': {exc}") from exc
 
 
 def main(argv: list[str]) -> int:

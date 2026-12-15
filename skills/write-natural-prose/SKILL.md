@@ -12,7 +12,7 @@ Write prose that follows a concrete train of thought instead of sounding assembl
 Use the strongest available evidence, in this order:
 
 1. The language explicitly requested by the user.
-2. The language of the target file or source text being edited.
+2. For an edit, the target file or source text. For a new draft, the language established for its intended recipients.
 3. The predominant language of nearby documents, the same module, or comparable files.
 4. Repository conventions in README, contribution guidance, or other project instructions.
 5. Chinese when the available context is still insufficient.
@@ -44,11 +44,13 @@ Keep a constraint beside the line it explains: for example, a slice is safe whil
 
 - **README:** Help users get a working result with the feature's purpose, setup, usage examples, parameters, and necessary limitations. Prefer examples and tables when they make lookup faster. Keep deployment prerequisites and constraints that change how callers must use the API visible here.
 - **Technical design documentation:** Explain the implementation for maintainers: concepts needed to follow the code, data flow, algorithms, error handling, boundaries, and technical choices. Keep substantial implementation detail in the repository's technical documentation location, normally `docs/`, and link to it from the README. Do not repeat the usage tutorial or create a separate document for a trivial explanation.
-- **Public API/XML comments:** Briefly describe purpose, parameters, and key constraints. Keep `summary` to one or two sentences; use parameter, return, exception, or remarks documentation when callers need more contract detail. Put extended algorithms and processing walkthroughs in technical documentation.
+- **Public API/XML comments:** Briefly describe purpose, parameters, and key constraints. Keep `summary` concise. Preserve the caller contract in the relevant parameter, return, exception or remarks tags. Put extended algorithms and processing walkthroughs in technical documentation.
 - **Internal comments:** Match the file's language and style, and explain only non-obvious reasons, invariants, or consequences. Do not narrate the code or paste a design document into comments.
 - Keep all surfaces accurate: concision must not hide a material limitation, and completeness does not justify unrelated background, test narratives in a README, or unnecessary files. Apply these distinctions within the requested scope; a local edit does not authorize rewriting all repository documentation.
 
 ## Boundaries
+
+For public copy, reread from the intended reader’s perspective. Check that the next action is clear, claims are traceable and private details are excluded.
 
 - Accuracy outranks fluency. Do not weaken or omit API contracts, security conditions, error behavior, compliance language, or other load-bearing details to make prose sound casual.
 - Do not force rhetorical questions, jokes, reader address, personal anecdotes, or template conclusions. Do not fabricate facts, evidence, experiences, or certainty.

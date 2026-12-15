@@ -92,8 +92,14 @@ def load_post(path: str | Path) -> dict:
 
 
 # ------------------------------------------------------------------ 生成
+def _guard(profile: dict, *fields) -> None:
+    if any(profile_mod.contains_private(profile, value) for value in fields):
+        raise PipelineError("文案或公开字段包含档案标记的隐私，请在本地修改后重试。")
+
+
 def build(*, text: str, image_paths: list[str], scene: str | None,
           profile: dict, rewrite: bool) -> dict:
+    _guard(profile, text)
     gen = llm.expand(text, image_paths, profile, scene, rewrite=rewrite)
     doc = {
         "title": gen["title"],
@@ -105,6 +111,7 @@ def build(*, text: str, image_paths: list[str], scene: str | None,
     signature = (profile.get("identity") or {}).get("signature")
     if signature and not any(b.get("type") == "sign_off" for b in doc["blocks"]):
         doc["blocks"].append({"type": "sign_off", "signature": signature})
+    _guard(profile, doc, gen["digest"])
     return {"doc": doc, "title": gen["title"], "digest": gen["digest"],
             "warnings": warnings, "source": gen.get("source", "heuristic"),
             "truncated": gen.get("truncated", False),
@@ -175,6 +182,7 @@ def preview(*, text: str, image_paths: list[str], scene: str | None, profile: di
                 "检测到问题但未配置 LLM_API_KEY，无法做定点重写；已列出问题供人工修改"
             )
 
+    _guard(profile, doc)
     cover = str(Path(cover).expanduser().resolve()) if cover else next(iter(image_paths), None)
     base, sources = _preview_inputs(workdir, text, image_paths, scene, profile, quality, cover,
                                     rewrite, account, media_id, force_new, save_sources=True)
@@ -233,18 +241,12 @@ def draft(*, text: str, image_paths: list[str], scene: str | None, profile: dict
     if not image_paths and not cover:
         raise PipelineError("写入草稿需要封面，请用 --cover 指定或提供一张正文图后重新预览。")
     cover = str(Path(cover).expanduser().resolve()) if cover else image_paths[0]
-    if confirmed and not account:
+    if not account or not account.strip():
         raise PipelineError("请用 --account 指定作者确认的公众号，并使用该目标的预览版本。")
-    if account and not confirmed:
+    if not confirmed:
         raise PipelineError("请传入目标账号下已经由作者确认的预览 fingerprint。")
     base, sources = _preview_inputs(workdir, text, image_paths, scene, profile, quality, cover,
                                     rewrite, account, media_id, force_new, save_sources=False)
-    if confirmed is None:
-        # Older commands identify a saved preview by their inputs. Ambiguous revisions need the ID.
-        matches = list(base.glob("*/preview.json"))
-        if len(matches) != 1:
-            raise PipelineError("请先预览并确认这一版，写入时传 --confirmed 预览的 fingerprint。")
-        confirmed = matches[0].parent.name
     if not re.fullmatch(r"[0-9a-f]{32}", confirmed):
         raise PipelineError("无效的预览版本。")
     vdir = base / confirmed
@@ -256,10 +258,11 @@ def draft(*, text: str, image_paths: list[str], scene: str | None, profile: dict
     if _preview_version(base, pv["doc"], pv["title"], pv["digest"], html) != confirmed or html != pv["content_html"]:
         raise PipelineError("已确认的稿件或版式发生变化，请重新预览。")
     doc = pv["doc"]
+    _guard(profile, doc, pv["title"], pv["digest"])
     warnings = list(pv["warnings"])
 
     client = client or wx.from_env()
-    if account is not None and client.appid != account:
+    if client.appid != account:
         raise PipelineError("当前凭据的 AppID 与确认的目标账号不一致。")
 
     # 5. 幂等：同指纹复用，改稿走 update
@@ -272,7 +275,10 @@ def draft(*, text: str, image_paths: list[str], scene: str | None, profile: dict
     existing = state.lookup(workdir, fp)
     if existing and existing.get("version") == confirmed and (not media_id or existing["media_id"] == media_id):
         return _draft_result(pv, client, existing["media_id"], existing["submitted"],
-                             existing["quality"], existing["warnings"], reused=True)
+                             existing["quality"], existing["warnings"], reused=True,
+                             cover_quality=existing.get("cover_quality"))
+    if existing and not (media_id or force_new):
+        raise PipelineError("同内容已有关联草稿。请核对后带 --media-id 更新，或用 --force-new 另建副本，均需重新预览。")
     if not (existing or media_id or force_new):
         legacy = state.lookup(workdir, legacy_fp)
         if legacy:
@@ -288,7 +294,10 @@ def draft(*, text: str, image_paths: list[str], scene: str | None, profile: dict
                 same_text = _ArticleContent(old.get("content", "")).text == _ArticleContent(html).text
                 if old.get("title") != pv["title"] or not same_text:
                     raise PipelineError("旧草稿内容已经变化。请核对后明确要更新的草稿或新建操作。")
-                existing = legacy
+                # Title and text identify a candidate only. The approved inputs did not include its ID.
+                return {"ok": False, "status": "legacy_candidate", "media_id": legacy["media_id"],
+                        "reused": True, "written": False, "checks": {"verified": False},
+                        "next": "旧账本找到同标题和正文的草稿。请核对后带 --media-id 重新预览并确认更新。"}
 
     # 1. 图片预处理 + 上传，得到 CDN URL
     quality_report = []
@@ -298,9 +307,7 @@ def draft(*, text: str, image_paths: list[str], scene: str | None, profile: dict
     for p in image_paths:
         prep = images_mod.prepare(sources[p], quality, upload_dir / "body")
         prep["src"] = p
-        quality_report.append(
-            {k: prep[k] for k in ("src", "src_px", "out_px", "out_bytes", "quality", "lossless", "action", "reason")}
-        )
+        quality_report.append(_quality_record(prep))
         if not prep.get("ok"):
             raise PipelineError(
                 prep.get("reason", "图片处理失败"),
@@ -308,11 +315,13 @@ def draft(*, text: str, image_paths: list[str], scene: str | None, profile: dict
                 payload={"ok": False, "quality": quality_report, "blocked": prep.get("src")},
             )
         prepared[p] = prep["out"]
-    cover_prep = images_mod.prepare(sources[cover], quality if quality != "lossless" else "high",
+    cover_prep = images_mod.prepare(sources[cover], quality,
                                     upload_dir / "cover", limit=images_mod.COVER_LIMIT)
+    cover_prep["src"] = cover
+    cover_quality = _quality_record(cover_prep)
     if not cover_prep.get("ok"):
         raise PipelineError(cover_prep.get("reason", "封面处理失败"), exit_code=7,
-                            payload={"ok": False, "quality": quality_report})
+                            payload={"ok": False, "quality": quality_report, "cover_quality": cover_quality})
 
     for q in quality_report:
         p = q["src"]
@@ -321,6 +330,7 @@ def draft(*, text: str, image_paths: list[str], scene: str | None, profile: dict
     doc_cdn = _swap_images(doc, mapping)
     html = render_doc(doc_cdn, scene)
     thumb = client.upload_cover(cover_prep["out"])
+    cover_quality["cdn_url"] = thumb.get("url")
 
     # 4. 组装 article
     article = {
@@ -343,32 +353,47 @@ def draft(*, text: str, image_paths: list[str], scene: str | None, profile: dict
     if media_id:
         client.update_draft(media_id, article)
         mid = media_id
-    elif existing and not force_new:
-        client.update_draft(existing["media_id"], article)
-        mid = existing["media_id"]
-        reused = True
     else:
         mid = client.add_draft(article)
     state.record(workdir, fp, mid, title=pv["title"], version=confirmed,
-                 submitted=article, quality=quality_report, warnings=warnings + warns)
-    return _draft_result(pv, client, mid, article, quality_report, warnings + warns, reused=reused)
+                 submitted=article, quality=quality_report, cover_quality=cover_quality, warnings=warnings + warns)
+    return _draft_result(pv, client, mid, article, quality_report, warnings + warns,
+                         reused=reused, cover_quality=cover_quality)
+
+
+def _quality_record(prep: dict) -> dict:
+    return {key: prep.get(key) for key in (
+        "src", "src_px", "src_bytes", "out_px", "out_bytes", "quality", "action", "reason",
+        "local_pixel_equal", "prepared_digest", "lossless"
+    )}
+
+
+def _remote_quality(record: dict | None) -> dict:
+    q = record or {}
+    local = q.get("local_pixel_equal")
+    if q.get("cdn_url") and q.get("prepared_digest"):
+        v = images_mod.verify_remote(q["cdn_url"], q["out_px"], q["out_bytes"],
+                                     prepared_digest=q["prepared_digest"])
+    else:
+        v = {"reason": "缺少远端地址或预处理像素摘要，无法核验"}
+    remote = v.get("lossless")
+    equal = False if False in (local, remote) else True if local and remote else None
+    return {**q, "cdn_px": v.get("cdn_px"), "cdn_bytes": v.get("cdn_bytes"),
+            "local_pixel_equal": local, "remote_pixel_equal": remote,
+            "lossless": equal, "loss_reason": v["reason"] or q.get("reason", "")}
 
 
 def _draft_result(pv: dict, client: wx.WxClient, mid: str, article: dict,
-                  quality_report: list[dict], warnings: list, *, reused: bool) -> dict:
+                  quality_report: list[dict], warnings: list, *, reused: bool, cover_quality: dict | None) -> dict:
 
     # 6. 回读校验：草稿里必须真的是我们提交的东西
     checks = _verify_draft(client, mid, article)
 
-    # 7. 图片核验：从 CDN 拉回来量尺寸，不靠承诺
-    remote = []
-    for q in quality_report:
-        v = images_mod.verify_remote(q["cdn_url"], q["out_px"], q["out_bytes"])
-        remote.append({**q, "cdn_px": v["cdn_px"], "cdn_bytes": v["cdn_bytes"],
-                       "lossless": v["lossless"], "loss_reason": v["reason"]})
+    remote = [_remote_quality(q) for q in quality_report]
+    verified = all(value is not False for value in checks.values())
 
     return {
-        "ok": True,
+        "ok": verified,
         "media_id": mid,
         "reused": reused,
         "title": pv["title"],
@@ -377,9 +402,11 @@ def _draft_result(pv: dict, client: wx.WxClient, mid: str, article: dict,
         "workdir": pv["workdir"],
         "checks": checks,
         "quality": remote,
+        "cover_quality": _remote_quality(cover_quality),
         "voice": pv["voice"],
         "warnings": warnings,
-        "next": "到公众号后台「草稿箱」核对，确认无误后手动点发表（本 skill 不会自动发表）",
+        "next": ("到公众号后台核对后由作者手动发表。" if verified else
+                 "回读未通过，请按原编号核对，勿重复新建。"),
     }
 
 

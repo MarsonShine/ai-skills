@@ -28,6 +28,8 @@ Read `references/projection-checklist.md` before changing a custom manifest, loc
 
 Choose checks for the affected projection, links/fragments, or build behavior and run repository-required gates. Preview visible or navigation-sensitive route changes. Reuse passing results while their inputs remain unchanged; do not run the full site build solely for an isolated prose edit unless repository rules require it.
 
+When discovery, navigation or visibility rules change, follow an affected route to its article, anchors and assets in the built site. Check a real excluded path against the generated files and indexes when the project has private material. A missing navigation link alone cannot prove exclusion.
+
 Report canonical files changed, public routes affected, generated files intentionally left untouched, and exact checks run.
 
 ## Boundary

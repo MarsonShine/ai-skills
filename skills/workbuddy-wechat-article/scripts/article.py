@@ -176,23 +176,35 @@ def _bundle(
     return bundle
 
 
+def _public_fields(value, path):
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if key in {"type", "src", "srcs", "a", "b"}:
+                continue  # Local asset references are not article text.
+            yield from _public_fields(item, f"{path}.{key}")
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            yield from _public_fields(item, f"{path}[{index}]")
+    elif isinstance(value, (str, int, float)):
+        yield path, str(value)
+
+
 def _guard(document: dict[str, Any], selected: dict[str, Any] | None) -> list[str]:
     """Enforce the profile's privacy and topic boundaries before rendering."""
     if not selected:
         return []
-    text = blocks.text_content(document["blocks"])
+    family = selected["family"]
+    private = selected["taboo"]["private"]
+    names = [] if family["ok_to_write"] else [m.get("nickname") for m in family["members"]]
     warnings: list[str] = []
-    if not selected["family"]["ok_to_write"]:
-        for member in selected["family"]["members"]:
-            nickname = member.get("nickname", "")
-            if nickname and nickname in text:
-                raise ValueError(f"作者设置不写家人，但正文出现“{nickname}”。")
-    for item in selected["taboo"]["private"]:
-        if item and item in text:
-            raise ValueError(f"正文包含作者标记为隐私的内容：“{item}”。")
-    for topic in selected["taboo"]["topics"]:
-        if topic and topic in text:
-            warnings.append(f"正文触及作者声明不写的题材：“{topic}”。")
+    for field in ("title", "digest", "author", "blocks"):
+        for path, text in _public_fields(document.get(field), field):
+            if any(name and name in text for name in names):
+                raise ValueError(f"{path} 触及作者不写家人的设置。")
+            if any(word and word in text for word in private):
+                raise ValueError(f"{path} 包含作者标记为隐私的内容。")
+            if any(topic and topic in text for topic in selected["taboo"]["topics"]):
+                warnings.append(f"{path} 触及作者声明不写的题材。")
     return warnings
 
 
@@ -250,7 +262,7 @@ def command_check(args: argparse.Namespace) -> int:
     document = _load_document(args)
     selected = document.get("profile")
     warnings = _guard(document, selected)
-    report = voice.analyze(document, selected, args.scene or document.get("scene"))
+    report = voice.analyze(document, selected, args.scene or document.get("scene"), requested=args.target)
     if warnings:
         report["warnings"] = warnings
     if args.out:
@@ -297,6 +309,7 @@ def command_rewrite(args: argparse.Namespace) -> int:
 def command_render(args: argparse.Namespace) -> int:
     document = _load_document(args)
     selected = document.get("profile")
+    guard_warnings = _guard(document, selected)
     image_map = rewrite.load_json(args.image_map) if args.image_map else None
     if image_map is not None and not isinstance(image_map, dict):
         raise ValueError("--image-map 应为 {原图路径: URL} 的 JSON 对象")
@@ -312,6 +325,7 @@ def command_render(args: argparse.Namespace) -> int:
         scene=args.scene or document.get("scene"),
         profile=selected,
         voice_report=report,
+        extra_warnings=guard_warnings,
     )
     return emit(info)
 
@@ -324,13 +338,13 @@ def command_preview(args: argparse.Namespace) -> int:
         scene = "daily"
     workdir = Path(args.workdir).expanduser().resolve()
     workdir.mkdir(parents=True, exist_ok=True)
-    guard_warnings = _guard(document, selected)
     title, digest = _title_and_digest(document)
     author = (document.get("author") or (selected or {}).get("identity", {}).get("name", "")).strip()
+    document = {**document, "title": title, "digest": digest, "author": author, "scene": scene}
+    guard_warnings = _guard(document, selected)
     if len(author) > 16:
         raise ValueError("作者署名超过 16 字。")
     image_dir, measurements, cover, mapping = _prepare(document, workdir, args.quality, args.max_width, args.cover)
-    document = {**document, "title": title, "digest": digest, "author": author, "scene": scene}
     report = None if args.no_check else voice.analyze(document, selected, scene)
     if report is not None:
         (workdir / "voice.json").write_text(
@@ -373,7 +387,8 @@ def command_preview(args: argparse.Namespace) -> int:
     if args.account:
         result["account"] = args.account
         result["action"] = args.action
-        result["confirmation"] = publish.confirm_code(args.account, args.action, bundle["version"])
+        result["media_id"] = args.media_id
+        result["confirmation"] = publish.confirm_code(args.account, args.action, bundle["version"], args.media_id)
     return emit(result)
 
 
@@ -395,12 +410,13 @@ def command_qc(args: argparse.Namespace) -> int:
 
 def command_confirm(args: argparse.Namespace) -> int:
     bundle, _ = publish.load_bundle(args.workdir)
-    code = publish.confirm_code(args.account, args.action, bundle["version"])
+    code = publish.confirm_code(args.account, args.action, bundle["version"], args.media_id)
     return emit(
         {
             "ok": True,
             "account": args.account,
             "action": args.action,
+            "media_id": args.media_id,
             "title": bundle["title"],
             "version": bundle["version"],
             "confirmation": code,
@@ -419,7 +435,12 @@ def command_draft(args: argparse.Namespace) -> int:
         secret=args.secret,
         verify=not args.no_verify,
     )
-    return emit(result)
+    return emit(result, result.get("code", 0))
+
+
+def command_status(args: argparse.Namespace) -> int:
+    result = publish.status(args.receipt, args.account, appid=args.appid, secret=args.secret)
+    return emit(result, result.get("code", 0))
 
 
 class Parser(argparse.ArgumentParser):
@@ -459,6 +480,7 @@ def build_parser() -> argparse.ArgumentParser:
         command.set_defaults(func=func)
     check = sub.choices["check"]
     check.add_argument("--out")
+    check.add_argument("--target", action="append", default=[], help="作者点名审阅的句子 ID，可重复")
     check.add_argument("--fail-under", type=int, default=None)
 
     rewrite_command = sub.add_parser("rewrite", help="应用经过校验的定点改写")
@@ -480,6 +502,7 @@ def build_parser() -> argparse.ArgumentParser:
     preview.add_argument("--cover")
     preview.add_argument("--no-check", action="store_true")
     preview.add_argument("--account")
+    preview.add_argument("--media-id")
     preview.add_argument("--action", choices=("draft", "update"), default="draft")
 
     qc = sub.choices["qc"]
@@ -491,6 +514,7 @@ def build_parser() -> argparse.ArgumentParser:
     confirm = sub.add_parser("confirm", help="为当前预览生成确认码")
     confirm.add_argument("--workdir", required=True)
     confirm.add_argument("--account", required=True)
+    confirm.add_argument("--media-id")
     confirm.add_argument("--action", choices=("draft", "update"), default="draft")
     confirm.set_defaults(func=command_confirm)
 
@@ -504,6 +528,13 @@ def build_parser() -> argparse.ArgumentParser:
     draft.add_argument("--secret")
     draft.add_argument("--no-verify", action="store_true")
     draft.set_defaults(func=command_draft)
+
+    status = sub.add_parser("status", help="按写入记录补读原草稿，不上传或写入")
+    status.add_argument("--receipt", required=True)
+    status.add_argument("--account", required=True)
+    status.add_argument("--appid")
+    status.add_argument("--secret")
+    status.set_defaults(func=command_status)
 
     return parser
 

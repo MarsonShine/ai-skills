@@ -35,6 +35,12 @@ rows=$4
 cell_width=$5
 cell_height=$6
 candidate_list=${7:-}
+for value in "$cols" "$rows" "$cell_width" "$cell_height"; do
+  if ! [[ "$value" =~ ^[1-9][0-9]*$ ]]; then
+    echo "Grid and cell dimensions must be positive integers." >&2
+    exit 1
+  fi
+done
 
 if [ ! -d "$base_dir" ]; then
   echo "Base directory not found: $base_dir" >&2
@@ -228,12 +234,25 @@ for ((i = 0; i < count; i += page_size)); do
   page_files=("${files[@]:i:page_size}")
   output_file=$(printf '%s/sheet_%02d.jpg' "$output_dir" "$page")
 
+  if [ -e "$output_file" ]; then
+    for file in "${files[@]}"; do
+      if [ "$output_file" -ef "$file" ]; then
+        echo "Sheet output conflicts with a source image: $output_file" >&2
+        exit 1
+      fi
+    done
+  fi
   render_page "$output_file" "${page_files[@]}"
+  if [ ! -f "$output_file" ] || [ ! -s "$output_file" ]; then
+    echo "Sheet was not written: $output_file" >&2
+    exit 1
+  fi
 
   first_name=$(basename_any_path "${page_files[0]}")
   last_name=$(basename_any_path "${page_files[${#page_files[@]} - 1]}")
   printf 'sheet_%02d: %s - %s\n' "$page" "$first_name" "$last_name" >> "$index_file"
 
+  printf '  %s\n' "${page_files[@]}" >> "$index_file"
   page=$((page + 1))
 done
 
