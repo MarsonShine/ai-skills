@@ -98,21 +98,18 @@ def verify(orig_doc: dict, new_doc: dict, sid: str, old: str, new: str) -> tuple
 
 
 # ------------------------------------------------------------------ 提示词
-def build_prompt(profile: dict, target: str, issues: list[dict], prev: str, nxt: str) -> str:
-    kinds = sorted({i["kind"] for i in issues})
-    detail = "\n".join(f"- {i['why']}" for i in issues)
-    return f"""你在做一句话的局部改写，不是重写文章。
+def build_input(profile: dict, target: str, issues: list[dict], prev: str, nxt: str) -> dict:
+    return {
+        "target": target,
+        "style": profile_mod.external_contract(profile),
+        "issues": [{"kind": i["kind"], "why": i["why"]} for i in issues],
+        "previous": prev,
+        "next": nxt,
+    }
 
-## 写作者的声音
-{profile_mod.external_contract(profile)}
 
-## 这一句的问题
-原文：{target}
-{detail}
-
-## 上下文（只帮你理解语气，禁止修改，也不要出现在输出里）
-前一句：{prev or "（无）"}
-后一句：{nxt or "（无）"}
+REWRITE_INSTRUCTIONS = """根据 issues 中的诊断，只改写 target 这一句。
+style 指定写作风格。previous 和 next 仅用于理解语气，禁止修改，也不要出现在输出里。
 
 ## 硬约束
 1. 只输出改写后的一句话，不要解释、不要加引号、不要换行。
@@ -123,8 +120,8 @@ def build_prompt(profile: dict, target: str, issues: list[dict], prev: str, nxt:
 
 ## 允许不改
 如果这句本身没问题，是在自然语境里的正常表达，直接输出：
-{{"keep": true, "reason": "为什么这句不用改"}}
-不要为了满足要求而硬改。问题类型：{",".join(kinds)}"""
+{"keep": true, "reason": "为什么这句不用改"}
+不要为了满足要求而硬改。"""
 
 
 def _parse_reply(raw: str) -> tuple[str | None, str]:
@@ -188,12 +185,12 @@ def run(
 
             rounds = rnd
             try:
-                prompt = build_prompt(profile, old, item["issues"], prev, nxt)
-                if profile_mod.contains_private(profile, prompt):
+                material = build_input(profile, old, item["issues"], prev, nxt)
+                if profile_mod.contains_private(profile, material):
                     frozen[sid] = "提示包含隐私，已阻止外发"
                     changes.append(_change(sid, old, old, item["issues"], "kept", frozen[sid]))
                     continue
-                reply = complete(prompt)
+                reply = complete(material, system=REWRITE_INSTRUCTIONS)
             except CompletionTruncated as error:
                 new, reason = None, str(error)
             else:

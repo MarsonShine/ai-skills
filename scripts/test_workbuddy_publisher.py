@@ -163,10 +163,10 @@ class PublisherTests(unittest.TestCase):
         reply = json.dumps({"blocks": [{"type": "image", "src": "image-1"}]})
         with mock.patch.object(pipeline.llm, "complete", return_value=reply) as complete:
             generated = pipeline.llm._expand_llm("周末。", [str(self.image)], profile, "daily")
-        prompt = complete.call_args.args[0]
+        prompt = json.dumps(complete.call_args.args[0], ensure_ascii=False) + complete.call_args.kwargs["system"]
         self.assertEqual(generated["blocks"][0]["src"], str(self.image))
         self.assertIn("image-1", prompt)
-        short = pipeline.rewrite_mod.build_prompt(profile, "周末。", [], "", "")
+        short = json.dumps(pipeline.rewrite_mod.build_input(profile, "周末。", [], "", ""), ensure_ascii=False)
         for term in (self.image.name, "姓名乙", "城市甲", "个人简介", "家庭昵称", "秘密地址", "私人习惯"):
             self.assertNotIn(term, prompt + short)
         with mock.patch.object(pipeline.llm, "available", return_value=True), \

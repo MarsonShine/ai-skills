@@ -10,6 +10,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from sync_global_input_policy import project
+
 
 ENGINE = Path(__file__).resolve().parents[1] / "skills/bootstrap-harness/scripts/harness.py"
 SUPPORT_FILES = (
@@ -18,6 +20,20 @@ SUPPORT_FILES = (
     "docs/harness.md",
     ".github/pull_request_template.md",
 )
+
+
+class PersonalPolicyTests(unittest.TestCase):
+    def test_refresh_preserves_surrounding_text_and_refuses_manual_edits(self):
+        original = "# Existing\r\n\r\nKeep me.\r\n"
+        installed = project(original, "First\n") + "Other notes\r\n"
+        updated = project(installed, "Second\n")
+        self.assertTrue(updated.startswith(original))
+        self.assertTrue(updated.endswith("Other notes\r\n"))
+        self.assertNotIn("First", updated)
+        self.assertEqual(project(updated, "Second\n"), updated)
+        for broken in (installed.replace("First", "Edited"), installed * 2):
+            with self.assertRaises(ValueError):
+                project(broken, "Second\n")
 
 
 class HarnessFixture(unittest.TestCase):
@@ -89,7 +105,7 @@ class SupportDocumentTests(HarnessFixture):
         original = copilot.read_text(encoding="utf-8")
         original_agents = agents.read_bytes()
         for path in (agents, copilot):
-            for invalid in (original.replace(" v3 ", " v4 "),
+            for invalid in (original.replace(" v4 ", " v5 "),
                             original.replace("Working Agreement", "Edited"),
                             original + original, original.split("<!-- /harness:managed")[0]):
                 with self.subTest(name=path.name, block=invalid[:40]):
@@ -105,7 +121,7 @@ class SupportDocumentTests(HarnessFixture):
         custom = "## Working Agreement\n\n- Keep custom content.\n"
         checksum = hashlib.sha256(custom.encode()).hexdigest()
         path = self.root / "AGENTS.md"
-        for version in (2, 3):
+        for version in (2, 3, 4):
             block = f"<!-- harness:managed v{version} sha256:{checksum} -->\n{custom}<!-- /harness:managed -->\n"
             path.write_text(block, encoding="utf-8")
             self.assertNotEqual(self.run_engine("sync", "--write").returncode, 0)
@@ -138,7 +154,7 @@ class SupportDocumentTests(HarnessFixture):
         self.assertEqual(result.returncode, 0, result.stderr)
         for path in paths:
             data = path.read_bytes()
-            self.assertTrue(data.startswith(before + b"<!-- harness:managed v3 "))
+            self.assertTrue(data.startswith(before + b"<!-- harness:managed v4 "))
             self.assertTrue(data.endswith(after))
         self.assertEqual(self.run_engine("check").returncode, 0)
 

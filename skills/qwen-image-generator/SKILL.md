@@ -58,7 +58,7 @@ Built-in defaults when neither the request nor `EXTEND.md` overrides them:
 1. Parse the request for subject, style, size, visible text, and output path.
 2. Fill missing values from `EXTEND.md`, then built-in defaults. Explicit request values take precedence.
 3. Ask only for still-missing values that materially change the result.
-4. Describe the scene in English. Keep requested visible text verbatim, including its original language.
+4. Describe the scene in English. Keep requested visible text verbatim, including its original language. Send DashScope only the authorized scene and lettering. Extract visual details from references locally and keep source paths, private notes and unrelated document text out of the prompt.
 5. Prefer project batch wrappers when they already handle reruns or selective regeneration. Otherwise run `scripts/generate_qwen_image.ps1`.
 6. Generate sequentially by default. Only parallelize when the user explicitly asks.
 7. Read the JSON even on partial failure. Compare `requested`, `returned`, `savedFiles` and `verified` (decodable at the requested dimensions). Review each saved image for the subject, composition and exact lettering. Count visually accepted images separately and flag uninspected items.

@@ -1,7 +1,13 @@
 # Install State
 
-Source and cache compared: 2026-12-15
-Last verified Codex installation: 2026-12-15, plugin version `0.2.0+codex.20261215033128`
+Source and cache compared: 2026-12-16
+Last verified Codex installation: 2026-12-16, plugin version `0.2.0+codex.20261216093154`
+
+## December 16 installation
+
+The local release snapshot contained 175 skill files, the two manifests and the third-party notice. All 178 installed files matched the snapshot byte for byte. The local marketplace still points to this checkout. The 175 files also matched the Copilot, dsh and WorkBuddy skill paths. A fresh Codex app server reported all 30 enabled skills from this release and zero discovery errors in ai-skills, Books and MS.Microservice.
+
+The installed Harness v4 engine and the three project and Copilot blocks use the [shared template](../skills/bootstrap-harness/templates/AGENTS.managed.md). The [personal instruction projection](harness.md) was applied to Codex, Claude, dsh, Copilot and the CodeBuddy user rules directory for WorkBuddy development. Codex prompt inspection showed both copies in each project. Copilot listed the enabled personal and project sources. Claude, dsh and WorkBuddy were checked on disk only. Existing sessions may need a restart. Other project checkouts were outside this update.
 
 ## December 15 installation
 

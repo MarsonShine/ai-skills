@@ -11,12 +11,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = 3
-# Released bodies from 01e10ac and 0bd4556. A locally recomputed marker
+VERSION = 4
+# Published baseline hashes. A locally recomputed marker
 # alone cannot establish which old content is safe to replace.
 PREVIOUS_BASELINES = {
     1: "4748970e5308f31520e3ca033395a1248dd88a993327b29cc9a56f36b9784f50",
     2: "42d3afbf18f5cd42f5eccda2780d359e6e568c3437aaa64259a87b2c2ed8d03f",
+    3: "fe4fd1152324e4d42229614016cc731dd8334cfac522b74c45dc460322fac733",
 }
 END_MARKER = "<!-- /harness:managed -->"
 START_RE = re.compile(r"<!--\s*harness:managed\s+v(\d+)\s+sha256:([0-9a-f]{64})\s*-->")
