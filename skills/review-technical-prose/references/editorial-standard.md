@@ -28,9 +28,10 @@ Remove adjectives, repetition, and narration only when those clauses remain clea
 - **Public API/XML docs:** brief purpose, parameters, key distinctions, and constraints. Follow project format. One or two sentences usually suffice for `summary`. Preserve needed return, failure, ownership, timing, cancellation, and durability contracts in appropriate tags or remarks; extended implementation walkthroughs belong in design docs.
 - **Internal comments:** non-obvious invariants, reasons, race ordering, ownership, security, and surprising failure behavior. Do not restate code or turn comments into an implementation article.
 - **Technical articles:** establish the intended reader, explain needed concepts before relying on them, and connect mechanisms to concrete examples and their limits. A general subject tutorial is unnecessary when a short definition and example suffice.
-- **Tests:** only non-obvious fixture, entry-path, platform, or observation rationale.
+- **Tests and configuration:** explain a surprising fixture, observation method, platform constraint or consequence of load order. Skip inventories.
+- **Postmortems:** retain sequence, evidence, cause, impact and prevention. Distinguish confirmed causes from hypotheses.
 - **Decision records:** unique rationale, alternatives, consequences, verification evidence, and known gaps.
-- **Prompts and visible strings:** exact wording is behavior; inspect rendered or model-visible output.
+- **Prompts and visible strings:** exact wording is behavior; check the rendered or model-visible output. When a catalog extracts a fragment, read it alone. Keep the trigger and decisive exclusions in the extracted text.
 - **Diagnostics:** failing subject, violated rule, and corrective action.
 
 ## Performance And Refactoring Walkthroughs
@@ -47,9 +48,13 @@ Check prerequisite knowledge as well as completeness. An explanation that starts
 
 ## Calibration Examples
 
-**Too vague:** “The worker cleans up during shutdown.”
+**Too short:** “The worker cleans up during shutdown.”
 
-**Complete:** “Shutdown requests worker cancellation and waits for the worker to release its child processes before disposal resolves.”
+**Enough:** “Shutdown requests worker cancellation and waits for the worker to release its child processes before disposal resolves.”
+
+**Too much:** A callback walkthrough after that sentence adds no caller-visible guarantee.
+
+**Keep:** “Only administrators may export logs.” Rewriting it as “Administrators can export logs” loses the exclusion.
 
 **Control-flow narration:** “First normalize the label, then truncate it, then wrap it.” Delete this when the code already shows it.
 

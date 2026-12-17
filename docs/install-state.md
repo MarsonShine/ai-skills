@@ -1,7 +1,11 @@
 # Install State
 
-Source and cache compared: 2026-12-16
-Last verified Codex installation: 2026-12-16, plugin version `0.2.0+codex.20261216093154`
+Source and cache compared: 2026-12-17
+Last verified Codex installation: 2026-12-17, plugin version `0.2.0+codex.20261217093403`
+
+## December 17 installation
+
+The six [writing skill files](../workspaces/prose-editing/README.md) matched their recorded fingerprints before installation. All 179 installed Codex package files matched the local release by SHA-256. The marketplace still points to this checkout. Copilot, dsh and WorkBuddy resolve all 30 skill directories here and matched all 176 skill files byte for byte. These checks cover disk contents. Start a fresh session to load the changes.
 
 ## December 16 installation
 

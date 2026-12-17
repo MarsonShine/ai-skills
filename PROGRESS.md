@@ -1,6 +1,6 @@
 # Current State
 
-Updated: 2026-12-16
+Updated: 2026-12-17
 Branch: main
 Baseline: 37d9ffe plus the local untrusted input changes
 Status: blocked
@@ -9,6 +9,8 @@ Blocker: Real account acceptance awaits local credentials and the author's confi
 Next: After the author configures credentials and confirms the account and sample, verify one real draft, update it and check the four layouts in WeChat.
 
 ## Current Work
+
+- December 17 [writing skill comparison](workspaces/prose-editing/README.md) covers four source skills. Both versions met the ten sample criteria. [All four installations](docs/install-state.md#december-17-installation) match the source files.
 
 - December 16 [untrusted input checks](workspaces/untrusted-input/README.md) cover Harness v4, three repositories and two model request paths. [Installation](docs/install-state.md#december-16-installation) is complete. The independent WeChat account check above remains blocked.
 

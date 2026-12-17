@@ -11,7 +11,7 @@ Durable prose should be verifiable from the repository and its intentional exter
 
 Ask whether a reader at the current repository state can resolve every reference and verify every claim without the authoring session. If not, preserve each factual clause in repository terms and remove the transcript around it. Delete a passage outright only when it contains no useful proposition.
 
-The workflow below preserves complete propositions without loading another skill. Read `references/leakage-patterns.md` when taxonomy or search probes help, and `references/rewrite-examples.md` for borderline edits. Use `../review-technical-prose/SKILL.md` only when the request also needs broader contract or information-placement review.
+Read `references/leakage-patterns.md` when taxonomy or search probes help, and `references/rewrite-examples.md` for borderline edits. Use `../review-technical-prose/SKILL.md` only when the request also needs broader contract or information-placement review.
 
 ## Workflow
 
@@ -25,7 +25,7 @@ The workflow below preserves complete propositions without loading another skill
 
 ## Boundaries
 
-- Keep resolvable issue and standard references, required suppression reasons, measured provenance, runtime old/new states, and sanctioned history inside decision records or postmortems.
+- Keep verifiable references, suppression reasons, measurement sources, runtime transitions and relevant history. In a first-person account, preserve the author's investigation and what changed their mind. Cut references to drafting it.
 - Do not turn a future or hypothetical design into a claim that it already exists.
 - Do not replace an obligation with an endorsement or delete provenance from a measured limit.
 - Treat model-visible and user-visible wording as behavior; require its normal validation instead of silently changing it.

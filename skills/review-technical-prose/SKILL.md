@@ -5,17 +5,17 @@ description: "Review or edit technical prose for complete contracts, placement, 
 
 # Review Technical Prose
 
-Preserve every load-bearing fact, then remove repetition, authoring residue, and decoration. Shorter text is not automatically better.
+Keep facts the reader relies on. Shorter text is not automatically better.
 
 ## Workflow
 
-Use the requested scope, intended reader and artifact type to decide what matters. Check disputed claims against the owning code, configuration or source document. Flag a missing definition or example when the reader needs it to understand the behavior.
+Read for the intended audience and artifact. Keep what works. Trim repetition or drafting residue, restructure misplaced detail, and add or restore missing facts only when supported by the owning source. Flag unresolved claims.
 
-Keep the local contract complete enough for safe use. A cut that removes the actor, a condition, timing, order, obligation, exception, ownership, side effect or failure can change what callers expect. Keep extended rationale in its authoritative home and link to it where useful.
+Keep what readers need to act safely at the point of use. Preserve who does what, when, under which conditions and exceptions, and who handles failures or side effects. Link extended rationale.
 
 For edits, follow the repository's documentation rules. Change the source of generated material and regenerate affected outputs. Run required gates and checks relevant to the change, such as a link check after moving a section or a rendering check for a user-visible message.
 
-Consult [the editorial standard](references/editorial-standard.md) when deciding where a contract belongs, what a particular document must cover, or how to explain a performance change. For a request confined to authoring-session residue, use [Trim Reasoning Leakage](../trim-reasoning-leakage/SKILL.md).
+Consult [the editorial standard](references/editorial-standard.md) for placement, coverage or performance explanations. For a request confined to authoring-session residue, use [Trim Reasoning Leakage](../trim-reasoning-leakage/SKILL.md).
 
 When a figure carries part of the contract, check it against the same evidence as the prose. Use [Design Document Diagrams](../design-document-diagrams/SKILL.md) when a scoped edit calls for redrawing it. In a review, report the specific missing relationship or misleading edge.
 
