@@ -1,7 +1,19 @@
 # Install State
 
-Source and cache compared: 2026-12-17
-Last verified Codex installation: 2026-12-17, plugin version `0.2.0+codex.20261217093403`
+Source and cache compared: 2026-12-18
+Last verified Codex installation: 2026-12-18, plugin version `0.2.0+codex.20261218111944`
+
+## December 18 translation update
+
+The [combined translation skill](../workspaces/translation-quality/fusion/README.md) and its two references were installed via a local release snapshot. The marketplace still points to the checkout. The CLI reported the version above installed and enabled. All 181 package files matched byte for byte. A fresh app server listed all 30 enabled skills from that version, including the translation entrypoint, with zero discovery errors in ai-skills, Books and MS.Microservice.
+
+Copilot, dsh and WorkBuddy each resolve all 30 personal skill directories to this checkout. All 178 files matched. These are disk checks. The separate Books project skill for Copilot remains unchanged. Start a fresh session to load updated instructions.
+
+## December 18 installation
+
+The [translation update](../workspaces/translation-quality/README.md) was installed with a temporary local marketplace override. The registered source still points to this checkout. The CLI reported the plugin installed and enabled. All 180 cached files matched the working tree byte for byte (177 skill files, two manifests and the third-party notice). A fresh Codex app server listed all 30 enabled plugin skills, including the new translation path, without discovery errors in ai-skills, Books and MS.Microservice.
+
+All 30 personal skill directories for Copilot, WorkBuddy and dsh resolve to the checkout and all 177 files matched. The WorkBuddy skill cache lists the personal translation path. WorkBuddy and dsh were checked on disk only. Copilot's offline catalog selected the personal translation skill in ai-skills and MS.Microservice, and the separate project skill in Books. Copilot also warned about an unrelated personal claude-api description exceeding its length limit. Start a fresh session to pick up the new instructions.
 
 ## December 17 installation
 

@@ -6,6 +6,7 @@ Tracked evaluation evidence and reusable case sets. Skills live in `skills/`; no
 
 | Workspace | Recorded baseline | Contents | Status |
 | --- | --- | --- | --- |
+| [translation-quality](translation-quality/README.md) | 2026-12-18, `42a4f7c` | Paired translation runs followed by a [three-way comparison](translation-quality/fusion/README.md) of quality and token usage | Complete |
 | [prose-editing](prose-editing/README.md) | 2026-12-17, `ef63120` | Ten paired writing samples and blind review | Complete |
 | [untrusted-input](untrusted-input/README.md) | 2026-12-16, `37d9ffe` plus local changes | Harness v4 distribution, model request boundaries and agent cases | Offline checks complete |
 | [five-skill-prompt-audit](five-skill-prompt-audit/README.md) | `a473bb8` | Five individual prompt audits and paired model answers for four revised skills | See per-skill results |

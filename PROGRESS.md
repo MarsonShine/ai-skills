@@ -1,14 +1,16 @@
 # Current State
 
-Updated: 2026-12-17
+Updated: 2026-12-18
 Branch: main
-Baseline: 37d9ffe plus the local untrusted input changes
+Baseline: 42a4f7c plus the local translation changes
 Status: blocked
 Task: [WeChat draft assistant](workspaces/wechat-mp-publisher/README.md)
 Blocker: Real account acceptance awaits local credentials and the author's confirmation of the account and sample.
 Next: After the author configures credentials and confirms the account and sample, verify one real draft, update it and check the four layouts in WeChat.
 
 ## Current Work
+
+- December 18 [three-way translation comparison](workspaces/translation-quality/fusion/README.md) covers the [previous update](workspaces/translation-quality/README.md), baoyu-translate and the combined version. See [installation](docs/install-state.md#december-18-translation-update) for host coverage. The WeChat task above remains blocked.
 
 - December 17 [writing skill comparison](workspaces/prose-editing/README.md) covers four source skills. Both versions met the ten sample criteria. [All four installations](docs/install-state.md#december-17-installation) match the source files.
 

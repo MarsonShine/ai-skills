@@ -1,0 +1,36 @@
+{
+  "job": "refined",
+  "arm": "C",
+  "exit": 0,
+  "seconds": 131.7,
+  "model": "gpt-6.3-astra",
+  "usage": {
+    "input_tokens": 84590,
+    "cached_input_tokens": 78813,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1035,
+    "reasoning_output_tokens": 7
+  },
+  "calls": [
+    "command_execution",
+    "tool_call",
+    "command_execution",
+    "tool_call",
+    "tool_call",
+    "file_change",
+    "tool_call",
+    "command_execution",
+    "tool_call"
+  ],
+  "files": [
+    "translation.md"
+  ],
+  "prompt_sha256": "440bd721e91a290348ea5ce7a79b51c7ac98616a34e0d9e27c51a90588d338f3",
+  "answer_sha256": "4763b6c99a051bdc75e798d4ccd01441b3b36455e98076bbda8462de2c5d237d",
+  "characters": 785,
+  "skill_sha256": {
+    "SKILL.md": "62893c97f1ea8663b91b19267d0aceec71340711d27a926a4b21c8eeef2e6563",
+    "references/refined-translation.md": "01362f9799122c8bcccc790a9f8639cbb0da28185a8f42d70ed34d539dea5779",
+    "references/translation-pitfalls.md": "0a109ba32c3ea82fec289f5fafdff30f7947de2aa7672ad9a428d76162161049"
+  }
+}
