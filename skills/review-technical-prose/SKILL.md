@@ -15,7 +15,7 @@ Keep what readers need to act safely at the point of use. Preserve who does what
 
 For edits, follow the repository's documentation rules. Change the source of generated material and regenerate affected outputs. Run required gates and checks relevant to the change, such as a link check after moving a section or a rendering check for a user-visible message.
 
-Consult [the editorial standard](references/editorial-standard.md) for placement, coverage or performance explanations. For a request confined to authoring-session residue, use [Trim Reasoning Leakage](../trim-reasoning-leakage/SKILL.md).
+Consult [the editorial standard](references/editorial-standard.md) for method comments, placement, coverage or performance explanations. For a request confined to authoring-session residue, use [Trim Reasoning Leakage](../trim-reasoning-leakage/SKILL.md).
 
 When a figure carries part of the contract, check it against the same evidence as the prose. Use [Design Document Diagrams](../design-document-diagrams/SKILL.md) when a scoped edit calls for redrawing it. In a review, report the specific missing relationship or misleading edge.
 

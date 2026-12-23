@@ -1,6 +1,6 @@
 # Current State
 
-Updated: 2026-12-18
+Updated: 2026-12-23
 Branch: main
 Baseline: 42a4f7c plus the local translation changes
 Status: blocked
@@ -9,6 +9,8 @@ Blocker: Real account acceptance awaits local credentials and the author's confi
 Next: After the author configures credentials and confirms the account and sample, verify one real draft, update it and check the four layouts in WeChat.
 
 ## Current Work
+
+- December 23 [method comment guidance and installation](docs/install-state.md#december-23-method-comments) covers the writing and review skills and personal Codex instructions. The WeChat task remains blocked.
 
 - December 18 [three-way translation comparison](workspaces/translation-quality/fusion/README.md) covers the [previous update](workspaces/translation-quality/README.md), baoyu-translate and the combined version. See [installation](docs/install-state.md#december-18-translation-update) for host coverage. The WeChat task above remains blocked.
 

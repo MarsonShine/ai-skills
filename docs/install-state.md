@@ -1,7 +1,15 @@
 # Install State
 
-Source and cache compared: 2026-12-18
-Last verified Codex installation: 2026-12-18, plugin version `0.2.0+codex.20261218111944`
+Source and cache compared: 2026-12-23
+Last verified Codex installation: 2026-12-23, plugin version `0.2.0+codex.20261223063039`
+
+## December 23 method comments
+
+The [writing skill](../skills/write-natural-prose/SKILL.md#public-api-and-method-comments), [review guidance](../skills/review-technical-prose/references/editorial-standard.md#method-comments) and personal Codex instructions now allow a single summary when it answers the caller's questions. Only the code comment section changed in the personal instructions.
+
+Codex installed and enabled a local snapshot. The marketplace still points to this checkout. All 181 package files matched byte for byte. A fresh app server discovered all 30 enabled skills from this version in ai-skills with zero errors. Both skill validators, the catalog checks and package check passed. The separate plugin validator was unavailable.
+
+Manual review covered a simple Boolean query and a checked conversion. A C# probe confirmed the conversion examples across seven inputs, including the upper bound that an inclusive comparison accepts incorrectly. These checks did not measure model output quality.
 
 ## December 18 translation update
 

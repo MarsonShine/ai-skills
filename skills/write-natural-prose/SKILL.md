@@ -44,9 +44,23 @@ Keep a constraint beside the line it explains: for example, a slice is safe whil
 
 - **README:** Help users get a working result with the feature's purpose, setup, usage examples, parameters, and necessary limitations. Prefer examples and tables when they make lookup faster. Keep deployment prerequisites and constraints that change how callers must use the API visible here.
 - **Technical design documentation:** Explain the implementation for maintainers: concepts needed to follow the code, data flow, algorithms, error handling, boundaries, and technical choices. Keep substantial implementation detail in the repository's technical documentation location, normally `docs/`, and link to it from the README. Do not repeat the usage tutorial or create a separate document for a trivial explanation.
-- **Public API/XML comments:** Briefly describe purpose, parameters, and key constraints. Keep `summary` concise. Preserve the caller contract in the relevant parameter, return, exception or remarks tags. Put extended algorithms and processing walkthroughs in technical documentation.
-- **Internal comments:** Match the file's language and style, and explain only non-obvious reasons, invariants, or consequences. Do not narrate the code or paste a design document into comments.
+- **Internal comments:** Follow local conventions. Explain a non-obvious reason, invariant or consequence where it matters. Skip comments on self-explanatory helpers, assignments and control flow.
 - Keep all surfaces accurate: concision must not hide a material limitation, and completeness does not justify unrelated background, test narratives in a README, or unnecessary files. Apply these distinctions within the requested scope; a local edit does not authorize rewriting all repository documentation.
+
+### Public API and Method Comments
+
+Start a method's `summary` with a verb. In one sentence, describe what the method does, what it acts on and the result. A summary alone can suffice. Stop when callers can decide whether to call, what to pass, how to use the result and how to handle failure without reading the body.
+
+Consider the following questions. Include a detail only when it changes a caller's decision or prevents a likely mistake.
+
+- When is this method useful? If an obvious alternative behaves differently, explain the difference that matters.
+- What must callers supply or guarantee? Consider source, units, range, nullability and special values.
+- What do both Boolean outcomes or sentinel values mean? Clarify ordering, case sensitivity, ownership, mutability and lifetime where relevant.
+- What changes in arguments, storage, caches or shared state? Does the call contact another system? Can callers safely repeat it?
+- Which conditions cause which exceptions or failure results? Identify inputs for which behavior is undefined.
+- Do concurrency, reentrancy, culture, determinism or complexity affect safe use or method choice?
+
+Follow project conventions. State each fact once in the appropriate parameter, return, exception or remarks tag. Add one or two input/output examples for surprising boundaries, or a `seealso` link when it helps callers choose. Claim purity, idempotence or thread safety only when supported and useful. Leave signature paraphrases and implementation walkthroughs out of the summary.
 
 ## Boundaries
 
