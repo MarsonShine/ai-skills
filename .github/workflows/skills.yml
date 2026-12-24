@@ -27,6 +27,7 @@ jobs:
           python scripts/check_skill_catalog.py
           python -m pip install PyYAML
           python -B scripts/test_skill_catalog.py
+          python -B scripts/test_technology_radar.py
 
       - name: Validate installable package contents
         run: python scripts/check_skill_package.py

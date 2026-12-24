@@ -1,7 +1,13 @@
 # Install State
 
-Source and cache compared: 2026-12-23
-Last verified Codex installation: 2026-12-23, plugin version `0.2.0+codex.20261223063039`
+Source and cache compared: 2026-12-24
+Last verified Codex installation: 2026-12-24, plugin version `0.2.0+codex.20261224205043`
+
+## December 24 personal technology radar
+
+The local marketplace installed the version above. All five [technology radar](../skills/technology-radar/SKILL.md) files matched the source. A fresh Codex app server found 31 enabled plugin skills including the radar in both ai-skills and Books with zero discovery errors. The installed script resolved the initialized Books workspace from the user registry.
+
+Temporary workspace tests covered discovery, switching, preference persistence and rejected writes. Catalog, package and skill checks passed. The separate plugin validator was unavailable. Routing was reviewed manually. Live research quality and scheduled delivery were not tested.
 
 ## December 23 method comments
 

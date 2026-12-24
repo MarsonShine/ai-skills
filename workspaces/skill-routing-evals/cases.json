@@ -1,6 +1,13 @@
 {
   "cases": [
     {
+      "id": "personal-radar",
+      "prompt": "把个人技术雷达建在 Books，之后每周推荐跨领域技术，提醒我补知识盲区。",
+      "expected_skills": ["technology-radar"],
+      "forbidden_skills": ["business-solution-architect"],
+      "reason": "The user wants a persistent personal learning portfolio."
+    },
+    {
       "id": "prototype-annotated-screenshot",
       "prompt": "旧后台的截图上有业务新加的红框批注。请按批注把领用申请做成可点击的原型，让仓库人员评审哪些状态下还能修改。",
       "expected_skills": ["product-design-prototype"],

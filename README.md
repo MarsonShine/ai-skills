@@ -44,6 +44,7 @@ Current skills:
 - `run-pre-push-checks`
 - `sync-bilingual-docs`
 - `sync-documentation-site`
+- `technology-radar`
 - `translate-tech-en-zh`
 - `trim-reasoning-leakage`
 - `wechat-mp-publisher`

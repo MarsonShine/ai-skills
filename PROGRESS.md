@@ -1,6 +1,6 @@
 # Current State
 
-Updated: 2026-12-23
+Updated: 2026-12-24
 Branch: main
 Baseline: 42a4f7c plus the local translation changes
 Status: blocked
@@ -9,6 +9,8 @@ Blocker: Real account acceptance awaits local credentials and the author's confi
 Next: After the author configures credentials and confirms the account and sample, verify one real draft, update it and check the four layouts in WeChat.
 
 ## Current Work
+
+- December 24 [personal technology radar](skills/technology-radar/SKILL.md) adds guided setup, persistent preferences and research briefs. See [installation checks](docs/install-state.md#december-24-personal-technology-radar). The WeChat blocker above is unchanged.
 
 - December 23 [method comment guidance and installation](docs/install-state.md#december-23-method-comments) covers the writing and review skills and personal Codex instructions. The WeChat task remains blocked.
 
